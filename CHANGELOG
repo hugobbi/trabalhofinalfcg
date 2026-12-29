@@ -1,5 +1,17 @@
 CHANGELOG
 
+versao 0.0.0.3 - 29/dez/26 - Lucas C. Machado
+- corrige acesso invalido a memoria ao remover lasers, asteroides e
+  vacas da cena
+- movimento aceita varias teclas ao mesmo tempo; soltar uma nao para
+  mais o jogador
+- a tela final sempre diz o motivo do fim de jogo, inclusive quando a
+  vaca atinge o jogador
+- atirar para longe da Terra e virar para ela nao encerra mais o jogo
+- make sem os avisos do dejavufont.h no clang
+
+===============================================
+
 versao 0.0.0.2 - 29/dez/26 - Lucas C. Machado
 - roda em Mac com chip Apple e tela Retina: GLFW do Homebrew,
   viewport do tamanho do framebuffer, camera pelo deslocamento do
