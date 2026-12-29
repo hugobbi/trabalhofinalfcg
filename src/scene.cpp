@@ -7,16 +7,11 @@
 // Criação dos objetos
 // =========================
 
-// Cria lasers
-void createLaser(Scene* scene, Player player)
+void createLaser(Scene* scene, glm::vec4 end)
 {
     Laser laser;
-    laser.geometry.position = player.geometry.position;
-    laser.geometry_collision.initialPosition = player.geometry.position;
-    laser.geometry_collision.direction = glm::normalize(player.direction);
-    laser.geometry.radius = LASER_RADIUS;
-    laser.speed = LASER_SPEED;
-    laser.obj_id = LASER;
+    laser.end = end;
+    laser.age = 0.0f;
     scene->lasers.push_back(laser);
 }
 

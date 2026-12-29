@@ -151,6 +151,30 @@ static void testaTiro()
     confere(terra.player.gameOver == GameOver::EarthShot, "tiro: acertar a Terra encerra o jogo");
 }
 
+// O tiro para no primeiro objeto: o que está atrás dele não é atingido
+static void testaTiroBarrado()
+{
+    const float dt = 1.0f/60;
+    PlayerInput entrada = semComandos();
+    entrada.shoot = true;
+
+    Game fila = partidaNova();
+    const glm::vec4 jogador = fila.player.geometry.position;
+    createAsteroid(&fila.scene, jogador + glm::vec4(0.0f, 0.0f, 8.0f, 0.0f), fila.asteroidBounds.max, fila.asteroidBounds.min, 1.0f);
+    createAsteroid(&fila.scene, jogador + glm::vec4(0.0f, 0.0f, 5.0f, 0.0f), fila.asteroidBounds.max, fila.asteroidBounds.min, 1.0f);
+    updateGame(&fila, entrada, 0.0f);
+    confere(fila.scene.asteroids.size() == 1 && fila.scene.asteroids[0].geometry.position.z > jogador.z + 7.0f, "tiro: só destrói o asteroide da frente");
+    confere(fila.scene.lasers.size() == 1 && fila.scene.lasers[0].end.z < jogador.z + 5.0f, "tiro: o feixe para no alvo");
+    updateGame(&fila, semComandos(), LASER_DURATION);
+    confere(fila.scene.lasers.empty(), "tiro: o feixe some");
+
+    Game terra = partidaNova();
+    entrada.view = glm::normalize(ORIGIN - jogador);
+    createAsteroid(&terra.scene, jogador + 0.4f*entrada.view, terra.asteroidBounds.max, terra.asteroidBounds.min, 1.0f);
+    updateGame(&terra, entrada, dt);
+    confere(terra.player.state && terra.player.asteroids_destroyed == 1, "tiro: um asteroide na frente protege a Terra");
+}
+
 static void testaPartidaSemJogar()
 {
     Game jogo = partidaNova();
@@ -261,13 +285,13 @@ static void testaPontuacao()
     updateGame(&jogo, atira, 0.0f);
     confere(jogo.player.cows_destroyed == 1 && jogo.player.ammo == MAX_AMMO, "munição: tem um limite");
 
-    // Um laser que ainda está no ar quando a partida acaba não pontua
+    // Depois do fim de jogo, o botão não atira mais
     Game acabou = partidaNova();
     createAsteroid(&acabou.scene, acabou.player.geometry.position + glm::vec4(0.0f, 0.0f, 5.0f, 0.0f), acabou.asteroidBounds.max, acabou.asteroidBounds.min, 1.0f);
-    createLaser(&acabou.scene, acabou.player);
     endGame(&acabou.player, GameOver::PlayerHit);
-    updateGame(&acabou, semComandos(), dt);
-    confere(acabou.scene.asteroids.empty() && acabou.player.score == 0, "pontos: nada muda depois do fim de jogo");
+    atira.view = glm::vec4(0.0f, 0.0f, 1.0f, 0.0f);
+    updateGame(&acabou, atira, dt);
+    confere(acabou.scene.asteroids.size() == 1 && acabou.player.score == 0, "pontos: nada muda depois do fim de jogo");
 }
 
 static void testaExplosoes()
@@ -327,13 +351,13 @@ static void testaMira()
 {
     Game jogo = partidaNova();
     jogo.player.direction = glm::vec4(0.0f, 0.0f, 2.0f, 0.0f); // o tamanho não importa
-    confere(targetInSight(jogo) == Target::Nothing, "mira: nada na frente");
+    confere(hitInSight(jogo).target == Target::Nothing, "mira: nada na frente");
 
     createAsteroid(&jogo.scene, jogo.player.geometry.position + glm::vec4(0.0f, 0.0f, 5.0f, 0.0f), jogo.asteroidBounds.max, jogo.asteroidBounds.min, 1.0f);
-    confere(targetInSight(jogo) == Target::Enemy, "mira: asteroide");
+    confere(hitInSight(jogo).target == Target::Asteroid, "mira: asteroide");
 
     jogo.player.direction = ORIGIN - jogo.player.geometry.position;
-    confere(targetInSight(jogo) == Target::Earth, "mira: Terra");
+    confere(hitInSight(jogo).target == Target::Earth, "mira: Terra");
 
     // O acerto fica marcado, para a mira confirmar
     PlayerInput atira = semComandos();
@@ -370,6 +394,7 @@ void testaRegras()
     testaFimDeJogo();
     testaMovimento();
     testaTiro();
+    testaTiroBarrado();
     testaPartidaSemJogar();
     testaFases();
     testaPontuacao();

@@ -56,11 +56,18 @@ void DrawCrosshair(const Game& game)
 
     // Além da cor, a forma também muda: fecha sobre um alvo e vira um X sobre a
     // Terra, onde não se deve atirar
-    switch (targetInSight(game))
+    switch (hitInSight(game).target)
     {
-        case Target::Enemy:   DrawBars(4.0f, BAR_LENGTH, 0.0f, g_green); break;
-        case Target::Earth:   DrawBars(1.0f, BAR_LENGTH, M_PI_4, g_red); break;
-        case Target::Nothing: DrawBars(6.0f, BAR_LENGTH, 0.0f, g_white); break;
+        case Target::Asteroid:
+        case Target::Cow:
+            DrawBars(4.0f, BAR_LENGTH, 0.0f, g_green);
+            break;
+        case Target::Earth:
+            DrawBars(1.0f, BAR_LENGTH, M_PI_4, g_red);
+            break;
+        case Target::Nothing:
+            DrawBars(6.0f, BAR_LENGTH, 0.0f, g_white);
+            break;
     }
 
     // Confirmação do acerto: traços na diagonal, que se afastam e somem

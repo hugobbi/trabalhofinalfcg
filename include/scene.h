@@ -39,9 +39,8 @@
 #define COW_Z_MIN 0
 #define COW_POINTS 50 // multiplicados pelo número da fase
 
-#define LASER_MAX_RANGE 30
-#define LASER_RENDER_THRESHOLD 0.5
-#define LASER_RADIUS 0.08
+#define LASER_RANGE 30.0f    // até onde o tiro alcança
+#define LASER_DURATION 0.15f // segundos em que o feixe aparece
 
 #define PLAYER_SPEED 0.5
 #define INITIAL_AMMO 8
@@ -51,7 +50,6 @@
 #define AMMO_RECHARGE 3 // segundos para ganhar um tiro quando a munição acaba
 #define COW_SPEED 0.05
 #define COW_INTERVAL 15 // segundos entre uma vaca e a próxima
-#define LASER_SPEED 200
 
 #define EXPLOSION_DURATION 0.8f       // segundos
 #define EARTH_EXPLOSION_DURATION 2.5f // a do fim de jogo é mais lenta
@@ -117,12 +115,11 @@ struct Player
     int ammo;
 };
 
+// O feixe de um tiro. Só existe para ser visto: o acerto é decidido no disparo.
 struct Laser
 {
-    Sphere geometry;
-    Ray geometry_collision;
-    int obj_id;
-    float speed;
+    glm::vec4 end; // onde o tiro parou
+    float age;     // segundos desde o disparo
 };
 
 struct Asteroid
@@ -168,7 +165,7 @@ struct Scene
 // Funções
 // =========================
 
-void createLaser(Scene* scene, Player player);
+void createLaser(Scene* scene, glm::vec4 end);
 void createAsteroid(Scene* scene, glm::vec4 position, glm::vec3 bboxmax, glm::vec3 bboxmin, float speed);
 void createCow(Scene* scene, glm::vec3 bboxmax, glm::vec3 bboxmin, float z_rand);
 void createExplosion(Scene* scene, glm::vec4 position, float size, float duration, int piece_id);

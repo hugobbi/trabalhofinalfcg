@@ -44,115 +44,41 @@ bool rectangleRectangleCollision(AABB rectangle1, AABB rectangle2)
 // Raios
 // =========================
 
+// Em cada eixo, o raio fica entre as duas faces da caixa por um trecho. Ele passa
+// pela caixa se os três trechos têm uma parte em comum.
 // FONTE: https://www.scratchapixel.com/lessons/3d-basic-rendering/minimal-ray-tracer-rendering-simple-shapes/ray-box-intersection
-bool rayRectangleCollision(Ray ray, AABB rectangle)
+float rayRectangleDistance(const Ray& ray, const AABB& rectangle)
 {
-    glm::vec4 translationVector = rectangle.position - ORIGIN;
-    glm::vec4 min = glm::vec4(rectangle.bboxmin, 1.0f) + translationVector;
-    glm::vec4 max = glm::vec4(rectangle.bboxmax, 1.0f) + translationVector;
-
-    float tmin = (min.x - ray.initialPosition.x) / ray.direction.x;
-    float tmax = (max.x - ray.initialPosition.x) / ray.direction.x;
-
-    if (tmin > tmax)
+    float enter = 0.0f;
+    float exit = NO_HIT;
+    for (int axis = 0; axis < 3; ++axis)
     {
-        std::swap(tmin, tmax);
+        const float center = rectangle.position[axis] - ray.initialPosition[axis];
+        const float t1 = (center + rectangle.bboxmin[axis]) / ray.direction[axis];
+        const float t2 = (center + rectangle.bboxmax[axis]) / ray.direction[axis];
+        enter = std::max(enter, std::min(t1, t2));
+        exit = std::min(exit, std::max(t1, t2));
     }
-
-    float tymin = (min.y - ray.initialPosition.y) / ray.direction.y;
-    float tymax = (max.y - ray.initialPosition.y) / ray.direction.y;
-
-    if (tymin > tymax)
-    {
-        std::swap(tymin, tymax);
-    }
-
-    if ((tmin > tymax) || (tymin > tmax))
-    {
-        return false;
-    }
-
-    if (tymin > tmin)
-    {
-        tmin = tymin;
-    }
-
-    if (tymax < tmax)
-    {
-        tmax = tymax;
-    }
-
-    float tzmin = (min.z - ray.initialPosition.z) / ray.direction.z;
-    float tzmax = (max.z - ray.initialPosition.z) / ray.direction.z;
-
-    if (tzmin > tzmax)
-    {
-        std::swap(tzmin, tzmax);
-    }
-
-    if ((tmin > tzmax) || (tzmin > tmax))
-    {
-        return false;
-    }
-
-    if (tzmin > tmin)
-    {
-        tmin = tzmin;
-    }
-
-    if (tzmax < tmax)
-    {
-        tmax = tzmax;
-    }
-
-    if (tmin < 0 && tmax < 0)
-    {
-        return false;
-    }
-
-    return true;
+    return enter <= exit ? enter : NO_HIT;
 }
 
-// intersecção raio esfera usando discriminante
-bool raySphereCollision(const Ray& ray, const Sphere& sphere, glm::vec4* hit)
+// O ponto do raio à distância t está na esfera quando t*t + 2*b*t + c = 0
+float raySphereDistance(const Ray& ray, const Sphere& sphere)
 {
-    // esfera atrás do raio
-    glm::vec4 dirRaySphere = normalize(ray.initialPosition - sphere.position);
-    if (glm::dot(dirRaySphere, ray.direction) >= 0)
+    const glm::vec4 from_center = ray.initialPosition - sphere.position;
+    const float b = glm::dot(from_center, ray.direction);
+    const float c = glm::dot(from_center, from_center) - sphere.radius*sphere.radius;
+    if (c <= 0.0f)
     {
-        return false;
+        return 0.0f; // já começa dentro
     }
 
-    float px = ray.initialPosition.x;
-    float py = ray.initialPosition.y;
-    float pz = ray.initialPosition.z;
-
-    float dx = ray.direction.x;
-    float dy = ray.direction.y;
-    float dz = ray.direction.z;
-
-    float r2 = sphere.radius*sphere.radius;
-    float cx = sphere.position.x;
-    float cy = sphere.position.y;
-    float cz = sphere.position.z;
-
-    float a = dx*dx + dy*dy + dz*dz;
-    float b = 2*(dx*(px - cx) + dy*(py - cy) + dz*(pz - cz));
-    float c = px*px - 2*cx*px + cx*cx + py*py - 2*cy*py + cy*cy + pz*pz - 2*cz*pz + cz*cz - r2;
-
-    float discriminant = b*b - 4*a*c;
-    if (discriminant < 0)
+    const float discriminant = b*b - c;
+    if (b >= 0.0f || discriminant < 0.0f)
     {
-        return false;
+        return NO_HIT; // a esfera está para trás, ou o raio passa ao lado
     }
-
-    if (hit != nullptr)
-    {
-        // A menor das duas raízes é o ponto de entrada
-        const float t = (-b - std::sqrt(discriminant)) / (2*a);
-        *hit = ray.initialPosition + t*ray.direction;
-    }
-    return true;
+    return -b - std::sqrt(discriminant); // a menor das duas raízes é a entrada
 }
 
 // =========================

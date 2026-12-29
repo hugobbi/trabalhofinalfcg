@@ -18,6 +18,8 @@
 
 #define CAMERA_DISTANCE 2.5f // da câmera look-at ao centro da Terra
 #define CAMERA_CLEARANCE 0.7f // mais perto que isto, um asteroide taparia a tela
+#define LASER_RADIUS 0.01f
+#define LASER_OFFSET 0.07f   // de onde os feixes saem, ao lado e abaixo da câmera
 #define EXPLOSION_PIECES 14
 
 // =========================
@@ -91,7 +93,7 @@ void LoadShaders()
 // Modelos
 // =========================
 
-static Mesh g_sphere; // a Terra e os lasers
+static Mesh g_sphere; // a Terra e os feixes
 static Mesh g_cube;   // o céu
 static Mesh g_asteroid;
 static Mesh g_cow;
@@ -247,16 +249,19 @@ static void DrawAtmosphere(const Earth& earth)
     glDisable(GL_BLEND);
 }
 
+// Dois feixes, um de cada lado da nave, que se encontram onde o tiro parou. São
+// esferas esticadas, finas nas pontas.
 static void DrawLaser(const Laser& laser, const Player& player)
 {
-    // Só a uma certa distância, para o tiro não aparecer dentro da câmera
-    if (calculateDistanceBetweenPoints(laser.geometry.position, player.geometry.position) < LASER_RENDER_THRESHOLD)
+    const glm::mat4 ship = Matrix_Align_X(player.direction, WORLD_UP);
+    for (float side = -1.0f; side <= 1.0f; side += 2.0f)
     {
-        return;
+        const glm::vec4 start = player.geometry.position + ship * glm::vec4(0.0f, -LASER_OFFSET, side*LASER_OFFSET, 0.0f);
+        const glm::vec4 beam = laser.end - start;
+        DrawObject(g_sphere, LASER, TranslateTo(start + 0.5f*beam)
+                                  * Matrix_Align_X(beam, WORLD_UP)
+                                  * Matrix_Scale(0.5f*norm(beam), LASER_RADIUS, LASER_RADIUS));
     }
-
-    float radius = laser.geometry.radius;
-    DrawObject(g_sphere, laser.obj_id, TranslateTo(laser.geometry.position) * Matrix_Scale(radius, radius, radius));
 }
 
 static void DrawAsteroid(const Asteroid& asteroid, float now)
@@ -307,25 +312,6 @@ static void DrawFlash(const Explosion& explosion)
     DrawObject(g_sphere, EXPLOSION, TranslateTo(explosion.position) * Matrix_Scale(radius, radius, radius));
 }
 
-static void DrawExplosions(const std::vector<Explosion>& explosions)
-{
-    for (const Explosion& explosion : explosions)
-    {
-        DrawPieces(explosion);
-    }
-
-    // Os clarões são transparentes: vêm depois de tudo e não escondem nada
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE);
-    glDepthMask(GL_FALSE);
-    for (const Explosion& explosion : explosions)
-    {
-        DrawFlash(explosion);
-    }
-    glDepthMask(GL_TRUE);
-    glDisable(GL_BLEND);
-}
-
 // Vale para o jogo rodando, pausado ou encerrado. Com o jogo pausado, os
 // asteroides não andam, mas ainda giram.
 void DrawScene(const Game& game, const Screen& screen, float ratio, float now)
@@ -346,10 +332,6 @@ void DrawScene(const Game& game, const Screen& screen, float ratio, float now)
     DrawSky(game, screen);
     DrawEarth(game.scene.earth, now);
     DrawAtmosphere(game.scene.earth);
-    for (const Laser& laser : game.scene.lasers)
-    {
-        DrawLaser(laser, game.player);
-    }
     for (const Asteroid& asteroid : game.scene.asteroids)
     {
         if (FreeCamera(game, screen) || calculateDistanceBetweenPoints(asteroid.geometry.position, camera.position) > CAMERA_CLEARANCE)
@@ -361,5 +343,25 @@ void DrawScene(const Game& game, const Screen& screen, float ratio, float now)
     {
         DrawCow(cow);
     }
-    DrawExplosions(game.scene.explosions);
+    for (const Explosion& explosion : game.scene.explosions)
+    {
+        DrawPieces(explosion);
+    }
+
+    // Feixes e clarões são transparentes: vêm depois de tudo, somam a sua cor à
+    // do que está atrás e não escondem nada
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+    glDepthMask(GL_FALSE);
+    for (const Laser& laser : game.scene.lasers)
+    {
+        glUniform1f(g_progress_uniform, laser.age / LASER_DURATION);
+        DrawLaser(laser, game.player);
+    }
+    for (const Explosion& explosion : game.scene.explosions)
+    {
+        DrawFlash(explosion);
+    }
+    glDepthMask(GL_TRUE);
+    glDisable(GL_BLEND);
 }

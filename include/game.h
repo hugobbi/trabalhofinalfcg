@@ -1,11 +1,13 @@
 #pragma once
 
+#include <cstddef>
+
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 #include "scene.h"
 
 // Regras do jogo. Nada aqui depende de janela nem de OpenGL, o que permite
-// testar as regras sem abrir o jogo (veja testes/testes.cpp).
+// testar as regras sem abrir o jogo (veja testes/regras.cpp).
 
 // =========================
 // Tipos
@@ -78,14 +80,22 @@ void resetGame(Game* game);
 // Avança a partida em deltaT segundos
 void updateGame(Game* game, const PlayerInput& input, float deltaT);
 
-// O que seria atingido por um tiro dado agora
+// O primeiro objeto na frente do jogador, que é o que um tiro atinge
 enum class Target
 {
     Nothing,
-    Enemy, // asteroide ou vaca
+    Asteroid,
+    Cow,
     Earth
 };
-Target targetInSight(const Game& game);
+
+struct Hit
+{
+    Target target;
+    size_t index;    // posição na lista de asteroides ou de vacas
+    glm::vec4 point; // onde o tiro para
+};
+Hit hitInSight(const Game& game);
 
 // Quanto falta para ganhar um tiro, de 0 a 1, para quem está sem munição
 float rechargeProgress(const Game& game);

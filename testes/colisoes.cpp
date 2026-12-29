@@ -70,20 +70,21 @@ static void testaCaixaCaixa()
 
 static void testaRaios()
 {
+    const glm::vec3 frente(0.0f, 0.0f, 1.0f);
     const AABB alvo = caixa(glm::vec3(0.0f, 0.0f, 10.0f), glm::vec3(1.0f));
-    confere(rayRectangleCollision(raio(glm::vec3(0.1f, 0.1f, 0.0f), glm::vec3(0.0f, 0.0f, 1.0f)), alvo), "raio-caixa: acerta");
-    confere(!rayRectangleCollision(raio(glm::vec3(0.1f, 0.1f, 0.0f), glm::vec3(0.0f, 0.0f, -1.0f)), alvo), "raio-caixa: caixa atrás do raio");
-    confere(!rayRectangleCollision(raio(glm::vec3(3.0f, 0.1f, 0.0f), glm::vec3(0.0f, 0.0f, 1.0f)), alvo), "raio-caixa: passa ao lado");
+    confere(quaseIgual(rayRectangleDistance(raio(glm::vec3(0.1f, 0.1f, 0.0f), frente), alvo), 9.0f), "raio-caixa: distância até a face da frente");
+    confere(quaseIgual(rayRectangleDistance(raio(glm::vec3(0.1f, 0.1f, 9.5f), frente), alvo), 0.0f), "raio-caixa: zero para quem está dentro");
+    confere(rayRectangleDistance(raio(glm::vec3(0.1f, 0.1f, 0.0f), -frente), alvo) == NO_HIT, "raio-caixa: caixa atrás do raio");
+    confere(rayRectangleDistance(raio(glm::vec3(3.0f, 0.1f, 0.0f), frente), alvo) == NO_HIT, "raio-caixa: passa ao lado");
+    const glm::vec3 inclinado = glm::normalize(glm::vec3(0.5f, -0.3f, 10.0f));
+    confere(quaseIgual(rayRectangleDistance(raio(glm::vec3(0.0f), inclinado), alvo), 9.0f/inclinado.z), "raio-caixa: raio inclinado");
 
     const Sphere terra = esfera(glm::vec3(0.0f), 1.0f);
     const glm::vec3 jogador(-1.3f, 0.8f, 0.7f);
-    confere(raySphereCollision(raio(jogador, -jogador), terra), "raio-esfera: acerta");
-    confere(!raySphereCollision(raio(jogador, jogador), terra), "raio-esfera: esfera atrás do raio");
-
-    glm::vec4 entrada;
-    raySphereCollision(raio(glm::vec3(0.5f, 0.0f, 9.0f), glm::vec3(0.0f, 0.0f, -1.0f)), terra, &entrada);
-    confere(glm::length(entrada - glm::vec4(0.5f, 0.0f, std::sqrt(0.75f), 1.0f)) < 1e-5f, "raio-esfera: ponto de entrada");
-    confere(!raySphereCollision(raio(jogador, glm::vec3(0.0f, 0.0f, 1.0f)), terra), "raio-esfera: passa ao lado");
+    confere(quaseIgual(raySphereDistance(raio(jogador, glm::normalize(-jogador)), terra), glm::length(jogador) - 1.0f), "raio-esfera: distância até a superfície");
+    confere(quaseIgual(raySphereDistance(raio(glm::vec3(0.5f, 0.0f, 9.0f), -frente), terra), 9.0f - std::sqrt(0.75f)), "raio-esfera: fora do centro");
+    confere(raySphereDistance(raio(jogador, glm::normalize(jogador)), terra) == NO_HIT, "raio-esfera: esfera atrás do raio");
+    confere(raySphereDistance(raio(jogador, frente), terra) == NO_HIT, "raio-esfera: passa ao lado");
 }
 
 void testaColisoes()

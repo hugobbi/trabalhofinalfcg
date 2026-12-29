@@ -155,7 +155,14 @@ void main()
     }
     else if (object_id == LASER)
     {
-        color = vec4(1.0, 0.0, 0.0, 1.0);
+        // Quase branco no meio e vermelho nas bordas. Some aos poucos. O feixe
+        // é visto quase de ponta, então comparamos a normal só com a parte do
+        // sentido da câmera que é perpendicular a ele.
+        vec4 eixo = normalize(model * vec4(1.0, 0.0, 0.0, 0.0));
+        vec4 lado = normalize(v - dot(v, eixo) * eixo);
+        float center = max(0.0, dot(n, lado));
+        color.rgb = mix(vec3(1.0, 0.03, 0.01), vec3(1.0, 0.4, 0.2), pow(center, 6.0));
+        color.a = center * center * (1.0 - progress);
     }
     else if (object_id == EXPLOSION)
     {

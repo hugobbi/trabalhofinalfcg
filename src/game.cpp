@@ -135,7 +135,103 @@ float rechargeProgress(const Game& game)
     return std::min((game.time - game.lastRechargeTime) / AMMO_RECHARGE, 1.0f);
 }
 
-// Dispara um laser por clique, enquanto houver munição
+// =========================
+// Tiro
+// =========================
+
+Hit hitInSight(const Game& game)
+{
+    const Scene& scene = game.scene;
+    Ray ray;
+    ray.initialPosition = game.player.geometry.position;
+    ray.direction = game.player.direction / norm(game.player.direction);
+
+    Hit hit = {};
+    float nearest = LASER_RANGE;
+    for (size_t i = 0; i < scene.asteroids.size(); ++i)
+    {
+        const float distance = rayRectangleDistance(ray, scene.asteroids[i].geometry);
+        if (distance < nearest)
+        {
+            nearest = distance;
+            hit.target = Target::Asteroid;
+            hit.index = i;
+        }
+    }
+    for (size_t i = 0; i < scene.cows.size(); ++i)
+    {
+        const float distance = rayRectangleDistance(ray, scene.cows[i].geometry);
+        if (distance < nearest)
+        {
+            nearest = distance;
+            hit.target = Target::Cow;
+            hit.index = i;
+        }
+    }
+    const float earth_distance = raySphereDistance(ray, scene.earth.geometry);
+    if (earth_distance < nearest)
+    {
+        nearest = earth_distance;
+        hit.target = Target::Earth;
+    }
+
+    hit.point = ray.initialPosition + nearest*ray.direction;
+    return hit;
+}
+
+// Recompensa por um acerto
+static void reward(Game* game, int points, int ammo)
+{
+    game->lastHitTime = game->time;
+    game->player.score += points * currentPhase(*game);
+    game->player.ammo = std::min(game->player.ammo + ammo, MAX_AMMO);
+}
+
+static void destroyAsteroid(Game* game, size_t index)
+{
+    Scene& scene = game->scene;
+    createExplosion(&scene, scene.asteroids[index].geometry.position, 0.7f, EXPLOSION_DURATION, ASTEROID);
+    scene.asteroids.erase(scene.asteroids.begin() + index);
+    game->player.asteroids_destroyed++;
+    game->events.asteroidDestroyed = true;
+    reward(game, ASTEROID_POINTS, AMMO_PER_ASTEROID);
+}
+
+static void destroyCow(Game* game, size_t index)
+{
+    Scene& scene = game->scene;
+    createExplosion(&scene, scene.cows[index].geometry.position, 2.0f, EXPLOSION_DURATION, COW);
+    scene.cows.erase(scene.cows.begin() + index);
+    game->player.cows_destroyed++;
+    game->events.cowDestroyed = true;
+    reward(game, COW_POINTS, AMMO_PER_COW);
+}
+
+// O tiro acerta na hora e para no primeiro objeto do caminho
+static void fire(Game* game)
+{
+    const Hit hit = hitInSight(*game);
+    game->player.ammo--;
+    game->events.shot = true;
+    createLaser(&game->scene, hit.point);
+
+    switch (hit.target)
+    {
+        case Target::Asteroid:
+            destroyAsteroid(game, hit.index);
+            break;
+        case Target::Cow:
+            destroyCow(game, hit.index);
+            break;
+        case Target::Earth:
+            destroyEarth(game, hit.point, ASTEROID, GameOver::EarthShot);
+            break;
+        case Target::Nothing:
+            break;
+    }
+}
+
+// Um tiro por clique, enquanto houver munição
 static void shoot(Game* game, const PlayerInput& input)
 {
     if (!input.shoot)
@@ -147,9 +243,7 @@ static void shoot(Game* game, const PlayerInput& input)
         game->triggerReleased = false;
         if (game->player.ammo > 0)
         {
-            createLaser(&game->scene, game->player);
-            game->player.ammo--;
-            game->events.shot = true;
+            fire(game);
         }
         else
         {
@@ -158,101 +252,15 @@ static void shoot(Game* game, const PlayerInput& input)
     }
 }
 
-// =========================
-// Laser
-// =========================
-
-// Recompensa por um acerto. Depois do fim de jogo, um laser que ainda esteja no
-// ar não muda mais a pontuação.
-static void reward(Game* game, int points, int ammo)
-{
-    if (game->player.state)
-    {
-        game->lastHitTime = game->time;
-        game->player.score += points * currentPhase(*game);
-        game->player.ammo = std::min(game->player.ammo + ammo, MAX_AMMO);
-    }
-}
-
-Target targetInSight(const Game& game)
-{
-    Ray ray;
-    ray.initialPosition = game.player.geometry.position;
-    ray.direction = game.player.direction / norm(game.player.direction);
-
-    // O laser atravessa tudo, então a Terra conta mesmo com um asteroide na frente
-    if (raySphereCollision(ray, game.scene.earth.geometry))
-    {
-        return Target::Earth;
-    }
-    for (const Asteroid& asteroid : game.scene.asteroids)
-    {
-        if (rayRectangleCollision(ray, asteroid.geometry))
-        {
-            return Target::Enemy;
-        }
-    }
-    for (const Cow& cow : game.scene.cows)
-    {
-        if (rayRectangleCollision(ray, cow.geometry))
-        {
-            return Target::Enemy;
-        }
-    }
-    return Target::Nothing;
-}
-
 static void updateLasers(Game* game, float deltaT)
 {
-    Scene& scene = game->scene;
-    Player& player = game->player;
-
-    for (auto laser = scene.lasers.begin(); laser != scene.lasers.end(); )
+    std::vector<Laser>& lasers = game->scene.lasers;
+    for (auto laser = lasers.begin(); laser != lasers.end(); )
     {
-        laser->geometry.position += laser->geometry_collision.direction * laser->speed * deltaT;
-
-        for (auto asteroid = scene.asteroids.begin(); asteroid != scene.asteroids.end(); ) // laser atinge asteroide
+        laser->age += deltaT;
+        if (laser->age >= LASER_DURATION)
         {
-            if (rayRectangleCollision(laser->geometry_collision, asteroid->geometry))
-            {
-                createExplosion(&scene, asteroid->geometry.position, 0.7f, EXPLOSION_DURATION, ASTEROID);
-                asteroid = scene.asteroids.erase(asteroid);
-                player.asteroids_destroyed++;
-                game->events.asteroidDestroyed = true;
-                reward(game, ASTEROID_POINTS, AMMO_PER_ASTEROID);
-            }
-            else
-            {
-                asteroid++;
-            }
-        }
-
-        for (auto cow = scene.cows.begin(); cow != scene.cows.end(); ) // laser atinge vaca
-        {
-            if (rayRectangleCollision(laser->geometry_collision, cow->geometry))
-            {
-                createExplosion(&scene, cow->geometry.position, 2.0f, EXPLOSION_DURATION, COW);
-                cow = scene.cows.erase(cow);
-                player.cows_destroyed++;
-                game->events.cowDestroyed = true;
-                reward(game, COW_POINTS, AMMO_PER_COW);
-            }
-            else
-            {
-                cow++;
-            }
-        }
-
-        glm::vec4 hit;
-        if (player.state && raySphereCollision(laser->geometry_collision, scene.earth.geometry, &hit)) // laser acerta Terra
-        {
-            destroyEarth(game, hit, ASTEROID, GameOver::EarthShot);
-        }
-
-        // remove lasers que saíram do mapa
-        if (calculateDistanceBetweenPoints(ORIGIN, laser->geometry.position) > LASER_MAX_RANGE)
-        {
-            laser = scene.lasers.erase(laser);
+            laser = lasers.erase(laser);
         }
         else
         {
@@ -417,8 +425,8 @@ void updateGame(Game* game, const PlayerInput& input, float deltaT)
 
     updateExplosions(game, deltaT);
     rechargeAmmo(game);
-    shoot(game, input);
     updateLasers(game, deltaT);
+    shoot(game, input);
     spawnAsteroid(game);
     updateAsteroids(game, deltaT);
     spawnCow(game);
