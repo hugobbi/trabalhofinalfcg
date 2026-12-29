@@ -2,6 +2,7 @@
 
 # PROJETO
 - testar no Debian e no Fedora []
+- conferir a dificuldade das fases com gente jogando []
 - voltar a compilar no Windows, pelo Makefile []
 - creditos no README: de onde vieram aguaviva.jpg e cow.obj, e se o
   asteroid.obj foi mesmo feito pela dupla no Blender []

@@ -2,7 +2,7 @@
 
 Jogo em primeira pessoa, feito em C++ e OpenGL 3.3: defenda a Terra de asteroides e vacas espaciais.
 
-![Partida em andamento: a Terra com lado de dia e de noite, asteroides, uma vaca espacial e uma explosão](docs/partida.jpg)
+![Partida em andamento: a Terra com lado de dia e de noite, asteroides marcados, uma vaca espacial e um tiro certeiro](docs/partida.jpg)
 
 Trabalho final de Fundamentos de Computação Gráfica (INF01047), na UFRGS, entregue em outubro de 2022. O que mudou desde então está no [CHANGELOG](CHANGELOG).
 
@@ -103,6 +103,8 @@ O jogo foi testado em um Mac com chip M2. Falta testar no Debian e no Fedora.
 | Intersecção raio-caixa | Tiro com asteroide e vaca | `collisions.cpp` |
 | Intersecção raio-esfera | Tiro com a Terra | `collisions.cpp` |
 | Transparência aditiva (blending) | Feixe do tiro, clarão das explosões e brilho em volta da Terra | `DrawLaser`, `DrawFlash` e `DrawAtmosphere`, em `render.cpp` |
+| Projeção de um ponto da cena na tela | Marcas em volta de quem está perto da Terra | `Locate`, em `alerts.cpp` |
+| Texto por campo de distância | Letras nítidas em qualquer tamanho | `textrendering.cpp` |
 | Animação por tempo decorrido | Tudo que se move | `updateGame`, em `game.cpp` |
 
 ## Organização
