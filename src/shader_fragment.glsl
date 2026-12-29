@@ -61,16 +61,28 @@ out vec4 color;
 #define M_PI   3.14159265358979323846
 #define M_PI_2 1.57079632679489661923
 
-// Amostra uma textura com projeção esférica. Na emenda, U salta de 1 para 0.
-// Sem corrigir as derivadas, a GPU escolhe um mipmap borrado demais naquela
-// coluna, e aparece uma linha na superfície.
+// Amostra uma textura com projeção esférica, escolhendo bem o mipmap. A GPU o
+// escolhe pelo quanto U e V variam entre um pixel e outro, e U engana duas vezes:
+//   - na emenda, salta de 1 para 0, e apareceria uma linha na superfície;
+//   - perto dos polos, varia muito em pouco espaço, e tudo viraria um borrão
+//     esticado na direção do polo.
 vec4 textura_esferica(sampler2D imagem, vec2 uv)
 {
     vec2 dx = dFdx(uv);
     vec2 dy = dFdy(uv);
-    dx.x -= round(dx.x);
-    dy.x -= round(dy.x);
+    float contorno = cos((uv.y - 0.5) * M_PI); // tamanho do paralelo: 1 no equador, 0 nos polos
+    dx.x = (dx.x - round(dx.x)) * contorno;
+    dy.x = (dy.x - round(dy.x)) * contorno;
     return textureGrad(imagem, uv, dx, dy);
+}
+
+// Converte uma cor linear, a das contas de iluminação, para sRGB, a das telas.
+// Só elevar a 1/2.2 clareia demais os tons quase pretos, e o céu fica manchado.
+vec3 linear_para_srgb(vec3 linear)
+{
+    vec3 escuro = 12.92 * linear;
+    vec3 claro = 1.055 * pow(max(linear, vec3(0.0)), vec3(1.0/2.4)) - 0.055;
+    return mix(claro, escuro, lessThanEqual(linear, vec3(0.0031308)));
 }
 
 // =========================
@@ -199,5 +211,5 @@ void main()
         }
     }
 
-    color.rgb = pow(color.rgb, vec3(1.0,1.0,1.0)/2.2);
+    color.rgb = linear_para_srgb(color.rgb);
 }
