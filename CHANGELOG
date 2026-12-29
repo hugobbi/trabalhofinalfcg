@@ -1,5 +1,15 @@
 CHANGELOG
 
+versao 0.0.0.13 - 29/dez/26 - Lucas C. Machado
+- main.cpp dividido em modulos: janela, desenho, texto por cima da
+  cena, modelos, texturas e shaders. O arquivo cai de 1545 para 154
+  linhas, e a funcao main(), de 181 para 26
+- saem quase todas as variaveis globais
+- sai do repositorio a configuracao do VS Code
+- nenhuma mudanca no comportamento do jogo
+
+===============================================
+
 versao 0.0.0.12 - 29/dez/26 - Lucas C. Machado
 - sai o Laboratorio_5.cbp, projeto do Code::Blocks que veio do
   laboratorio: o Makefile e o unico sistema de compilacao
