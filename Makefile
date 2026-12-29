@@ -2,7 +2,7 @@
 #
 #   make          compila para o sistema em uso
 #   make run      compila e abre o jogo
-#   make teste    testa as regras do jogo, sem abrir janela
+#   make teste    testa o que não depende de janela
 #   make clean    apaga o que foi compilado
 #
 #   make tarball         empacota o último commit em dist/
@@ -71,11 +71,15 @@ obj/$(SO)/hud.cpp.o: CHANGELOG
 run: $(PROGRAMA)
 	./$(PROGRAMA)
 
+# Os testes usam só os arquivos que não dependem de janela nem de OpenGL
+FONTES_TESTES := $(wildcard testes/*.cpp)
+SEM_JANELA    := $(addprefix src/,collisions.cpp files.cpp game.cpp models.cpp scene.cpp tiny_obj_loader.cpp)
+
 teste: obj/$(SO)/testes
 	./$<
 
-obj/$(SO)/testes: testes/testes.cpp $(filter %/collisions.cpp.o %/scene.cpp.o %/game.cpp.o,$(OBJETOS))
-	$(CXX) -Iinclude $(CXXFLAGS) -o $@ $^
+obj/$(SO)/testes: $(FONTES_TESTES) $(SEM_JANELA:src/%=obj/$(SO)/%.o) testes/confere.h
+	$(CXX) -Iinclude $(CXXFLAGS) -o $@ $(filter-out %.h,$^)
 
 clean:
 	rm -rf bin/$(SO) obj/$(SO)

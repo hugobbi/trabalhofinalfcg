@@ -1,10 +1,10 @@
-// Testes das funções que não dependem de janela nem de OpenGL.
-// Rode com: make teste
+// Testes das regras do jogo, com partidas simuladas quadro a quadro
 
-#include <cmath>
-#include <cstdio>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
 
 #include "collisions.h"
+#include "confere.h"
 #include "game.h"
 #include "scene.h"
 
@@ -12,91 +12,25 @@
 // Ferramentas
 // =========================
 
-static int g_falhas = 0;
-static int g_total = 0;
-
-static void confere(bool condicao, const char* descricao)
+// Partida nova, com limites de modelo parecidos com os reais
+static Game partidaNova()
 {
-    g_total++;
-    if (!condicao)
-    {
-        g_falhas++;
-        printf("FALHOU: %s\n", descricao);
-    }
+    Game jogo;
+    jogo.asteroidBounds = { glm::vec3(0.12f, 0.10f, 0.15f), glm::vec3(-0.12f, -0.10f, -0.15f) };
+    jogo.cowBounds = { glm::vec3(1.0f, 0.61f, 0.32f), glm::vec3(-1.0f, -0.61f, -0.32f) };
+    resetGame(&jogo);
+    return jogo;
 }
 
-static AABB caixa(glm::vec3 centro, glm::vec3 metade)
+static PlayerInput semComandos()
 {
-    AABB r;
-    r.position = glm::vec4(centro, 1.0f);
-    r.bboxmax = metade;
-    r.bboxmin = -metade;
-    return r;
-}
-
-static Sphere esfera(glm::vec3 centro, float raio)
-{
-    Sphere s;
-    s.position = glm::vec4(centro, 1.0f);
-    s.radius = raio;
-    return s;
-}
-
-static Ray raio(glm::vec3 origem, glm::vec3 direcao)
-{
-    Ray r;
-    r.initialPosition = glm::vec4(origem, 1.0f);
-    r.direction = glm::vec4(glm::normalize(direcao), 0.0f);
-    return r;
+    PlayerInput entrada = {};
+    entrada.view = glm::vec4(0.0f, 0.0f, 1.0f, 0.0f);
+    return entrada;
 }
 
 // =========================
-// Colisões
-// =========================
-
-static void testaCaixaEsfera()
-{
-    const Sphere terra = esfera(glm::vec3(0.0f), 1.0f);
-    const glm::vec3 metade(0.05f);
-
-    confere(rectangleSphereCollision(caixa(glm::vec3(0.0f, 1.04f, 0.0f), metade), terra), "caixa-esfera: encosta pela face");
-    confere(!rectangleSphereCollision(caixa(glm::vec3(0.0f, 1.06f, 0.0f), metade), terra), "caixa-esfera: longe da face");
-    // A versão antiga acusava colisão aqui, a 0,40 da superfície
-    confere(!rectangleSphereCollision(caixa(glm::vec3(0.0f, 1.04f, 1.04f), metade), terra), "caixa-esfera: longe da aresta");
-    confere(!rectangleSphereCollision(caixa(glm::vec3(0.8f), metade), terra), "caixa-esfera: longe da quina");
-    confere(rectangleSphereCollision(caixa(glm::vec3(0.6f), metade), terra), "caixa-esfera: encosta pela quina");
-}
-
-static void testaCaixaCaixa()
-{
-    const AABB jogador = caixa(glm::vec3(0.0f), glm::vec3(0.05f));
-    const glm::vec3 asteroide(0.12f, 0.10f, 0.15f);
-
-    const AABB perto = caixa(glm::vec3(0.08f), asteroide);
-    confere(rectangleRectangleCollision(perto, jogador), "caixa-caixa: sobrepostas");
-    confere(rectangleRectangleCollision(jogador, perto), "caixa-caixa: a ordem não importa");
-
-    // Só as quinas se sobrepõem, caso que a versão antiga perdia
-    confere(rectangleRectangleCollision(caixa(glm::vec3(0.16f, 0.14f, 0.19f), asteroide), jogador), "caixa-caixa: quina");
-    confere(!rectangleRectangleCollision(caixa(glm::vec3(0.18f, 0.0f, 0.0f), asteroide), jogador), "caixa-caixa: separadas em um eixo");
-}
-
-static void testaRaios()
-{
-    const AABB alvo = caixa(glm::vec3(0.0f, 0.0f, 10.0f), glm::vec3(1.0f));
-    confere(rayRectangleCollision(raio(glm::vec3(0.1f, 0.1f, 0.0f), glm::vec3(0.0f, 0.0f, 1.0f)), alvo), "raio-caixa: acerta");
-    confere(!rayRectangleCollision(raio(glm::vec3(0.1f, 0.1f, 0.0f), glm::vec3(0.0f, 0.0f, -1.0f)), alvo), "raio-caixa: caixa atrás do raio");
-    confere(!rayRectangleCollision(raio(glm::vec3(3.0f, 0.1f, 0.0f), glm::vec3(0.0f, 0.0f, 1.0f)), alvo), "raio-caixa: passa ao lado");
-
-    const Sphere terra = esfera(glm::vec3(0.0f), 1.0f);
-    const glm::vec3 jogador(-1.3f, 0.8f, 0.7f);
-    confere(raySphereCollision(raio(jogador, -jogador), terra), "raio-esfera: acerta");
-    confere(!raySphereCollision(raio(jogador, jogador), terra), "raio-esfera: esfera atrás do raio");
-    confere(!raySphereCollision(raio(jogador, glm::vec3(0.0f, 0.0f, 1.0f)), terra), "raio-esfera: passa ao lado");
-}
-
-// =========================
-// Curva de Bézier
+// Testes
 // =========================
 
 static void testaBezier()
@@ -117,10 +51,6 @@ static void testaBezier()
     confere(glm::length(calculateCowPositionBezier(vaca) - bernstein) < 1e-4f, "bezier: igual à forma de Bernstein");
 }
 
-// =========================
-// Regras do jogo
-// =========================
-
 static void testaFimDeJogo()
 {
     Player jogador;
@@ -133,23 +63,6 @@ static void testaFimDeJogo()
     confere(jogador.gameOver == GameOver::PlayerHit, "fim de jogo: vale o primeiro motivo");
 }
 
-// Partida nova, com limites de modelo parecidos com os reais
-static Game partidaNova()
-{
-    Game jogo;
-    jogo.asteroidBounds = { glm::vec3(0.12f, 0.10f, 0.15f), glm::vec3(-0.12f, -0.10f, -0.15f) };
-    jogo.cowBounds = { glm::vec3(1.0f, 0.61f, 0.32f), glm::vec3(-1.0f, -0.61f, -0.32f) };
-    resetGame(&jogo);
-    return jogo;
-}
-
-static PlayerInput semComandos()
-{
-    PlayerInput entrada = {};
-    entrada.view = glm::vec4(0.0f, 0.0f, 1.0f, 0.0f);
-    return entrada;
-}
-
 static void testaMovimento()
 {
     const float dt = 0.1f;
@@ -160,12 +73,12 @@ static void testaMovimento()
     entrada.forward = true;
     updateGame(&reto, entrada, dt);
     const float passo = glm::length(reto.player.geometry.position - inicio);
-    confere(std::fabs(passo - PLAYER_SPEED*dt) < 1e-5f, "movimento: anda na velocidade do jogador");
+    confere(quaseIgual(passo, PLAYER_SPEED*dt), "movimento: anda na velocidade do jogador");
 
     Game diagonal = partidaNova();
     entrada.right = true;
     updateGame(&diagonal, entrada, dt);
-    confere(std::fabs(glm::length(diagonal.player.geometry.position - inicio) - passo) < 1e-5f, "movimento: a diagonal tem a mesma velocidade");
+    confere(quaseIgual(glm::length(diagonal.player.geometry.position - inicio), passo), "movimento: a diagonal tem a mesma velocidade");
 
     Game oposto = partidaNova();
     entrada = semComandos();
@@ -230,7 +143,7 @@ static void testaPartidaSemJogar()
             primeiraVaca = jogo.time;
         }
     }
-    confere(std::fabs(primeiraVaca - COW_INTERVAL) < 0.1f, "partida: a vaca surge no tempo certo");
+    confere(quaseIgual(primeiraVaca, COW_INTERVAL, 0.1f), "partida: a vaca surge no tempo certo");
 
     jogo.scene.cows.clear();
     updateGame(&jogo, semComandos(), dt);
@@ -240,21 +153,11 @@ static void testaPartidaSemJogar()
     confere(jogo.player.state && jogo.player.ammo == INITIAL_AMMO && jogo.scene.asteroids.empty() && jogo.scene.cows.empty(), "partida: recomeça do zero");
 }
 
-// =========================
-// Programa principal
-// =========================
-
-int main()
+void testaRegras()
 {
-    testaCaixaEsfera();
-    testaCaixaCaixa();
-    testaRaios();
     testaBezier();
     testaFimDeJogo();
     testaMovimento();
     testaTiro();
     testaPartidaSemJogar();
-
-    printf("%d de %d testes passaram\n", g_total - g_falhas, g_total);
-    return g_falhas == 0 ? 0 : 1;
 }

@@ -59,7 +59,7 @@ O jogo foi testado em um Mac com chip M2. Falta testar no Debian e no Fedora.
 |---|---|
 | `make` | Compila |
 | `make run` | Compila e abre o jogo |
-| `make teste` | Testa as regras do jogo, sem abrir janela |
+| `make teste` | Testa regras, colisões, matrizes e modelos, sem abrir janela |
 | `make clean` | Apaga o que foi compilado |
 | `make tarball` | Empacota o último commit em `dist/` |
 | `make tarball-teste` | Empacota, extrai em outra pasta e compila lá |
@@ -103,7 +103,7 @@ src/textures.cpp        carregamento das imagens
 src/shaders.cpp         compilação dos shaders
 src/files.cpp           caminho dos arquivos do projeto
 src/*.glsl              shaders, lidos quando o jogo abre
-testes/                 testes das regras (make teste)
+testes/                 testes do que não depende de janela
 data/                   modelos e texturas
 include/, lib*/         cabeçalhos e bibliotecas de terceiros
 ```
