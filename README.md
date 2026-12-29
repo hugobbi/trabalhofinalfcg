@@ -10,6 +10,8 @@ Trabalho final de Fundamentos de Computação Gráfica (INF01047), na UFRGS, ent
 
 Asteroides vão em direção à Terra, e de tempos em tempos aparece também uma vaca, que segue uma curva. Destrua todos antes que cheguem. A partida tem 5 fases de 30 segundos, cada uma com mais asteroides e mais rápidos. Vence quem passa pelas 5.
 
+A mira fecha e fica verde sobre um alvo, e vira um X vermelho sobre a Terra, onde não se deve atirar.
+
 Você perde se algo atingir a Terra ou você, ou se um tiro **seu** acertar a Terra.
 
 | Alvo | Pontos | Munição |
@@ -106,7 +108,9 @@ src/game.cpp            regras do jogo, sem depender de janela nem de OpenGL
 src/scene.cpp           criação dos objetos e curva de Bézier
 src/collisions.cpp      testes de intersecção
 src/render.cpp          câmera e desenho da cena
-src/hud.cpp             mira, contadores, mensagens e tela inicial
+src/hud.cpp             contadores, mensagens e tela inicial
+src/crosshair.cpp       mira
+src/shapes.cpp          formas planas por cima da cena
 src/textrendering.cpp   texto na tela
 src/models.cpp          leitura dos .obj, esfera e normais
 src/meshes.cpp          envio dos modelos para a placa de vídeo

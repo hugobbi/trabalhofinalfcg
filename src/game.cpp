@@ -130,6 +130,11 @@ static void rechargeAmmo(Game* game)
     }
 }
 
+float rechargeProgress(const Game& game)
+{
+    return std::min((game.time - game.lastRechargeTime) / AMMO_RECHARGE, 1.0f);
+}
+
 // Dispara um laser por clique, enquanto houver munição
 static void shoot(Game* game, const PlayerInput& input)
 {
@@ -163,9 +168,38 @@ static void reward(Game* game, int points, int ammo)
 {
     if (game->player.state)
     {
+        game->lastHitTime = game->time;
         game->player.score += points * currentPhase(*game);
         game->player.ammo = std::min(game->player.ammo + ammo, MAX_AMMO);
     }
+}
+
+Target targetInSight(const Game& game)
+{
+    Ray ray;
+    ray.initialPosition = game.player.geometry.position;
+    ray.direction = game.player.direction / norm(game.player.direction);
+
+    // O laser atravessa tudo, então a Terra conta mesmo com um asteroide na frente
+    if (raySphereCollision(ray, game.scene.earth.geometry))
+    {
+        return Target::Earth;
+    }
+    for (const Asteroid& asteroid : game.scene.asteroids)
+    {
+        if (rayRectangleCollision(ray, asteroid.geometry))
+        {
+            return Target::Enemy;
+        }
+    }
+    for (const Cow& cow : game.scene.cows)
+    {
+        if (rayRectangleCollision(ray, cow.geometry))
+        {
+            return Target::Enemy;
+        }
+    }
+    return Target::Nothing;
 }
 
 static void updateLasers(Game* game, float deltaT)
@@ -361,6 +395,7 @@ void resetGame(Game* game)
     game->lastAsteroidTime = 0.0f;
     game->lastCowTime = 0.0f;
     game->lastRechargeTime = 0.0f;
+    game->lastHitTime = -10.0f; // bem antes do começo
     game->triggerReleased = true;
     game->events = {};
 }

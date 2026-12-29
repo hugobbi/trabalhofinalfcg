@@ -10,7 +10,6 @@
 
 // Identificadores dos objetos. Os mesmos números estão em shader_fragment.glsl.
 #define EARTH 0
-#define AIM 1
 #define CUBEMAP 2
 #define ASTEROID 3
 #define LASER 4

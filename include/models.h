@@ -26,9 +26,6 @@ ObjModel LoadObjModel(const char* filename);
 // em volta do eixo Y) e paralelos (faixas do polo sul ao polo norte)
 ObjModel CreateSphere(int meridians, int parallels);
 
-// Gera um quadrado no plano XY, de -1 a +1 em cada eixo
-ObjModel CreateSquare();
-
 // Calcula as normais dos vértices de um modelo cujo arquivo não as traz
 void ComputeNormals(ObjModel* model);
 

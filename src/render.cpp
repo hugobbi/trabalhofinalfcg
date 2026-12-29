@@ -19,7 +19,6 @@
 #define CAMERA_DISTANCE 2.5f // da câmera look-at ao centro da Terra
 #define CAMERA_CLEARANCE 0.7f // mais perto que isto, um asteroide taparia a tela
 #define WORLD_UP glm::vec4(0.0f, 1.0f, 0.0f, 0.0f) // para onde fica o "céu"
-#define CROSSHAIR_SIZE 5     // em pixels
 #define EXPLOSION_PIECES 14
 
 // =========================
@@ -97,7 +96,6 @@ static Mesh g_sphere; // a Terra e os lasers
 static Mesh g_cube;   // o céu
 static Mesh g_asteroid;
 static Mesh g_cow;
-static Mesh g_square; // a mira
 
 static Mesh LoadMesh(const char* filename)
 {
@@ -125,7 +123,6 @@ void LoadGraphics()
     }
 
     g_sphere   = UploadMesh(CreateSphere(96, 48));
-    g_square   = UploadMesh(CreateSquare());
     g_cube     = LoadMesh("data/3d_models/cubemap.obj");
     g_asteroid = LoadMesh("data/3d_models/asteroid.obj");
     g_cow      = LoadMesh("data/3d_models/cow.obj");
@@ -366,18 +363,4 @@ void DrawScene(const Game& game, const Screen& screen, float ratio, float now)
         DrawCow(cow);
     }
     DrawExplosions(game.scene.explosions);
-}
-
-void DrawCrosshair(int width, int height)
-{
-    // Direto em coordenadas da tela (NDC), sem câmera nem projeção
-    glUseProgram(g_program_id);
-    glUniformMatrix4fv(g_view_uniform, 1, GL_FALSE, glm::value_ptr(Matrix_Identity()));
-    glUniformMatrix4fv(g_projection_uniform, 1, GL_FALSE, glm::value_ptr(Matrix_Identity()));
-
-    glDisable(GL_CULL_FACE);
-    glDisable(GL_DEPTH_TEST);
-    DrawObject(g_square, AIM, Matrix_Scale((float)CROSSHAIR_SIZE/width, (float)CROSSHAIR_SIZE/height, 1.0f));
-    glEnable(GL_CULL_FACE);
-    glEnable(GL_DEPTH_TEST);
 }

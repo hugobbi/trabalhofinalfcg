@@ -25,7 +25,6 @@ uniform mat4 projection;
 // Identificador que define qual objeto está sendo desenhado no momento
 // (os mesmos números estão em scene.h)
 #define EARTH 0
-#define AIM 1
 #define CUBEMAP 2
 #define ASTEROID 3
 #define LASER 4
@@ -139,11 +138,7 @@ void main()
         U = (theta + M_PI) / (2*M_PI);
         V = (phi + M_PI_2) / M_PI;
     }
-    if (object_id == AIM)
-    {
-        color = vec4(1.0, 1.0, 1.0, 1.0);
-    }
-    else if (object_id == CUBEMAP)
+    if (object_id == CUBEMAP)
     {
         vec4 bbox_center = (bbox_min + bbox_max) / 2.0;
 

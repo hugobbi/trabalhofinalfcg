@@ -2,7 +2,9 @@
 #include <cstdio>
 #include <string>
 
+#include "crosshair.h"
 #include "hud.h"
+#include "shapes.h"
 #include "textrendering.h"
 
 #define GAME_TITLE "Samuel, o Destruidor de Asteroides"
@@ -65,7 +67,7 @@ static void DrawCounters(GLFWwindow* window, const Player& player)
     PrintLeft(window, "Municao : " + std::to_string(player.ammo), -1.0f + lineheight, 1.3f);
     if (player.state && player.ammo == 0)
     {
-        PrintCentered(window, "Sem municao! Recarregando...", -0.5f, 1.3f);
+        PrintCentered(window, "Sem municao! Recarregando...", -3.2f*lineheight, 1.0f);
     }
 }
 
@@ -187,8 +189,11 @@ void DrawHUD(GLFWwindow* window, const Game& game, const Screen& screen)
     if (player.state)
     {
         int width, height;
-        glfwGetFramebufferSize(window, &width, &height);
-        DrawCrosshair(width, height);
+        glfwGetWindowSize(window, &width, &height);
+        BeginShapes(width, height);
+        DrawCrosshair(game);
+        EndShapes();
+
         DrawPhase(window, game);
         DrawCounters(window, player);
     }

@@ -323,12 +323,32 @@ static void testaEventos()
     confere(vacas >= 1 && fins == 1, "eventos: vaca e fim de jogo");
 }
 
+static void testaMira()
+{
+    Game jogo = partidaNova();
+    jogo.player.direction = glm::vec4(0.0f, 0.0f, 2.0f, 0.0f); // o tamanho não importa
+    confere(targetInSight(jogo) == Target::Nothing, "mira: nada na frente");
+
+    createAsteroid(&jogo.scene, jogo.player.geometry.position + glm::vec4(0.0f, 0.0f, 5.0f, 0.0f), jogo.asteroidBounds.max, jogo.asteroidBounds.min, 1.0f);
+    confere(targetInSight(jogo) == Target::Enemy, "mira: asteroide");
+
+    jogo.player.direction = ORIGIN - jogo.player.geometry.position;
+    confere(targetInSight(jogo) == Target::Earth, "mira: Terra");
+
+    // O acerto fica marcado, para a mira confirmar
+    PlayerInput atira = semComandos();
+    atira.shoot = true;
+    confere(jogo.time - jogo.lastHitTime > 1.0f, "mira: sem acerto no começo");
+    updateGame(&jogo, atira, 1.0f/60);
+    confere(quaseIgual(jogo.lastHitTime, jogo.time), "mira: marca o acerto");
+}
+
 static void testaRecarga()
 {
     Game jogo = partidaNova();
     jogo.player.ammo = 0;
     updateGame(&jogo, semComandos(), AMMO_RECHARGE - 0.1f);
-    confere(jogo.player.ammo == 0, "recarga: demora");
+    confere(jogo.player.ammo == 0 && rechargeProgress(jogo) > 0.9f && rechargeProgress(jogo) < 1.0f, "recarga: demora");
     updateGame(&jogo, semComandos(), 0.2f);
     confere(jogo.player.ammo == 1, "recarga: quem fica sem munição ganha um tiro");
     updateGame(&jogo, semComandos(), 2.0f*AMMO_RECHARGE);
@@ -355,6 +375,7 @@ void testaRegras()
     testaPontuacao();
     testaExplosoes();
     testaEventos();
+    testaMira();
     testaRecarga();
     testaRecorde();
 }

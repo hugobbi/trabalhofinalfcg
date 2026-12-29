@@ -99,16 +99,6 @@ ObjModel CreateSphere(int meridians, int parallels)
     return model;
 }
 
-ObjModel CreateSquare()
-{
-    ObjModel model;
-    model.shapes.resize(1);
-    model.attrib.vertices = { -1,-1,0,  +1,-1,0,  +1,+1,0,  -1,+1,0 };
-    model.attrib.normals  = {  0, 0,1,   0, 0,1,   0, 0,1,   0, 0,1 };
-    AddTriangles(&model.shapes[0].mesh, { 0,1,2, 0,2,3 });
-    return model;
-}
-
 // =========================
 // Medidas e normais
 // =========================

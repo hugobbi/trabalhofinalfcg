@@ -2,8 +2,8 @@
 
 #include "game.h"
 
-// Desenho da cena: Terra, asteroides, vaca, laser e céu. O texto por cima dela
-// está em hud.cpp.
+// Desenho da cena: Terra, asteroides, vaca, laser e céu. O que aparece por cima
+// dela está em hud.cpp.
 
 // O que a tela mostra além da partida
 struct Screen
@@ -32,6 +32,3 @@ ModelBounds CowBounds();
 // Desenha a cena. "ratio" é a largura da janela dividida pela altura, e "now"
 // são os segundos desde que o programa abriu.
 void DrawScene(const Game& game, const Screen& screen, float ratio, float now);
-
-// Desenha a mira no centro da tela, cujas medidas são em pixels
-void DrawCrosshair(int width, int height);

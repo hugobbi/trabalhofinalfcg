@@ -63,6 +63,7 @@ struct Game
     float lastAsteroidTime; // instante da partida em que surgiu o último asteroide
     float lastCowTime;      // instante da partida em que a última vaca saiu de cena
     float lastRechargeTime; // instante da partida em que a munição começou a recarregar
+    float lastHitTime;      // instante da partida do último acerto
     bool triggerReleased;   // só atira de novo depois de soltar o botão
     GameEvents events;
 };
@@ -76,6 +77,18 @@ void resetGame(Game* game);
 
 // Avança a partida em deltaT segundos
 void updateGame(Game* game, const PlayerInput& input, float deltaT);
+
+// O que seria atingido por um tiro dado agora
+enum class Target
+{
+    Nothing,
+    Enemy, // asteroide ou vaca
+    Earth
+};
+Target targetInSight(const Game& game);
+
+// Quanto falta para ganhar um tiro, de 0 a 1, para quem está sem munição
+float rechargeProgress(const Game& game);
 
 // Número da fase atual, de 1 a NUM_PHASES
 int currentPhase(const Game& game);
