@@ -34,8 +34,8 @@ endif
 ## =========================
 
 CPPFLAGS := -Iinclude -MMD -MP
-CXXFLAGS := -std=c++11 -Wall -Wno-unused-function -Wno-missing-braces -g
-CFLAGS   := -g
+CXXFLAGS := -std=c++11 -Wall -Wno-unused-function -Wno-missing-braces -O2 -g
+CFLAGS   := -O2 -g
 
 PROGRAMA := bin/$(SO)/main
 FONTES   := $(wildcard src/*.cpp src/*.c)
