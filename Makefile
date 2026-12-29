@@ -12,8 +12,11 @@
 #
 # Antes da primeira compilação:
 #   macOS    xcode-select --install && brew install glfw
-#   Ubuntu   sudo apt-get install build-essential libgl-dev libx11-dev \
+#   Debian   sudo apt install build-essential libgl-dev libx11-dev \
 #            libxrandr-dev libxinerama-dev libxcursor-dev libxxf86vm-dev
+#   Fedora   sudo dnf install gcc-c++ make mesa-libGL-devel libX11-devel \
+#            libXrandr-devel libXinerama-devel libXcursor-devel \
+#            libXxf86vm-devel
 
 ## =========================
 ## Sistema
