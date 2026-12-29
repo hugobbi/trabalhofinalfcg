@@ -1,0 +1,33 @@
+#pragma once
+
+#include "game.h"
+
+// Desenho da cena: Terra, asteroides, vaca, laser e céu. O texto por cima dela
+// está em hud.cpp.
+
+// O que a tela mostra além da partida
+struct Screen
+{
+    bool started;      // false enquanto a tela inicial está aberta
+    bool paused;
+    bool showInfo;     // quadros por segundo no canto
+    float cameraTheta; // ângulo da câmera no plano ZX, em relação ao eixo Z
+    float cameraPhi;   // ângulo da câmera em relação ao plano ZX
+};
+
+// Carrega shaders, texturas e modelos. Chame uma vez, depois de abrir a janela.
+void LoadGraphics();
+
+// Lê os shaders de novo, para testar mudanças neles com o jogo aberto
+void LoadShaders();
+
+// Tamanho dos modelos, que as regras usam nas colisões
+ModelBounds AsteroidBounds();
+ModelBounds CowBounds();
+
+// Desenha a cena. "ratio" é a largura da janela dividida pela altura, e "now"
+// são os segundos desde que o programa abriu.
+void DrawScene(const Game& game, const Screen& screen, float ratio, float now);
+
+// Desenha a mira no centro da tela, cujas medidas são em pixels
+void DrawCrosshair(int width, int height);
