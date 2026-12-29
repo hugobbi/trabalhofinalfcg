@@ -115,6 +115,7 @@ void mostraContagem(GLFWwindow* window, int numAsteroids, int numCows, int ammo)
 
 // Entrada e desenho do jogo. As regras estão em game.cpp.
 PlayerInput ReadInput();
+void StartMatch(Game* game);
 void DrawObject(const char* object_name, int object_id, const glm::mat4& model);
 void DrawScene(const Game& game, float now);
 void DrawHUD(GLFWwindow* window, const Game& game, GLuint vertex_array_object_mira);
@@ -164,6 +165,12 @@ float g_width = SCREEN_WIDTH;
 float g_height = SCREEN_HEIGHT;
 
 bool g_pause = false;
+
+// Fica false enquanto a tela inicial está aberta
+bool g_started = false;
+
+// "g_EnterPressed = true" se o usuário apertou ENTER desde o último quadro
+bool g_EnterPressed = false;
 
 // Variável que controla se o texto informativo será mostrado na tela.
 bool g_ShowInfoText = true;
@@ -335,7 +342,12 @@ int main(int argc, char* argv[])
         // Se a janela travar (ao ser arrastada, por exemplo), o jogo não dá um salto
         delta_t = std::min(delta_t, 0.1f);
 
-        if (!g_pause)
+        // ENTER começa na tela inicial e recomeça depois do fim de jogo
+        if (g_EnterPressed && (!g_started || !game.player.state))
+            StartMatch(&game);
+        g_EnterPressed = false;
+
+        if (g_started && !g_pause)
             updateGame(&game, ReadInput(), delta_t);
 
         DrawScene(game, current_frame);
@@ -373,6 +385,16 @@ PlayerInput ReadInput()
     return input;
 }
 
+// Começa uma partida nova, com a câmera voltada para onde surgem os asteroides
+void StartMatch(Game* game)
+{
+    resetGame(game);
+    g_CameraTheta = 0.41f;
+    g_CameraPhi = -0.26f;
+    g_started = true;
+    g_pause = false;
+}
+
 // Desenha um modelo de g_VirtualScene com a matriz de modelagem dada. O
 // object_id diz ao shader qual textura e qual iluminação usar.
 void DrawObject(const char* object_name, int object_id, const glm::mat4& model)
@@ -399,23 +421,36 @@ void DrawScene(const Game& game, float now)
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glUseProgram(program_id);
 
+    const bool free_camera = g_started && player.state;
+
     glm::vec4 world_up = glm::vec4(0.0f,1.0f,0.0f,0.0f); // Vetor "up" fixado para apontar para o "céu" (eixo Y global)
     glm::mat4 view;
-    if (player.state)
+    if (free_camera)
     {
         // Câmera livre
         view = Matrix_Camera_View(player.geometry.position, player.direction, world_up);
     }
-    else // se o jogador morreu
+    else
     {
-        // Câmera look-at, sempre voltada para a Terra
-        float r = g_CameraDistance;
-        float y = r*sin(g_CameraPhi);
-        float z = r*cos(g_CameraPhi)*cos(g_CameraTheta);
-        float x = r*cos(g_CameraPhi)*sin(g_CameraTheta);
+        // Câmera look-at, em volta da Terra. Na tela inicial ela gira sozinha,
+        // mais afastada. No fim de jogo, quem gira é o mouse.
+        float theta = g_started ? g_CameraTheta : 0.05f * now;
+        float phi   = g_started ? g_CameraPhi : 0.25f;
+        float r     = g_started ? g_CameraDistance : 1.5f * g_CameraDistance;
+        float y = r*sin(phi);
+        float z = r*cos(phi)*cos(theta);
+        float x = r*cos(phi)*sin(theta);
 
         glm::vec4 camera_position_c = glm::vec4(x,y,z,1.0f);
         glm::vec4 camera_lookat_l   = scene.earth.geometry.position;
+
+        // Na tela inicial, mira à esquerda da Terra para abrir espaço ao texto
+        if (!g_started)
+        {
+            glm::vec4 right = crossproduct(camera_lookat_l - camera_position_c, world_up);
+            camera_lookat_l += -1.3f * right / norm(right);
+        }
+
         view = Matrix_Camera_View(camera_position_c, camera_lookat_l - camera_position_c, world_up);
     }
     glUniformMatrix4fv(view_uniform, 1, GL_FALSE, glm::value_ptr(view));
@@ -429,7 +464,7 @@ void DrawScene(const Game& game, float now)
     // Céu: um cubo em volta da câmera, desenhado antes de tudo e sem profundidade
     glDisable(GL_CULL_FACE);
     glDisable(GL_DEPTH_TEST);
-    if (player.state)
+    if (free_camera)
         DrawObject("cubemap", CUBEMAP, TranslateTo(player.geometry.position) * Matrix_Scale(10.0f, 10.0f, 10.0f));
     else
         DrawObject("cubemap", CUBEMAP, Matrix_Scale(5.0f, 5.0f, 5.0f));
@@ -461,16 +496,63 @@ void DrawScene(const Game& game, float now)
         DrawObject("cow", cow.obj_id, TranslateTo(cow.geometry.position) * Matrix_Rotate_Y(M_PI));
 }
 
+// Escreve um texto centralizado na horizontal, na altura y (de -1 a +1)
+static void PrintCentered(GLFWwindow* window, const std::string& text, float y, float scale)
+{
+    float width = text.size() * TextRendering_CharWidth(window) * scale;
+    TextRendering_PrintString(window, text, -width/2, y, scale);
+}
+
+// Tela inicial: objetivo e controles, com a Terra ao lado
+static void DrawStartScreen(GLFWwindow* window)
+{
+    static const char* lines[] = {
+        "Defenda a Terra dos asteroides e das vacas espaciais.",
+        "Cada asteroide destruido rende municao. Nao acerte a Terra!",
+        "",
+        "Mouse            olhar",
+        "Botao esquerdo   atirar",
+        "W A S D          mover",
+        "Shift / Ctrl     subir / descer",
+        "P                pausar",
+        "Esc              sair",
+        "",
+        "Pressione ENTER para comecar",
+    };
+
+    const float lineheight = TextRendering_LineHeight(window);
+    const float x = -0.9f;
+    float y = 0.5f;
+
+    TextRendering_PrintString(window, "Samuel, o Destruidor de Asteroides", x, y, 1.6f);
+    y -= 2.5f*lineheight;
+
+    for (const char* line : lines)
+    {
+        TextRendering_PrintString(window, line, x, y, 1.0f);
+        y -= 1.4f*lineheight;
+    }
+}
+
 // Desenha por cima da cena a mira, os contadores e as mensagens
 void DrawHUD(GLFWwindow* window, const Game& game, GLuint vertex_array_object_mira)
 {
     const Player& player = game.player;
     float lineheight = TextRendering_LineHeight(window);
-    float charwidth = TextRendering_CharWidth(window);
+
+    TextRendering_ShowFramesPerSecond(window);
+    TextRendering_ShowGameVersion(window, "Versao Alpha");
+
+    if (!g_started)
+    {
+        DrawStartScreen(window);
+        return;
+    }
 
     // Mira
     if (player.state)
     {
+        glUseProgram(program_id); // o texto usa outro programa de GPU
         glDisable(GL_CULL_FACE);
         glDisable(GL_DEPTH_TEST);
 
@@ -485,9 +567,6 @@ void DrawHUD(GLFWwindow* window, const Game& game, GLuint vertex_array_object_mi
         glEnable(GL_CULL_FACE);
         glEnable(GL_DEPTH_TEST);
     }
-
-    TextRendering_ShowFramesPerSecond(window);
-    TextRendering_ShowGameVersion(window, "Versao Alpha");
 
     // Fim de jogo
     if (!player.state)
@@ -508,12 +587,8 @@ void DrawHUD(GLFWwindow* window, const Game& game, GLuint vertex_array_object_mi
                 break;
         }
 
-        int numchars = mensagemMorte.size();
-        TextRendering_PrintString(window, mensagemMorte, -(numchars+1)*charwidth, 0.0f, 2.0f);
-
-        std::string mensagemESC = "Obrigado por jogar! (Pressione ESC para sair)";
-        numchars = mensagemESC.size();
-        TextRendering_PrintString(window, mensagemESC, -(numchars-20)*charwidth, -1.2f*lineheight, 1.0f);
+        PrintCentered(window, mensagemMorte, 0.0f, 2.0f);
+        PrintCentered(window, "Obrigado por jogar! ENTER para jogar de novo, ESC para sair", -1.5f*lineheight, 1.0f);
     }
 
     if (g_pause)
@@ -1216,6 +1291,10 @@ void KeyCallback(GLFWwindow* window, int key, int scancode, int action, int mod)
     // Se o usuário pressionar a tecla ESC, fechamos a janela.
     if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
         glfwSetWindowShouldClose(window, GL_TRUE);
+
+    // ENTER começa ou recomeça a partida. Quem decide é o laço principal, em main().
+    if ((key == GLFW_KEY_ENTER || key == GLFW_KEY_KP_ENTER) && action == GLFW_PRESS)
+        g_EnterPressed = true;
 
     if (key == GLFW_KEY_W)
     {
