@@ -1,5 +1,11 @@
 CHANGELOG
 
+versao 0.0.0.10 - 29/dez/26 - Lucas C. Machado
+- um toque rapido no trackpad tambem atira: cliques que comecavam e
+  terminavam no mesmo quadro eram perdidos
+
+===============================================
+
 versao 0.0.0.9 - 29/dez/26 - Lucas C. Machado
 - README com imagem, regras, controles, como compilar em cada sistema
   e onde esta cada conceito da disciplina; sai o LEIAME do laboratorio
