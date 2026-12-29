@@ -29,6 +29,7 @@ Você começa com 8 tiros e guarda até 20. Quem fica sem nenhum ganha um a cada
 | W, A, S, D | Mover |
 | Shift e Ctrl esquerdos | Subir e descer |
 | P | Pausar |
+| M | Ligar ou desligar o som |
 | H | Mostrar ou esconder os quadros por segundo |
 | R | Recarregar os shaders |
 | Esc | Sair |
@@ -110,11 +111,12 @@ src/models.cpp          leitura dos .obj, esfera e normais
 src/meshes.cpp          envio dos modelos para a placa de vídeo
 src/textures.cpp        carregamento das imagens
 src/shaders.cpp         compilação dos shaders
+src/sound.cpp           música e efeitos
 src/record.cpp          recorde de pontos
 src/files.cpp           caminho dos arquivos do projeto
 src/*.glsl              shaders, lidos quando o jogo abre
 testes/                 testes do que não depende de janela
-data/                   modelos e texturas
+data/                   modelos, texturas e sons
 include/, lib*/         cabeçalhos e bibliotecas de terceiros
 ```
 
@@ -126,4 +128,5 @@ include/, lib*/         cabeçalhos e bibliotecas de terceiros
 
 - Código base e texturas de dia e noite da Terra: laboratórios da disciplina INF01047.
 - Texturas do céu, das nuvens e dos asteroides: [Solar System Scope](https://www.solarsystemscope.com/textures/), licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- Bibliotecas: [GLFW](https://www.glfw.org/), [glad](https://glad.dav1d.de/), [GLM](https://github.com/g-truc/glm), [tinyobjloader](https://github.com/tinyobjloader/tinyobjloader), [stb_image](https://github.com/nothings/stb) e [freetype-gl](https://github.com/rougier/freetype-gl).
+- Música e efeitos: feitos para o jogo, sintetizados por `data/sons/gera_sons.py`.
+- Bibliotecas: [GLFW](https://www.glfw.org/), [glad](https://glad.dav1d.de/), [GLM](https://github.com/g-truc/glm), [tinyobjloader](https://github.com/tinyobjloader/tinyobjloader), [stb_image](https://github.com/nothings/stb), [miniaudio](https://miniaud.io/) e [freetype-gl](https://github.com/rougier/freetype-gl).

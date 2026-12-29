@@ -112,6 +112,7 @@ static void DrawStartScreen(GLFWwindow* window, int record)
         "W A S D          mover",
         "Shift / Ctrl     subir / descer",
         "P                pausar",
+        "M                ligar / desligar o som",
         "Esc              sair",
         "",
         "Pressione ENTER para comecar",

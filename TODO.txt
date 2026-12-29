@@ -1,7 +1,6 @@
 == TODO ==
 
 # JOGO
-- musica e efeitos sonoros []
 
 # VISUAL
 - skybox sem a distorcao da projecao esferica perto dos polos []

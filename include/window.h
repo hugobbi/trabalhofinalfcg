@@ -22,6 +22,7 @@ struct Controls
     bool start;
     bool pause;
     bool toggleInfo;
+    bool toggleSound;
     bool reloadShaders;
 
     // Deslocamento do mouse, até ClearEvents()

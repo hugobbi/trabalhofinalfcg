@@ -18,6 +18,7 @@
 #include "matrices.h"
 #include "record.h"
 #include "render.h"
+#include "sound.h"
 #include "textrendering.h"
 #include "window.h"
 
@@ -82,6 +83,12 @@ static void HandleEvents(const Controls& controls, Game* game, Screen* screen)
         screen->showInfo = !screen->showInfo;
     }
 
+    if (controls.toggleSound)
+    {
+        screen->muted = !screen->muted;
+        SetMuted(screen->muted);
+    }
+
     if (controls.reloadShaders)
     {
         LoadShaders();
@@ -143,9 +150,9 @@ static void RunFrame(GLFWwindow* window, Controls* controls, Game* game, Screen*
     HandleEvents(*controls, game, screen);
     if (screen->started && !screen->paused)
     {
-        const bool was_playing = game->player.state;
         updateGame(game, ReadInput(*controls, *screen), delta_t);
-        if (was_playing && !game->player.state)
+        PlayGameSounds(*game);
+        if (game->events.ended)
         {
             FinishMatch(*game, screen);
         }
@@ -164,6 +171,7 @@ int main()
     GLFWwindow* window = OpenWindow(&controls);
     LoadGraphics();
     TextRendering_Init();
+    OpenSound();
 
     Game game;
     game.asteroidBounds = AsteroidBounds();
@@ -182,6 +190,7 @@ int main()
         glfwPollEvents();
     }
 
+    CloseSound();
     glfwTerminate();
     return 0;
 }

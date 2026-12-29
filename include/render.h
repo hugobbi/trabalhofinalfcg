@@ -11,6 +11,7 @@ struct Screen
     bool started;      // false enquanto a tela inicial está aberta
     bool paused;
     bool showInfo;     // quadros por segundo no canto
+    bool muted;
     float cameraTheta; // ângulo da câmera no plano ZX, em relação ao eixo Z
     float cameraPhi;   // ângulo da câmera em relação ao plano ZX
     int record;
