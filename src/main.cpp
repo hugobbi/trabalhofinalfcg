@@ -204,6 +204,9 @@ int main(int argc, char* argv[])
     // funções modernas de OpenGL.
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
+    // Quatro amostras por pixel, para suavizar o contorno dos modelos (antialiasing)
+    glfwWindowHint(GLFW_SAMPLES, 4);
+
     // Criamos uma janela do sistema operacional
     GLFWwindow* window;
     window = glfwCreateWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "INF01047 - Samuel, o Destruidor de Asteroides", NULL, NULL);
@@ -224,6 +227,9 @@ int main(int argc, char* argv[])
 
     // Indicamos que as chamadas OpenGL deverão renderizar nesta janela
     glfwMakeContextCurrent(window);
+
+    // Um quadro por atualização da tela, para não renderizar quadros à toa
+    glfwSwapInterval(1);
 
     // Carregamento de todas funções definidas por OpenGL 3.3, utilizando a
     // biblioteca GLAD.
@@ -302,6 +308,9 @@ int main(int argc, char* argv[])
 
     // Habilitamos o Z-buffer.
     glEnable(GL_DEPTH_TEST);
+
+    // Habilitamos o antialiasing pedido na criação da janela.
+    glEnable(GL_MULTISAMPLE);
 
     // Habilitamos o Backface Culling.
     glEnable(GL_CULL_FACE);
