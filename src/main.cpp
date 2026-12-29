@@ -535,7 +535,7 @@ int main(int argc, char* argv[])
            }
 
             // Atualiza lasers
-            for (auto laser = cena.lasers.begin(); laser != cena.lasers.end(); laser++) // renderiza cada laser da cena
+            for (auto laser = cena.lasers.begin(); laser != cena.lasers.end(); ) // renderiza cada laser da cena
             {
                 laser->geometry.position += laser->geometry_collision.direction * laser->speed * g_deltaT;
                 if (calculateDistanceBetweenPoints(laser->geometry.position, player.geometry.position) >= LASER_RENDER_THRESHOLD) // renderiza apenas a uma distância para melhorar efeito visual
@@ -547,23 +547,29 @@ int main(int argc, char* argv[])
                     DrawVirtualObject("sphere");
                 }
 
-                for (auto asteroid = cena.asteroids.begin(); asteroid < cena.asteroids.end(); asteroid++) // laser atinge asteroide
+                for (auto asteroid = cena.asteroids.begin(); asteroid != cena.asteroids.end(); ) // laser atinge asteroide
                 {
                     if (rayRectangleCollision(laser->geometry_collision, asteroid->geometry)) 
                     {
-                        asteroid->state = false;
-                        cena.asteroids.erase(asteroid--);
+                        asteroid = cena.asteroids.erase(asteroid);
                         player.asteroids_destroyed++;
                         player.ammo += 2;
                     }
+                    else
+                    {
+                        asteroid++;
+                    }
                 }
-                for (auto cow = cena.cows.begin(); cow != cena.cows.end(); cow++) // laser atinge vaca
+                for (auto cow = cena.cows.begin(); cow != cena.cows.end(); ) // laser atinge vaca
                 {
                     if (rayRectangleCollision(laser->geometry_collision, cow->geometry))
                     {
-                        cow->state = false;
-                        cena.cows.erase(cow--);
+                        cow = cena.cows.erase(cow);
                         player.cows_destroyed++;
+                    }
+                    else
+                    {
+                        cow++;
                     }
                 }
                 if (raySphereCollision(laser->geometry_collision, earth.geometry, player.direction)) // laser acerta Terra
@@ -576,8 +582,11 @@ int main(int argc, char* argv[])
                 float distanceOrigin = calculateDistanceBetweenPoints(ORIGIN, laser->geometry.position);  // remove lasers que saíram do mapa
                 if (distanceOrigin > LASER_MAX_RANGE)
                 {
-                    laser->state = false;
-                    cena.lasers.erase(laser--);
+                    laser = cena.lasers.erase(laser);
+                }
+                else
+                {
+                    laser++;
                 }
             }
 
@@ -595,7 +604,7 @@ int main(int argc, char* argv[])
             }
 
             // Atualiza asteroides
-            for (auto asteroid = cena.asteroids.begin(); asteroid != cena.asteroids.end(); asteroid++) 
+            for (auto asteroid = cena.asteroids.begin(); asteroid != cena.asteroids.end(); )
             {
                 asteroid->geometry.position += asteroid->direction * asteroid->speed * g_deltaT;
                 model = Matrix_Translate(asteroid->geometry.position.x, asteroid->geometry.position.y, asteroid->geometry.position.z)
@@ -614,11 +623,14 @@ int main(int argc, char* argv[])
                 }
                 if (rectangleSphereCollision(asteroid->geometry, earth.geometry)) // asteroide atinge Terra
                 {
-                    asteroid->state = false;
-                    cena.asteroids.erase(asteroid--);
+                    asteroid = cena.asteroids.erase(asteroid);
                     player.state = false;
                     if (earth.state == 1)
                         earth.state = 0;
+                }
+                else
+                {
+                    asteroid++;
                 }
             }
 
@@ -630,7 +642,7 @@ int main(int argc, char* argv[])
             }
 
             // Atualiza vacas
-            for (auto cow = cena.cows.begin(); cow != cena.cows.end(); cow++)
+            for (auto cow = cena.cows.begin(); cow != cena.cows.end(); )
             {
                 cow->t += COW_SPEED * g_deltaT;
                 cow->geometry.position = calculateCowPositionBezier(*cow);
@@ -640,17 +652,20 @@ int main(int argc, char* argv[])
                 glUniform1i(object_id_uniform, cow->obj_id);
                 DrawVirtualObject("cow");
 
+                if (rectangleRectangleCollision(cow->geometry, player.geometry)) // vaca atinge jogador
+                {
+                    player.state = false;
+                }
                 if (rectangleSphereCollision(cow->geometry, earth.geometry)) // vaca atinge Terra
                 {
-                    cow->state = false;
-                    cena.cows.erase(cow--);
+                    cow = cena.cows.erase(cow);
                     player.state = false;
                     if (earth.state == 1)
                         earth.state = 0;
                 }
-                if (rectangleRectangleCollision(cow->geometry, player.geometry)) // vaca atinge jogador
+                else
                 {
-                    player.state = false;
+                    cow++;
                 }
             }
         }
