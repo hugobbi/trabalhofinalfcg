@@ -1,5 +1,14 @@
 CHANGELOG
 
+versao 0.0.0.6 - 29/dez/26 - Lucas C. Machado
+- entrada, regras e desenho separados: as regras ficam em game.cpp e
+  nao dependem de janela; main() cai de 562 para 158 linhas
+- sai o codigo que nao era usado, do jogo e do laboratorio
+- testes de movimento, tiro e de uma partida inteira
+- nenhuma mudanca no comportamento do jogo
+
+===============================================
+
 versao 0.0.0.5 - 29/dez/26 - Lucas C. Machado
 - compila no Windows com MinGW: o struct Rectangle, que tinha o nome
   de uma funcao da API do Windows, agora se chama AABB, e M_PI passa a
