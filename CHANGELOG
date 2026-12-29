@@ -1,5 +1,14 @@
 CHANGELOG
 
+versao 0.0.0.5 - 29/dez/26 - Lucas C. Machado
+- compila no Windows com MinGW: o struct Rectangle, que tinha o nome
+  de uma funcao da API do Windows, agora se chama AABB, e M_PI passa a
+  ser definido
+- LEIAME: pacotes que faltavam para compilar no Linux e instrucoes
+  para o Code::Blocks no Windows
+
+===============================================
+
 versao 0.0.0.4 - 29/dez/26 - Lucas C. Machado
 - colisao caixa-esfera exata em 3D: 21% dos asteroides encerravam a
   partida antes de tocar a Terra
