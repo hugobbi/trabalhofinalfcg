@@ -1,4 +1,3 @@
-#include <iostream>
 #include <cmath>
 #include <algorithm>
 
@@ -11,13 +10,6 @@ float calculateDistanceBetweenPoints(glm::vec4 point1, glm::vec4 point2)
     return sqrt(pow(point2.x - point1.x, 2) 
               + pow(point2.y - point1.y, 2) 
               + pow(point2.z - point1.z, 2));
-}
-
-// detecta colisão entre duas esferas, não foi utilizado na versão final
-bool sphereSphereCollision(Sphere sphere1, Sphere sphere2)
-{
-    float distance_between_centers = calculateDistanceBetweenPoints(sphere1.position, sphere2.position);
-    return distance_between_centers < (sphere1.radius + sphere2.radius);
 }
 
 // detecta colisão entre caixa e esfera: compara o raio com a distância do centro

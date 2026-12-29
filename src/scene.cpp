@@ -4,7 +4,6 @@
 void createLaser(Scene* scene, Player player)
 {
     Laser laser;
-    laser.state = true;
     laser.geometry.position = player.geometry.position;
     laser.geometry_collision.initialPosition = player.geometry.position;
     laser.geometry_collision.direction = glm::normalize(player.direction);
@@ -20,7 +19,6 @@ void createAsteroid(Scene* scene, glm::vec4 position, glm::vec3 bboxmax, glm::ve
     Asteroid asteroid;
     asteroid.geometry.position = position;
     asteroid.direction = glm::normalize(ORIGIN - position);
-    asteroid.state = true;
     asteroid.obj_id = ASTEROID;
     asteroid.speed = ASTEROID_SPEED;
     asteroid.geometry.bboxmax = glm::vec4(bboxmax, 1);
@@ -34,12 +32,10 @@ void createCow(Scene* scene, glm::vec3 bboxmax, glm::vec3 bboxmin, float z_rand)
     Cow cow;
     cow.geometry.bboxmax = glm::vec4(bboxmax, 1);
     cow.geometry.bboxmin = glm::vec4(bboxmin, 1);
-    cow.state = true;
     cow.obj_id = COW;
     cow.speed = COW_SPEED;
     cow.t = 0;
 
-    // ajustar
     cow.bezierPoints[0] = glm::vec4(X_DIST,    Y_DIST,     z_rand, 1);
     cow.bezierPoints[1] = glm::vec4(X_DIST-5, -1.2*Y_DIST, z_rand, 1);
     cow.bezierPoints[2] = glm::vec4(X_DIST-15, Y_DIST,     z_rand, 1);

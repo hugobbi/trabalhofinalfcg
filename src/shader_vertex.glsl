@@ -4,7 +4,6 @@
 // Veja a função BuildTrianglesAndAddToVirtualScene() em "main.cpp".
 layout (location = 0) in vec4 model_coefficients;
 layout (location = 1) in vec4 normal_coefficients;
-layout (location = 2) in vec2 texture_coefficients;
 
 // Matrizes computadas no código C++ e enviadas para a GPU
 uniform mat4 model;
@@ -18,7 +17,6 @@ uniform mat4 projection;
 out vec4 position_world;
 out vec4 position_model;
 out vec4 normal;
-out vec2 texcoords;
 
 out vec4 color_v;
 uniform sampler2D cow;
@@ -67,9 +65,6 @@ void main()
     normal = inverse(transpose(model)) * normal_coefficients;
     normal.w = 0.0;
 
-    // Coordenadas de textura obtidas do arquivo OBJ (se existirem!)
-    texcoords = texture_coefficients;
-
     vec4 origin = vec4(0.0, 0.0, 0.0, 1.0);
     vec4 camera_position = inverse(view) * origin;
     vec4 n = normalize(normal);
@@ -107,10 +102,4 @@ void main()
 
     color_v.rgb = lambert_diffuse_term + ambient_term + blinn_phong_specular_term;
     color_v.a = 1;
-
-    // Equação de Iluminação
-    //float lambert = max(0,dot(n,l));
-
-    //color_v.rgb = Kd0 * (lambert + 0.01);
-    //color_v.a = 1;
 }

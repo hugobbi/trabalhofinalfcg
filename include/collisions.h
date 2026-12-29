@@ -1,13 +1,13 @@
-// esfera-esfera: terra com asteroides: quao mais proximo, mais vermelho até amarelo então perde
-// esfera-ponto: arma com asteroide (tiro viaja mais rápido q a luz)
-// esfera-cubo: jogador com asteroide
+// caixa-esfera: jogador, asteroide e vaca com a Terra
+// caixa-caixa: asteroide e vaca com o jogador
+// raio-caixa: laser com asteroide e vaca (o tiro acerta na hora)
+// raio-esfera: laser com a Terra
 #pragma once
 
 #include <glm/vec4.hpp>
 #include "scene.h"
 
 float calculateDistanceBetweenPoints(glm::vec4 point1, glm::vec4 point2);
-bool sphereSphereCollision(Sphere sphere1, Sphere sphere2);
 bool rectangleSphereCollision(AABB rectangle, Sphere sphere);
 bool rectangleRectangleCollision(AABB rectangle1, AABB rectangle2);
 bool playerCollision(Player* player, Scene scene, bool gamePaused);

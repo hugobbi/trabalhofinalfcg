@@ -4,18 +4,13 @@
 #include <glm/vec4.hpp>
 #include <vector>
 
-// object ids
+// Identificadores dos objetos. Os mesmos números estão em shader_fragment.glsl.
 #define EARTH 0
-#define PLANAR 1
-#define PLANE 2
-#define AIM 3
-#define CUBEMAP 4
-#define ASTEROID 5
-#define TESTCUBE 6
-#define PLAYER 7
-#define LASER 8
-#define COW 9
-#define DEATHSTAR 10
+#define AIM 1
+#define CUBEMAP 2
+#define ASTEROID 3
+#define LASER 4
+#define COW 5
 
 #define ORIGIN glm::vec4(0.0f, 0.0f, 0.0f, 1.0f)
 
@@ -36,7 +31,6 @@
 #define LASER_RENDER_THRESHOLD 0.5
 #define LASER_RADIUS 0.08 
 
-#define PLAYER_SPEED_PAUSED 1
 #define PLAYER_SPEED 0.5
 #define COW_SPEED 0.05
 #define LASER_SPEED 200
@@ -83,7 +77,6 @@ struct Player
 {
     AABB geometry;
     glm::vec4 direction;
-    int obj_id;
     bool state; // true enquanto o jogador está vivo
     GameOver gameOver;
     int cows_destroyed;
@@ -98,7 +91,6 @@ struct Laser
     Ray geometry_collision;
     int obj_id;
     float speed;
-    bool state;
 };
 
 struct Asteroid
@@ -106,7 +98,6 @@ struct Asteroid
     AABB geometry;
     glm::vec4 direction;
     int obj_id;
-    bool state;
     float speed;
 };
 
@@ -114,18 +105,10 @@ struct Cow
 {
     AABB geometry;
     int obj_id;
-    bool state;
     float speed;
     float t;
     glm::vec4 bezierPoints[4];
 };
-
-struct Fulgor 
-{
-    AABB geometry;
-    int obj_id;
-};
-
 
 struct Scene
 {
@@ -133,7 +116,6 @@ struct Scene
     std::vector<Laser> lasers;
     std::vector<Cow> cows;
     Earth* earth;
-    Fulgor* fulgor;
 };
 
 void createLaser(Scene* scene, Player player);

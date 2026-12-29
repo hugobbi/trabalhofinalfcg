@@ -10,12 +10,6 @@ in vec4 normal;
 // Posição do vértice atual no sistema de coordenadas local do modelo.
 in vec4 position_model;
 
-// Coordenadas de textura obtidas do arquivo OBJ (se existirem!)
-in vec2 texcoords;
-
-// Cor HUD
-in vec4 cor_interpolada_pelo_rasterizador;
-
 // Cor vertex shader (Gouraud)
 in vec4 color_v;
 
@@ -25,16 +19,13 @@ uniform mat4 view;
 uniform mat4 projection;
 
 // Identificador que define qual objeto está sendo desenhado no momento
+// (os mesmos números estão em scene.h)
 #define EARTH 0
-#define PLANAR 1
-#define PLANE 2
-#define HUD 3
-#define CUBEMAP 4
-#define ASTEROID 5
-#define TESTCUBE 6
-#define PLAYER 7
-#define LASER 8
-#define COW 9
+#define HUD 1
+#define CUBEMAP 2
+#define ASTEROID 3
+#define LASER 4
+#define COW 5
 
 uniform int object_id;
 
@@ -50,7 +41,6 @@ uniform sampler2D earth_clouds;
 uniform sampler2D skybox;
 
 uniform sampler2D asteroid;
-uniform sampler2D cow;
 
 // O valor de saída ("out") de um Fragment Shader é a cor final do fragmento.
 out vec4 color;
@@ -111,23 +101,6 @@ void main()
         U = (theta + M_PI) / (2*M_PI);
         V = (phi + M_PI_2) / M_PI;
     }
-    else if (object_id == PLANAR || object_id == COW)
-    {
-        float minx = bbox_min.x;
-        float maxx = bbox_max.x;
-
-        float miny = bbox_min.y;
-        float maxy = bbox_max.y;
-
-        U = (position_model.x - minx) / (maxx - minx);
-        V = (position_model.y - miny) / (maxy - miny);
-    }
-    else if ( object_id == PLANE )
-    {
-        // Coordenadas de textura do plano, obtidas do arquivo OBJ.
-        U = texcoords.x;
-        V = texcoords.y;
-    }
     if (object_id == HUD)
     {
         color = vec4(1.0, 1.0, 1.0, 1.0); 
@@ -184,16 +157,6 @@ void main()
             vec3 lambert_diffuse_term = Kd0*I*(lambert+0.01);
 
             color.rgb = lambert_diffuse_term + ambient_term + blinn_phong_specular_term;
-            color.a = 1;
-        }
-        else if (object_id == TESTCUBE)
-        {
-            vec3 Kd0 = vec3(1.0, 1.0, 1.0);
-
-            // Equação de Iluminação
-            float lambert = max(0,dot(n,l));
-
-            color.rgb = Kd0 * (lambert + 0.01);
             color.a = 1;
         }
         else if (object_id == COW)

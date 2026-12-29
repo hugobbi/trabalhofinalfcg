@@ -120,7 +120,6 @@ void MouseButtonCallback(GLFWwindow* window, int button, int action, int mods);
 void CursorPosCallback(GLFWwindow* window, double xpos, double ypos);
 void ScrollCallback(GLFWwindow* window, double xoffset, double yoffset);
 
-void printAABB(glm::vec3 bbmax, glm::vec3 bbmin);
 void mostraContagem(GLFWwindow* window, int numAsteroids, int numCows, int ammo);
 
 // Definimos uma estrutura que armazenará dados necessários para renderizar
@@ -177,10 +176,7 @@ float g_height = SCREEN_HEIGHT;
 bool g_createLaser = true;
 float g_lastTime = 0.0f;
 
-bool g_once = true;
 bool g_pause = false;
-bool g_pause_pkey = false;
-float g_speed = PLAYER_SPEED;
 
 // Variável que controla se o texto informativo será mostrado na tela.
 bool g_ShowInfoText = true;
@@ -284,8 +280,6 @@ int main(int argc, char* argv[])
     LoadTextureImage("../../data/asteroids/2k_haumea_fictional.jpg"); // asteroid texture
     LoadTextureImage("../../data/cow/aguaviva.jpg"); // cow texture
 
-    LoadTextureImage("../../data/death_star/cow_star.jpg"); // cow star texture
-
     // CARREGANDO OBJETOS
     // Construímos a representação de objetos geométricos através de malhas de triângulos
 
@@ -310,11 +304,6 @@ int main(int argc, char* argv[])
     ComputeNormals(&asteroidmodel);
     BuildTrianglesAndAddToVirtualScene(&asteroidmodel);
 
-    // Modelo cubo de teste
-    ObjModel cubemodel("../../data/3d_models/cube_test.obj");
-    ComputeNormals(&cubemodel);
-    BuildTrianglesAndAddToVirtualScene(&cubemodel);
-
     // Modelo vaca
     ObjModel cowmodel("../../data/3d_models/cow.obj");
     ComputeNormals(&cowmodel);
@@ -337,10 +326,9 @@ int main(int argc, char* argv[])
     player.geometry.bboxmax.x = 0.05f;
     player.geometry.bboxmax.y = 0.05f;
     player.geometry.bboxmax.z = 0.05f;
-    player.speed = g_speed;
+    player.speed = PLAYER_SPEED;
     player.asteroids_destroyed = 0;
     player.cows_destroyed = 0;
-    player.obj_id = PLAYER;
     player.direction = glm::vec4(0.0f, 0.0f, 0.0f, 0.0f);
     player.ammo = 8;
     player.state = true; // jogador está vivo
@@ -377,11 +365,6 @@ int main(int argc, char* argv[])
 
         if (player.state)
         {
-            // Verifica se jogador foi atingido, apenas se ele estiver vivo
-            if (!g_pause)
-                for (Asteroid asteroid : cena.asteroids)
-                    rectangleRectangleCollision(asteroid.geometry, player.geometry);
-            
             // Câmera livre
             float vx =  (float)cos(g_CameraPhi)*sin(g_CameraTheta);
             float vy = -(float)sin(g_CameraPhi);
@@ -399,7 +382,6 @@ int main(int argc, char* argv[])
             u = u / norm(u);
             v = v / norm(v);
 
-            player.speed = g_speed;
             if (!g_pause)
             {
                 // Soma as direções de todas as teclas pressionadas
@@ -740,19 +722,6 @@ void mostraContagem(GLFWwindow* window, int numAsteroids, int numCows, int ammo)
     TextRendering_PrintString(window, mensagemVaca, -1.0f+lineheight, -1.0f+2.2f*lineheight, 1.3f);
 }
 
-void printAABB(glm::vec3 bbmax, glm::vec3 bbmin)
-{
-    std::cout << "bbmax.x = " << bbmax.x << std::endl;
-    std::cout << "bbmax.y = " << bbmax.y << std::endl;
-    std::cout << "bbmax.z = " << bbmax.z << std::endl;
-
-    std::cout << std::endl;
-
-    std::cout << "bbmin.x = " << bbmin.x << std::endl;
-    std::cout << "bbmin.y = " << bbmin.y << std::endl;
-    std::cout << "bbmin.z = " << bbmin.z << std::endl;
-}
-
 // Função que carrega uma imagem para ser utilizada como textura
 void LoadTextureImage(const char* filename)
 {
@@ -873,8 +842,6 @@ void LoadShadersFromFiles()
 
     glUniform1i(glGetUniformLocation(program_id, "asteroid"), 4); // asteroid
     glUniform1i(glGetUniformLocation(program_id, "cow"), 5); // cow
-
-     glUniform1i(glGetUniformLocation(program_id, "cow_star"), 6); // cow_star
 
     glUseProgram(0);
 }
@@ -1487,23 +1454,7 @@ void KeyCallback(GLFWwindow* window, int key, int scancode, int action, int mod)
     if (key == GLFW_KEY_P && action == GLFW_PRESS)
     {
         g_pause = !g_pause;
-        //g_pause_pkey = !g_pause_pkey; apenas para apresentação do jogo
-
-        if (g_pause)
-        {
-            g_speed = PLAYER_SPEED_PAUSED;
-        }
-        else
-        {
-            g_speed = PLAYER_SPEED;
-        }
-        
     }
-    
-    /*if (key == GLFW_KEY_L && action == GLFW_PRESS) apenas para apresentação do jogo
-    {
-         g_pause = !g_pause;
-    }*/
 }
 
 // Definimos o callback para impressão de erros da GLFW no terminal
