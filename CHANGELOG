@@ -1,5 +1,17 @@
 CHANGELOG
 
+versao 0.0.0.8 - 29/dez/26 - Lucas C. Machado
+- tela inicial com o objetivo e os controles
+- ENTER recomeca a partida depois do fim de jogo
+- a partida comeca com a camera voltada para onde surgem os
+  asteroides
+- a vaca aparece a cada 15 segundos, e nao so quando ha dez asteroides
+  vivos
+- os intervalos param de contar durante a pausa
+- texto com sombra, legivel sobre as nuvens
+
+===============================================
+
 versao 0.0.0.7 - 29/dez/26 - Lucas C. Machado
 - some a linha tracejada na emenda das texturas da Terra e dos
   asteroides
