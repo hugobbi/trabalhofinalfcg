@@ -27,14 +27,24 @@ static void PrintLeft(GLFWwindow* window, const std::string& text, float y, floa
 
 static void PrintCentered(GLFWwindow* window, const std::string& text, float y, float scale)
 {
-    float width = text.size() * TextRendering_CharWidth(window) * scale;
-    TextRendering_PrintString(window, text, -width/2, y, scale);
+    TextRendering_PrintString(window, text, -0.5f*TextRendering_Width(window, text, scale), y, scale);
 }
 
 static void PrintRight(GLFWwindow* window, const std::string& text, float y)
 {
-    float width = (text.size() + 1) * TextRendering_CharWidth(window);
+    const float width = TextRendering_Width(window, text) + TextRendering_CharWidth(window);
     TextRendering_PrintString(window, text, 1.0f - width, y);
+}
+
+// Retângulo escuro no centro da tela, para o texto por cima dele aparecer bem.
+// As medidas são frações da tela.
+static void DrawPanel(GLFWwindow* window, float width, float height)
+{
+    int window_width, window_height;
+    glfwGetWindowSize(window, &window_width, &window_height);
+    BeginShapes(window_width, window_height);
+    DrawRectangle(0.0f, 0.0f, width*window_width, height*window_height, Color(0.0f, 0.0f, 0.0f, 0.65f));
+    EndShapes();
 }
 
 // =========================
@@ -65,12 +75,8 @@ static void DrawFramesPerSecond(GLFWwindow* window)
 static void DrawCounters(GLFWwindow* window, const Player& player)
 {
     const float lineheight = TextRendering_LineHeight(window);
-    PrintLeft(window, "Pontos  : " + std::to_string(player.score), -1.0f + 2.6f*lineheight, 1.3f);
-    PrintLeft(window, "Municao : " + std::to_string(player.ammo), -1.0f + lineheight, 1.3f);
-    if (player.state && player.ammo == 0)
-    {
-        PrintCentered(window, "Sem municao! Recarregando...", -3.2f*lineheight, 1.0f);
-    }
+    PrintLeft(window, "Pontos   " + std::to_string(player.score), -1.0f + 2.6f*lineheight, 1.3f);
+    PrintLeft(window, "Munição  " + std::to_string(player.ammo), -1.0f + lineheight, 1.3f);
 }
 
 // Fase atual e segundos que faltam para a próxima
@@ -118,7 +124,7 @@ static float DrawControls(GLFWwindow* window, const Settings& settings, float x,
     const std::string sensitivity = std::to_string(settings.sensitivity);
     return PrintLines(window, {
         "Mouse            olhar",
-        "Botao esquerdo   atirar",
+        "Botão esquerdo   atirar",
         "W A S D          mover",
         "Shift / Ctrl     subir / descer",
         "P ou Esc         pausar",
@@ -137,15 +143,15 @@ static void DrawStartScreen(GLFWwindow* window, const Screen& screen)
     TextRendering_PrintString(window, GAME_TITLE, x, y, 1.6f);
 
     y = PrintLines(window, {
-        "Defenda a Terra por 5 fases. E nao acerte a propria Terra!",
+        "Defenda a Terra por 5 fases. E não acerte a própria Terra!",
         "",
         "Asteroide: 10 pontos e 2 tiros",
         "Vaca:      50 pontos e 5 tiros",
-        "Os pontos sao multiplicados pelo numero da fase.",
+        "Os pontos são multiplicados pelo número da fase.",
         "",
     }, x, y - 2.5f*lineheight);
     y = DrawControls(window, screen.settings, x, y);
-    y = PrintLines(window, { "", "Pressione ENTER para comecar, ou Esc para sair", "" }, x, y);
+    y = PrintLines(window, { "", "Pressione Enter para começar ou Esc para sair", "" }, x, y);
 
     if (screen.record > 0)
     {
@@ -156,11 +162,7 @@ static void DrawStartScreen(GLFWwindow* window, const Screen& screen)
 // Pausa: a partida fica ao fundo, escurecida
 static void DrawPauseScreen(GLFWwindow* window, const Screen& screen)
 {
-    int width, height;
-    glfwGetWindowSize(window, &width, &height);
-    BeginShapes(width, height);
-    DrawRectangle(0.0f, 0.0f, width, height, Color(0.0f, 0.0f, 0.0f, 0.65f));
-    EndShapes();
+    DrawPanel(window, 1.0f, 1.0f);
 
     const float lineheight = TextRendering_LineHeight(window);
     PrintCentered(window, "Pausado", 0.4f, 2.5f);
@@ -168,16 +170,16 @@ static void DrawPauseScreen(GLFWwindow* window, const Screen& screen)
     // Bloco alinhado à esquerda, com umas 42 letras de largura
     const float x = -21*TextRendering_CharWidth(window);
     const float y = DrawControls(window, screen.settings, x, 0.4f - 4.0f*lineheight);
-    PrintCentered(window, "P ou ENTER para continuar, Esc para sair", y - 1.5f*lineheight, 1.2f);
+    PrintCentered(window, "P ou Enter para continuar, Esc para sair", y - 1.5f*lineheight, 1.2f);
 }
 
 static const char* GameOverMessage(GameOver reason)
 {
     switch (reason)
     {
-        case GameOver::Victory:        return "Voce salvou a Terra! :D";
-        case GameOver::EarthShot:      return "Voce destruiu a Terra :/";
-        case GameOver::EarthDestroyed: return "A Terra foi destruida :(";
+        case GameOver::Victory:        return "Você salvou a Terra! :D";
+        case GameOver::EarthShot:      return "Você destruiu a Terra :/";
+        case GameOver::EarthDestroyed: return "A Terra foi destruída :(";
         case GameOver::PlayerHit:      return "E morreu :(";
         case GameOver::None:           break;
     }
@@ -187,14 +189,15 @@ static const char* GameOverMessage(GameOver reason)
 static void DrawGameOver(GLFWwindow* window, const Player& player, const Screen& screen)
 {
     const float lineheight = TextRendering_LineHeight(window);
+    DrawPanel(window, 0.5f*56*TextRendering_CharWidth(window), 0.5f*16*lineheight);
     PrintCentered(window, GameOverMessage(player.gameOver), 4.0f*lineheight, 2.0f);
 
     PrintCentered(window, "Pontos: " + std::to_string(player.score), 1.0f*lineheight, 1.6f);
     PrintCentered(window, screen.newRecord ? "Novo recorde!" : "Recorde: " + std::to_string(screen.record), -1.0f*lineheight, 1.3f);
-    PrintCentered(window, "Asteroides destruidos: " + std::to_string(player.asteroids_destroyed)
+    PrintCentered(window, "Asteroides destruídos: " + std::to_string(player.asteroids_destroyed)
                         + "   Vacas: " + std::to_string(player.cows_destroyed), -3.0f*lineheight, 1.0f);
 
-    PrintCentered(window, "ENTER para jogar de novo, ESC para sair", -6.0f*lineheight, 1.0f);
+    PrintCentered(window, "Enter para jogar de novo, Esc para sair", -6.0f*lineheight, 1.0f);
 }
 
 // =========================
@@ -210,7 +213,7 @@ void DrawHUD(GLFWwindow* window, const Game& game, const Screen& screen, const g
     {
         DrawFramesPerSecond(window);
     }
-    PrintRight(window, "Versao " GAME_VERSION, -1.0f + lineheight);
+    PrintRight(window, "Versão " GAME_VERSION, -1.0f + lineheight);
 
     if (!screen.started)
     {
@@ -232,6 +235,10 @@ void DrawHUD(GLFWwindow* window, const Game& game, const Screen& screen, const g
         BeginShapes(width, height);
         DrawCrosshair(game);
         EndShapes();
+        if (player.ammo == 0)
+        {
+            PrintCentered(window, "Sem munição! Recarregando...", -3.2f*lineheight, 1.0f);
+        }
 
         DrawPhase(window, game);
         DrawCounters(window, player);

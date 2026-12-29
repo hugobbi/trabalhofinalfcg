@@ -127,7 +127,7 @@ static void DrawDirection(GLFWwindow* window, const Game& game, const Threat& th
 
     const std::string text = std::to_string((int)std::ceil(threat.seconds)) + " s";
     const glm::vec2 center = (edge - 34.0f*toward) / half;
-    const float width = text.size() * TextRendering_CharWidth(window);
+    const float width = TextRendering_Width(window, text);
     const float height = 0.5f*TextRendering_LineHeight(window);
     TextRendering_PrintString(window, text, center.x - width/2, center.y - height/2);
 }

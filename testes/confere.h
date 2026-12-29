@@ -13,3 +13,4 @@ void testaMatrizes();
 void testaColisoes();
 void testaModelos();
 void testaRegras();
+void testaTexto();

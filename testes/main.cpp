@@ -29,6 +29,7 @@ int main()
     testaColisoes();
     testaModelos();
     testaRegras();
+    testaTexto();
 
     printf("%d de %d testes passaram\n", g_total - g_falhas, g_total);
     return g_falhas == 0 ? 0 : 1;

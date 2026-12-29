@@ -120,6 +120,7 @@ src/crosshair.cpp       mira
 src/alerts.cpp          avisos de quem está para atingir a Terra
 src/shapes.cpp          formas planas por cima da cena
 src/textrendering.cpp   texto na tela
+src/utf8.cpp            leitura de textos com acentos
 src/models.cpp          leitura dos .obj, esfera e normais
 src/meshes.cpp          envio dos modelos para a placa de vídeo
 src/textures.cpp        carregamento das imagens
@@ -130,7 +131,7 @@ src/settings.cpp        sensibilidade do mouse e som, guardados entre partidas
 src/files.cpp           caminho dos arquivos do projeto
 src/*.glsl              shaders, lidos quando o jogo abre
 testes/                 testes do que não depende de janela
-data/                   modelos, texturas e sons
+data/                   modelos, texturas, sons e letras
 include/, lib*/         cabeçalhos e bibliotecas de terceiros
 ```
 
@@ -143,4 +144,5 @@ include/, lib*/         cabeçalhos e bibliotecas de terceiros
 - Código base e texturas de dia e noite da Terra: laboratórios da disciplina INF01047.
 - Texturas do céu, das nuvens e dos asteroides: [Solar System Scope](https://www.solarsystemscope.com/textures/), licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Música e efeitos: feitos para o jogo, sintetizados por `data/sons/gera_sons.py`.
-- Bibliotecas: [GLFW](https://www.glfw.org/), [glad](https://glad.dav1d.de/), [GLM](https://github.com/g-truc/glm), [tinyobjloader](https://github.com/tinyobjloader/tinyobjloader), [stb_image](https://github.com/nothings/stb), [miniaudio](https://miniaud.io/) e [freetype-gl](https://github.com/rougier/freetype-gl).
+- Letras: geradas por `data/fonte/gera_fonte.py` a partir da [DejaVu Sans Mono](https://dejavu-fonts.github.io/), com a licença em `data/fonte/LICENCA.txt`.
+- Bibliotecas: [GLFW](https://www.glfw.org/), [glad](https://glad.dav1d.de/), [GLM](https://github.com/g-truc/glm), [tinyobjloader](https://github.com/tinyobjloader/tinyobjloader), [stb_image](https://github.com/nothings/stb) e [miniaudio](https://miniaud.io/).

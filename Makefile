@@ -74,7 +74,7 @@ run: $(PROGRAMA)
 
 # Os testes usam só os arquivos que não dependem de janela nem de OpenGL
 FONTES_TESTES := $(wildcard testes/*.cpp)
-SEM_JANELA    := $(addprefix src/,collisions.cpp files.cpp game.cpp models.cpp record.cpp scene.cpp settings.cpp threats.cpp tiny_obj_loader.cpp)
+SEM_JANELA    := $(addprefix src/,collisions.cpp files.cpp game.cpp models.cpp record.cpp scene.cpp settings.cpp threats.cpp tiny_obj_loader.cpp utf8.cpp)
 
 teste: obj/$(SO)/testes
 	./$<
@@ -89,7 +89,7 @@ obj/$(SO)/testes: $(FONTES_TESTES) $(SEM_JANELA:src/%=obj/$(SO)/%.o) testes/conf
 NOSSOS := $(filter-out src/miniaudio.cpp src/stb_image.cpp src/tiny_obj_loader.cpp,$(wildcard src/*.cpp)) $(FONTES_TESTES)
 
 # Cabeçalhos das bibliotecas: não respondemos pelos avisos deles
-DE_FORA := ^include/(GLFW|KHR|glad|glm)/|^include/(dejavufont|miniaudio|stb_image|tiny_obj_loader)\.h
+DE_FORA := ^include/(GLFW|KHR|glad|glm)/|^include/(miniaudio|stb_image|tiny_obj_loader)\.h
 
 checa: checa-estilo checa-avisos checa-memoria
 	@echo "OK: estilo, avisos e memória"

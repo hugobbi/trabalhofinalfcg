@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 NOSSOS = r'^(src/.*\.(cpp|glsl)|testes/.*\.(cpp|h)|include/[^/]+\.h)$'
-DE_FORA = {'include/dejavufont.h', 'include/miniaudio.h', 'include/stb_image.h', 'include/tiny_obj_loader.h'}
+DE_FORA = {'include/miniaudio.h', 'include/stb_image.h', 'include/tiny_obj_loader.h'}
 
 
 def sem_comentarios(texto):
