@@ -1,28 +1,16 @@
 == TODO ==
 
-# ALTA PRIORIDADE
-- blinn phong [x] -> asteroide brihando (fica mais facil de ver)
-- gouraud [x] -> ideia: alguma asteroide especial iluminado com blinn phong
-- bezier [x] -> asteroide radioativo (cow.obj) [x]
-- modelo asteroides [x]
-- movimento asteroides [x]
-- colisoes [x]
-    - jogador <-> terra [x] (esfera-cubo) -> parede invisivel
-    - jogador <-> asteroides [x] (esfera-cubo)
-    - asteroides <-> terra [x] (esfera-esfera)
-    - arma <-> asteroides [x] (ponto-esfera)
-- camera lookat [x]
+# JOGO
+- maneira de vencer []
+- pontuacao [] -> hoje so conta asteroides e vacas destruidos
+- vaca render alguma recompensa []
+- musica e efeitos sonoros []
 
-# MEDIA PRIORIDADE
+# VISUAL
+- skybox sem a distorcao da projecao esferica perto dos polos []
+- vaca virada para onde anda [] -> usar a tangente da curva de Bezier
 
-- contagem de pontos []
-- contagem de asteroides [x]
-- lugar spawner vaca []
-- munição []
- 
-# BAIXA PRIORIDADE
-- melhorar skybox -> distorcao por causa de projeção esferica []
-- melhorar jogabilidade []
-- maneira de vencer o jogo? []
-- menu []
-- música []
+# PROJETO
+- testar no Debian, no Fedora e no Windows []
+- creditos no README: de onde vieram aguaviva.jpg e cow.obj, e se o
+  asteroid.obj foi mesmo feito pela dupla no Blender []
