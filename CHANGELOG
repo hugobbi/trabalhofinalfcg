@@ -1,5 +1,15 @@
 CHANGELOG
 
+versao 0.0.0.16 - 29/dez/26 - Lucas C. Machado
+- partida em 5 fases de 30 segundos, cada uma mais dificil, e vitoria
+  para quem passa por todas
+- pontos por asteroide e por vaca, multiplicados pela fase, e recorde
+  guardado em bin/recorde.txt
+- a vaca rende 5 tiros, a municao tem limite de 20 e quem fica sem
+  nenhum tiro ganha um a cada 3 segundos
+
+===============================================
+
 versao 0.0.0.15 - 29/dez/26 - Lucas C. Machado
 - `make checa': confere estilo, avisos do compilador e erros de
   memoria
