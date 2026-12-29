@@ -967,7 +967,7 @@ void ComputeNormals(ObjModel* model)
 
 GLuint BuildTrianglesHUD(GLuint object)
 {
-    GLfloat x_aim_ndc_1, y_aim_ndc_1, x_aim_ndc_2, y_aim_ndc_2, aim_size_px = 5;
+    GLfloat x_aim_ndc_1 = 0, y_aim_ndc_1 = 0, x_aim_ndc_2 = 0, y_aim_ndc_2 = 0, aim_size_px = 5;
 
     if (object == AIM)
     {

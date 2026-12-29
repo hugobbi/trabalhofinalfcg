@@ -33,7 +33,7 @@ endif
 ## =========================
 
 CPPFLAGS := -Iinclude -MMD -MP
-CXXFLAGS := -std=c++11 -Wall -Wno-unused-function -g
+CXXFLAGS := -std=c++11 -Wall -Wno-unused-function -Wno-missing-braces -g
 CFLAGS   := -g
 
 PROGRAMA := bin/$(SO)/main
