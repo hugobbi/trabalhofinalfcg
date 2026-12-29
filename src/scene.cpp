@@ -62,3 +62,12 @@ glm::vec4 calculateCowPositionBezier(Cow cow)
 
     return c;
 }
+
+// Encerra a partida. Só o primeiro motivo vale, porque a simulação continua
+// rodando ao fundo depois do fim de jogo.
+void endGame(Player* player, GameOver reason)
+{
+    if (player->gameOver == GameOver::None)
+        player->gameOver = reason;
+    player->state = false;
+}

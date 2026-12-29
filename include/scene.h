@@ -64,8 +64,16 @@ struct Rectangle
 struct Earth
 {
     Sphere geometry;
-    int state;
     int obj_id;
+};
+
+// Motivo do fim de jogo
+enum class GameOver
+{
+    None,           // partida em andamento
+    EarthDestroyed, // asteroide ou vaca atingiu a Terra
+    EarthShot,      // o jogador acertou a Terra com o laser
+    PlayerHit       // asteroide ou vaca atingiu o jogador
 };
 
 struct Player
@@ -73,7 +81,8 @@ struct Player
     Rectangle geometry;
     glm::vec4 direction;
     int obj_id;
-    bool state;
+    bool state; // true enquanto o jogador está vivo
+    GameOver gameOver;
     int cows_destroyed;
     int asteroids_destroyed;
     float speed;
@@ -128,3 +137,4 @@ void createLaser(Scene* scene, Player player);
 void createAsteroid(Scene* scene, glm::vec4 position, glm::vec3 bboxmax, glm::vec3 bboxmin);
 void createCow(Scene* scene, glm::vec3 bboxmax, glm::vec3 bboxmin, float z_rand);
 glm::vec4 calculateCowPositionBezier(Cow cow);
+void endGame(Player* player, GameOver reason);

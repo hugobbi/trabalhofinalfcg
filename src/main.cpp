@@ -326,7 +326,6 @@ int main(int argc, char* argv[])
     earth.geometry.position = glm::vec4(0.0f, 0.0f, 0.0f, 1.0f);
     earth.geometry.radius = 1.0f;
     earth.obj_id = EARTH;
-    earth.state = 1;
     cena.earth = &earth;
     
     // Player
@@ -342,6 +341,7 @@ int main(int argc, char* argv[])
     player.direction = glm::vec4(0.0f, 0.0f, 0.0f, 0.0f);
     player.ammo = 8;
     player.state = true; // jogador está vivo
+    player.gameOver = GameOver::None;
 
 
     // Inicializamos o código para renderização de texto.
@@ -526,9 +526,7 @@ int main(int argc, char* argv[])
                 }
                 if (raySphereCollision(laser->geometry_collision, earth.geometry, player.direction)) // laser acerta Terra
                 {
-                    player.state = false;
-                    if (earth.state == 1)
-                        earth.state = 2;
+                    endGame(&player, GameOver::EarthShot);
                 }
 
                 float distanceOrigin = calculateDistanceBetweenPoints(ORIGIN, laser->geometry.position);  // remove lasers que saíram do mapa
@@ -569,16 +567,12 @@ int main(int argc, char* argv[])
 
                 if (rectangleRectangleCollision(asteroid->geometry, player.geometry)) // asteroide atinge jogador
                 {
-                    player.state = false;
-                    if (earth.state == 1)
-                        earth.state = 3;
+                    endGame(&player, GameOver::PlayerHit);
                 }
                 if (rectangleSphereCollision(asteroid->geometry, earth.geometry)) // asteroide atinge Terra
                 {
                     asteroid = cena.asteroids.erase(asteroid);
-                    player.state = false;
-                    if (earth.state == 1)
-                        earth.state = 0;
+                    endGame(&player, GameOver::EarthDestroyed);
                 }
                 else
                 {
@@ -606,14 +600,12 @@ int main(int argc, char* argv[])
 
                 if (rectangleRectangleCollision(cow->geometry, player.geometry)) // vaca atinge jogador
                 {
-                    player.state = false;
+                    endGame(&player, GameOver::PlayerHit);
                 }
                 if (rectangleSphereCollision(cow->geometry, earth.geometry)) // vaca atinge Terra
                 {
                     cow = cena.cows.erase(cow);
-                    player.state = false;
-                    if (earth.state == 1)
-                        earth.state = 0;
+                    endGame(&player, GameOver::EarthDestroyed);
                 }
                 else
                 {
@@ -687,17 +679,19 @@ int main(int argc, char* argv[])
 
             std::string mensagemMorte;
 
-            if (earth.state == 2)
+            switch (player.gameOver)
             {
-                mensagemMorte = "Voce destruiu a Terra :/";
-            }
-            else if (earth.state == 0)
-            {
-                mensagemMorte = "A Terra foi destruida :(";
-            }
-            else if (earth.state == 3)
-            {
-                mensagemMorte = "E morreu :(";
+                case GameOver::EarthShot:
+                    mensagemMorte = "Voce destruiu a Terra :/";
+                    break;
+                case GameOver::EarthDestroyed:
+                    mensagemMorte = "A Terra foi destruida :(";
+                    break;
+                case GameOver::PlayerHit:
+                    mensagemMorte = "E morreu :(";
+                    break;
+                case GameOver::None:
+                    break;
             }
 
             int numchars = mensagemMorte.size();

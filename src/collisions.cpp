@@ -161,8 +161,8 @@ bool playerCollision(Player* player, Scene scene, bool gamePaused)
         {
             if (rectangleRectangleCollision(asteroid.geometry, player->geometry))
             {
-                    player->state = false; // jogador morreu
-                    return true;
+                endGame(player, GameOver::PlayerHit);
+                return true;
             }
         }
 
