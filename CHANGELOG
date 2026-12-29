@@ -1,5 +1,15 @@
 CHANGELOG
 
+versao 0.0.0.24 - 29/dez/26 - Lucas C. Machado
+- setas para os lados ajustam a sensibilidade do mouse
+- F alterna entre janela e tela cheia
+- pausa com os controles, os ajustes e o cursor solto
+- a partida pausa sozinha quando a janela perde o foco
+- Esc na partida pausa, e apertado de novo sai. Antes saia direto.
+- a sensibilidade e o som desligado ficam guardados em bin/ajustes.txt
+
+===============================================
+
 versao 0.0.0.23 - 29/dez/26 - Lucas C. Machado
 - cantos em volta de quem esta a menos de 6 segundos da Terra, que
   ficam vermelhos a menos de 3
