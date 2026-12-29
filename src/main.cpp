@@ -34,7 +34,6 @@
 
 // Headers da biblioteca para carregar modelos obj
 #include <tiny_obj_loader.h>
-#include <stb_image.h>
 
 // Headers locais, definidos na pasta "include/"
 #include "matrices.h"
@@ -43,6 +42,7 @@
 #include "game.h"
 #include "shaders.h"
 #include "textrendering.h"
+#include "textures.h"
 
 #define SCREEN_WIDTH 1280
 #define SCREEN_HEIGHT 720
@@ -96,7 +96,6 @@ void BuildTrianglesAndAddToVirtualScene(ObjModel*); // Constrói representação
 ObjModel CreateSphere(const char* name, int meridians, int parallels); // Gera uma esfera de raio 1
 void ComputeNormals(ObjModel* model); // Computa normais de um ObjModel, caso não existam.
 void LoadShadersFromFiles(); // Carrega os shaders de vértice e fragmento, criando um programa de GPU
-void LoadTextureImage(const char* filename); // Função que carrega imagens de textura
 void DrawVirtualObject(const char* object_name); // Desenha um objeto armazenado em g_VirtualScene
 
 // Funções abaixo escrevem na janela informações do programa. Definidas após main().
@@ -183,6 +182,24 @@ bool g_EnterPressed = false;
 // Variável que controla se o texto informativo será mostrado na tela.
 bool g_ShowInfoText = true;
 
+// Cada textura ocupa a unidade da GPU com o número da sua linha nesta tabela
+struct TextureFile
+{
+    const char* uniform; // nome da variável em "shader_vertex.glsl" ou "shader_fragment.glsl"
+    const char* filename;
+};
+
+static const TextureFile g_textures[] = {
+    { "earth_day",    "../../data/earth/tc-earth_daymap_surface.jpg" },
+    { "earth_night",  "../../data/earth/tc-earth_nightmap_citylights.gif" },
+    { "earth_clouds", "../../data/earth/2k_earth_clouds.jpg" },
+    { "skybox",       "../../data/skybox/8k_stars_milky_way.jpg" },
+    { "asteroid",     "../../data/asteroids/2k_haumea_fictional.jpg" },
+    { "cow",          "../../data/cow/aguaviva.jpg" },
+};
+
+static const GLuint g_num_textures = sizeof(g_textures) / sizeof(g_textures[0]);
+
 // Variáveis que definem um programa de GPU (shaders). Veja função LoadShadersFromFiles().
 GLuint program_id = 0;
 GLint model_uniform;
@@ -191,9 +208,6 @@ GLint projection_uniform;
 GLint object_id_uniform;
 GLint bbox_min_uniform;
 GLint bbox_max_uniform;
-
-// Número de texturas carregadas pela função LoadTextureImage()
-GLuint g_NumLoadedTextures = 0;
 
 // =========================
 // Programa principal
@@ -277,16 +291,11 @@ int main(int argc, char* argv[])
     // para renderização.
     LoadShadersFromFiles();
 
-    // CARREGAR TEXTURAS
-    // Carregamos duas imagens para serem utilizadas como textura
-    LoadTextureImage("../../data/earth/tc-earth_daymap_surface.jpg");      // earth_day
-    LoadTextureImage("../../data/earth/tc-earth_nightmap_citylights.gif"); // earth_night
-    LoadTextureImage("../../data/earth/2k_earth_clouds.jpg"); // earth_clouds
-
-    LoadTextureImage("../../data/skybox/8k_stars_milky_way.jpg"); // skybox
-
-    LoadTextureImage("../../data/asteroids/2k_haumea_fictional.jpg"); // asteroid texture
-    LoadTextureImage("../../data/cow/aguaviva.jpg"); // cow texture
+    // Carregamos as texturas
+    for (GLuint i = 0; i < g_num_textures; ++i)
+    {
+        LoadTextureImage(g_textures[i].filename, i);
+    }
 
     // CARREGANDO OBJETOS
     // Construímos a representação de objetos geométricos através de malhas de triângulos
@@ -653,62 +662,6 @@ void mostraContagem(GLFWwindow* window, int numAsteroids, int numCows, int ammo)
     TextRendering_PrintString(window, mensagemVaca, -1.0f+lineheight, -1.0f+2.2f*lineheight, 1.3f);
 }
 
-// =========================
-// Texturas
-// =========================
-
-// Função que carrega uma imagem para ser utilizada como textura
-void LoadTextureImage(const char* filename)
-{
-    printf("Carregando imagem \"%s\"... ", filename);
-
-    // Primeiro fazemos a leitura da imagem do disco
-    stbi_set_flip_vertically_on_load(true);
-    int width;
-    int height;
-    int channels;
-    unsigned char *data = stbi_load(filename, &width, &height, &channels, 3);
-
-    if (data == NULL)
-    {
-        fprintf(stderr, "ERROR: Cannot open image file \"%s\".\n", filename);
-        std::exit(EXIT_FAILURE);
-    }
-
-    printf("OK (%dx%d).\n", width, height);
-
-    // Agora criamos objetos na GPU com OpenGL para armazenar a textura
-    GLuint texture_id;
-    GLuint sampler_id;
-    glGenTextures(1, &texture_id);
-    glGenSamplers(1, &sampler_id);
-
-    // Veja slides 95-96 do documento Aula_20_Mapeamento_de_Texturas.pdf
-    glSamplerParameteri(sampler_id, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glSamplerParameteri(sampler_id, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-
-    // Parâmetros de amostragem da textura.
-    glSamplerParameteri(sampler_id, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-    glSamplerParameteri(sampler_id, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-
-    // Agora enviamos a imagem lida do disco para a GPU
-    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-    glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
-    glPixelStorei(GL_UNPACK_SKIP_PIXELS, 0);
-    glPixelStorei(GL_UNPACK_SKIP_ROWS, 0);
-
-    GLuint textureunit = g_NumLoadedTextures;
-    glActiveTexture(GL_TEXTURE0 + textureunit);
-    glBindTexture(GL_TEXTURE_2D, texture_id);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_SRGB8, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
-    glGenerateMipmap(GL_TEXTURE_2D);
-    glBindSampler(textureunit, sampler_id);
-
-    stbi_image_free(data);
-
-    g_NumLoadedTextures += 1;
-}
-
 // Função que desenha um objeto armazenado em g_VirtualScene. Veja definição
 // dos objetos na função BuildTrianglesAndAddToVirtualScene().
 void DrawVirtualObject(const char* object_name)
@@ -765,17 +718,12 @@ void LoadShadersFromFiles()
     bbox_min_uniform        = glGetUniformLocation(program_id, "bbox_min");
     bbox_max_uniform        = glGetUniformLocation(program_id, "bbox_max");
 
-    // Variáveis em "shader_fragment.glsl" para acesso das imagens de textura
+    // Cada variável de textura dos shaders aponta para a sua unidade
     glUseProgram(program_id);
-    glUniform1i(glGetUniformLocation(program_id, "earth_day"), 0);
-    glUniform1i(glGetUniformLocation(program_id, "earth_night"), 1);
-    glUniform1i(glGetUniformLocation(program_id, "earth_clouds"), 2);
-
-    glUniform1i(glGetUniformLocation(program_id, "skybox"), 3); // skybox
-
-    glUniform1i(glGetUniformLocation(program_id, "asteroid"), 4); // asteroid
-    glUniform1i(glGetUniformLocation(program_id, "cow"), 5); // cow
-
+    for (GLuint i = 0; i < g_num_textures; ++i)
+    {
+        glUniform1i(glGetUniformLocation(program_id, g_textures[i].uniform), i);
+    }
     glUseProgram(0);
 }
 
