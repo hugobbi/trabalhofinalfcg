@@ -1,0 +1,24 @@
+CHANGELOG
+
+versao 0.0.0.2 - 29/dez/26 - Lucas C. Machado
+- roda em Mac com chip Apple e tela Retina: GLFW do Homebrew,
+  viewport do tamanho do framebuffer, camera pelo deslocamento do
+  mouse e janela de 1280x720
+- um Makefile so, que detecta Linux ou macOS (sai o Makefile.macOS)
+- makefile com `make tag' e `make release'
+- .gitignore: bin/, obj/ e os arquivos que o Code::Blocks gera saem
+  do repositorio
+
+===============================================
+
+versao 0.0.0.1 - 07/out/22 - Henrique U. Gobbi e Lucas C. Machado
+- versao entregue em INF01047 (commit 89b5458)
+- jogo em primeira pessoa: defender a Terra de asteroides e vacas
+  espaciais, com laser, municao, pausa e tela de fim de jogo
+- camera livre durante o jogo e look-at no fim
+- Terra com iluminacao difusa; asteroide com Blinn-Phong e
+  interpolacao de Phong; vaca com Blinn-Phong e Gouraud
+- vaca segue uma curva de Bezier cubica
+- colisoes caixa-esfera, caixa-caixa, raio-caixa e raio-esfera
+
+===============================================
