@@ -1,0 +1,113 @@
+# Samuel, o Destruidor de Asteroides
+
+Jogo em primeira pessoa, feito em C++ e OpenGL 3.3: defenda a Terra de asteroides e vacas espaciais.
+
+![Partida em andamento: a Terra com lado de dia e de noite, asteroides, uma vaca espacial e um tiro de laser](docs/partida.jpg)
+
+Trabalho final de Fundamentos de Computação Gráfica (INF01047), na UFRGS, entregue em outubro de 2022. O que mudou desde então está no [CHANGELOG](CHANGELOG).
+
+## Como jogar
+
+Asteroides surgem sem parar e vão em direção à Terra. De tempos em tempos aparece também uma vaca, que segue uma curva. Destrua todos antes que cheguem. Você começa com 8 tiros, e cada asteroide destruído rende mais 2.
+
+A partida acaba se algo atingir a Terra ou você, ou se um tiro **seu** acertar a Terra.
+
+![Tela inicial, com o objetivo, os controles e a Terra ao lado](docs/inicio.jpg)
+
+| Entrada | Ação |
+|---|---|
+| Enter | Começar ou jogar de novo |
+| Mouse | Olhar |
+| Botão esquerdo | Atirar |
+| W, A, S, D | Mover |
+| Shift e Ctrl esquerdos | Subir e descer |
+| P | Pausar |
+| H | Mostrar ou esconder os quadros por segundo |
+| R | Recarregar os shaders |
+| Esc | Sair |
+
+## Compilar e rodar
+
+**macOS** (a OpenGL já vem no sistema):
+
+```bash
+xcode-select --install
+brew install glfw
+make run
+```
+
+**Debian:**
+
+```bash
+sudo apt install build-essential libgl-dev libx11-dev libxrandr-dev \
+                 libxinerama-dev libxcursor-dev libxxf86vm-dev
+make run
+```
+
+**Fedora:**
+
+```bash
+sudo dnf install gcc-c++ make mesa-libGL-devel libX11-devel \
+                 libXrandr-devel libXinerama-devel libXcursor-devel \
+                 libXxf86vm-devel
+make run
+```
+
+**Windows:** abra o `Laboratorio_5.cbp` no Code::Blocks com MinGW.
+
+O jogo foi testado em um Mac com chip M2. Falta testar no Debian e no Fedora. No Windows só a compilação foi verificada, com o MinGW-w64.
+
+| Comando | O que faz |
+|---|---|
+| `make` | Compila |
+| `make run` | Compila e abre o jogo |
+| `make teste` | Testa as regras do jogo, sem abrir janela |
+| `make clean` | Apaga o que foi compilado |
+| `make tarball` | Empacota o último commit em `dist/` |
+| `make tarball-teste` | Empacota, extrai em outra pasta e compila lá |
+| `make tag V=x.y.z.w` | Marca uma versão que já está no CHANGELOG |
+| `make release` | Gera o tarball de uma versão marcada |
+
+## Conceitos de computação gráfica
+
+| Conceito | Onde aparece | Código |
+|---|---|---|
+| Câmera livre | Durante a partida | `ReadInput` e `DrawScene`, em `main.cpp` |
+| Câmera look-at | Tela inicial e fim de jogo | `DrawScene`, em `main.cpp` |
+| Matrizes de modelagem, câmera e projeção | Tudo | `matrices.h` |
+| Instâncias de um mesmo modelo | Até 20 asteroides | `DrawScene`, em `main.cpp` |
+| Iluminação difusa (Lambert) | Terra | `shader_fragment.glsl` |
+| Blinn-Phong com interpolação de Phong | Asteroides | `shader_fragment.glsl` |
+| Blinn-Phong com interpolação de Gouraud | Vaca | `shader_vertex.glsl` |
+| Texturas com projeção esférica | Terra (dia, noite e nuvens), céu e asteroides | `shader_fragment.glsl` |
+| Textura com projeção planar | Vaca | `shader_vertex.glsl` |
+| Curva de Bézier cúbica | Trajetória da vaca | `calculateCowPositionBezier`, em `scene.cpp` |
+| Intersecção caixa-esfera | Jogador, asteroide e vaca com a Terra | `collisions.cpp` |
+| Intersecção caixa-caixa | Asteroide e vaca com o jogador | `collisions.cpp` |
+| Intersecção raio-caixa | Laser com asteroide e vaca | `collisions.cpp` |
+| Intersecção raio-esfera | Laser com a Terra | `collisions.cpp` |
+| Animação por tempo decorrido | Tudo que se move | `updateGame`, em `game.cpp` |
+
+## Organização
+
+```
+src/main.cpp            janela, entrada, carregamento de modelos e desenho
+src/game.cpp            regras do jogo, sem depender de janela nem de OpenGL
+src/scene.cpp           criação dos objetos e curva de Bézier
+src/collisions.cpp      testes de intersecção
+src/textrendering.cpp   texto na tela
+src/*.glsl              shaders, lidos quando o jogo abre
+testes/                 testes das regras (make teste)
+data/                   modelos e texturas
+include/, lib*/         cabeçalhos e bibliotecas de terceiros
+```
+
+## Autores
+
+[Henrique Uhlmann Gobbi](https://github.com/hugobbi) e [Lucas C. Machado](https://github.com/lcmachado16).
+
+## Créditos
+
+- Código base e texturas de dia e noite da Terra: laboratórios da disciplina INF01047.
+- Texturas do céu, das nuvens e dos asteroides: [Solar System Scope](https://www.solarsystemscope.com/textures/), licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Bibliotecas: [GLFW](https://www.glfw.org/), [glad](https://glad.dav1d.de/), [GLM](https://github.com/g-truc/glm), [tinyobjloader](https://github.com/tinyobjloader/tinyobjloader), [stb_image](https://github.com/nothings/stb) e [freetype-gl](https://github.com/rougier/freetype-gl).
