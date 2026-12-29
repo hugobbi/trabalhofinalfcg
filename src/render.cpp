@@ -18,7 +18,6 @@
 
 #define CAMERA_DISTANCE 2.5f // da câmera look-at ao centro da Terra
 #define CAMERA_CLEARANCE 0.7f // mais perto que isto, um asteroide taparia a tela
-#define WORLD_UP glm::vec4(0.0f, 1.0f, 0.0f, 0.0f) // para onde fica o "céu"
 #define EXPLOSION_PIECES 14
 
 // =========================

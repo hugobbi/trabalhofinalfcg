@@ -88,26 +88,13 @@ static glm::vec4 calculateCowDirection(const Cow& cow)
 {
     const glm::vec4* p = cow.bezierPoints;
     const float t = cow.t, s = 1.0f - t;
-    const glm::vec4 derivative = 3*s*s*(p[1] - p[0]) + 6*s*t*(p[2] - p[1]) + 3*t*t*(p[3] - p[2]);
-    return derivative / norm(derivative);
+    return 3*s*s*(p[1] - p[0]) + 6*s*t*(p[2] - p[1]) + 3*t*t*(p[3] - p[2]);
 }
 
 glm::mat4 calculateCowOrientation(const Cow& cow)
 {
-    // O focinho do modelo aponta para +X e o dorso para +Y. Montamos uma base
-    // em que +X é a direção do movimento.
-    const glm::vec4 world_up = glm::vec4(0.0f, 1.0f, 0.0f, 0.0f);
-    const glm::vec4 x = calculateCowDirection(cow);
-    glm::vec4 z = crossproduct(x, world_up);
-    z = z / norm(z);
-    const glm::vec4 y = crossproduct(z, x);
-
-    return Matrix(
-        x.x  , y.x  , z.x  , 0.0f ,
-        x.y  , y.y  , z.y  , 0.0f ,
-        x.z  , y.z  , z.z  , 0.0f ,
-        0.0f , 0.0f , 0.0f , 1.0f
-    );
+    // O focinho do modelo aponta para +X e o dorso para +Y
+    return Matrix_Align_X(calculateCowDirection(cow), WORLD_UP);
 }
 
 void placeCow(Cow* cow)

@@ -49,6 +49,16 @@ static void testaVetores()
     confere(glm::vec3(crossproduct(u, v)) == glm::cross(glm::vec3(u), glm::vec3(v)), "vetores: produto vetorial");
 }
 
+static void testaAlinhamento()
+{
+    const glm::vec4 direcao(3.0f, 1.0f, -2.0f, 0.0f);
+    const glm::vec4 cima(0.0f, 1.0f, 0.0f, 0.0f);
+    const glm::mat4 rotacao = Matrix_Align_X(direcao, cima);
+    confere(glm::length(rotacao[0] - glm::normalize(direcao)) < 1e-5f, "alinhamento: +X vai para a direção");
+    confere(iguais(rotacao * glm::transpose(rotacao), glm::mat4(1.0f)), "alinhamento: é uma rotação");
+    confere(rotacao[1].y > 0.0f && quaseIgual(rotacao[2].y, 0.0f), "alinhamento: sem inclinar para os lados");
+}
+
 static void testaCamera()
 {
     const glm::vec3 posicao(-1.3f, 0.8f, 0.7f);
@@ -66,5 +76,6 @@ void testaMatrizes()
 {
     testaTransformacoes();
     testaVetores();
+    testaAlinhamento();
     testaCamera();
 }

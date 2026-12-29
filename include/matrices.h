@@ -227,6 +227,23 @@ inline glm::mat4 Matrix_Rotate(float angle, glm::vec4 axis)
     );
 }
 
+// Rotação que leva o eixo +X à direção dada, com +Y o mais perto possível de
+// "up". Cada coluna da matriz é um dos eixos depois da rotação.
+inline glm::mat4 Matrix_Align_X(glm::vec4 direction, glm::vec4 up)
+{
+    const glm::vec4 x = direction / norm(direction);
+    glm::vec4 z = crossproduct(x, up);
+    z = z / norm(z);
+    const glm::vec4 y = crossproduct(z, x);
+
+    return Matrix(
+        x.x  , y.x  , z.x  , 0.0f ,
+        x.y  , y.y  , z.y  , 0.0f ,
+        x.z  , y.z  , z.z  , 0.0f ,
+        0.0f , 0.0f , 0.0f , 1.0f
+    );
+}
+
 // =========================
 // Câmera e projeção
 // =========================

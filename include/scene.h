@@ -22,6 +22,7 @@
 // =========================
 
 #define ORIGIN glm::vec4(0.0f, 0.0f, 0.0f, 1.0f)
+#define WORLD_UP glm::vec4(0.0f, 1.0f, 0.0f, 0.0f) // para onde fica o "céu"
 
 #define ASTEROID_X_MIN 0
 #define ASTEROID_X_MAX 10
