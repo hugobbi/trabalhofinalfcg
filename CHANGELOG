@@ -1,5 +1,15 @@
 CHANGELOG
 
+versao 0.0.0.21 - 29/dez/26 - Lucas C. Machado
+- mira nova, vazada no centro e do mesmo tamanho em qualquer tela
+- a mira fecha e fica verde sobre um asteroide ou uma vaca
+- a mira vira um X vermelho sobre a Terra, onde nao se deve atirar
+- quatro tracos confirmam cada acerto
+- sem municao, a mira fica cinza e uma barra mostra a recarga
+- shapes.cpp: retangulos e triangulos por cima da cena
+
+===============================================
+
 versao 0.0.0.20 - 29/dez/26 - Lucas C. Machado
 - a tecla R mantem os shaders anteriores quando os novos tem erro
 - sem contas invalidas na camera do fim de jogo e com a janela
