@@ -46,8 +46,8 @@ ser feito pelo terminal com o comando:
 --- macOS com Makefile
 -----------------------------------
 Abra um terminal, navegue até a pasta "Laboratorio_0X_Codigo_Fonte", e execute
-o comando "make -f Makefile.macOS" para compilar. Para executar o código
-compilado, execute o comando "make -f Makefile.macOS run".
+o comando "make" para compilar. Para executar o código compilado, execute o
+comando "make run".
 
 Observação: a versão atual da IDE Code::Blocks é bastante desatualizada pra o
 macOS. A nota oficial dos desenvolvedores é: "Code::Blocks 17.12 for Mac is
