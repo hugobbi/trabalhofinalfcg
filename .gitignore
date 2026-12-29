@@ -1,0 +1,10 @@
+# Compilação
+bin/
+obj/
+
+# Pacotes de `make tarball` e `make release`
+/dist/
+
+# Arquivos do sistema e do editor
+.DS_Store
+.vscode/

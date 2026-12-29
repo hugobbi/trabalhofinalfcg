@@ -1,10 +1,13 @@
 #version 330 core
 
+// =========================
+// Entradas e saídas
+// =========================
+
 // Atributos de vértice recebidos como entrada ("in") pelo Vertex Shader.
-// Veja a função BuildTrianglesAndAddToVirtualScene() em "main.cpp".
+// Veja a função UploadMesh() em "meshes.cpp".
 layout (location = 0) in vec4 model_coefficients;
 layout (location = 1) in vec4 normal_coefficients;
-layout (location = 2) in vec2 texture_coefficients;
 
 // Matrizes computadas no código C++ e enviadas para a GPU
 uniform mat4 model;
@@ -18,13 +21,16 @@ uniform mat4 projection;
 out vec4 position_world;
 out vec4 position_model;
 out vec4 normal;
-out vec2 texcoords;
 
 out vec4 color_v;
 uniform sampler2D cow;
 
 uniform vec4 bbox_min;
 uniform vec4 bbox_max;
+
+// =========================
+// Programa principal
+// =========================
 
 void main()
 {
@@ -33,7 +39,7 @@ void main()
     // coeficiente estará entre -1 e 1 após divisão por w.
     // Veja {+NDC2+}.
     //
-    // O código em "main.cpp" define os vértices dos modelos em coordenadas
+    // O código em "models.cpp" define os vértices dos modelos em coordenadas
     // locais de cada modelo (array model_coefficients). Abaixo, utilizamos
     // operações de modelagem, definição da câmera, e projeção, para computar
     // as coordenadas finais em NDC (variável gl_Position). Após a execução
@@ -67,9 +73,6 @@ void main()
     normal = inverse(transpose(model)) * normal_coefficients;
     normal.w = 0.0;
 
-    // Coordenadas de textura obtidas do arquivo OBJ (se existirem!)
-    texcoords = texture_coefficients;
-
     vec4 origin = vec4(0.0, 0.0, 0.0, 1.0);
     vec4 camera_position = inverse(view) * origin;
     vec4 n = normalize(normal);
@@ -78,7 +81,7 @@ void main()
     vec4 halfVector = normalize(v + l);
 
     // Espectro da fonte de iluminação
-    vec3 I = vec3(1.0,0.0,1.0); 
+    vec3 I = vec3(1.0,0.0,1.0);
     // Espectro da luz ambiente
     vec3 Ia = vec3(0.2,0.2,0.2);
 
@@ -98,19 +101,13 @@ void main()
     float q = 100.0;
 
     // Termo ambiente
-    vec3 ambient_term = Ka*Ia; 
+    vec3 ambient_term = Ka*Ia;
     // Termo especular utilizando o modelo de iluminação de Blinn-Phong
-    vec3 blinn_phong_specular_term = Ks*I*pow(max(0, dot(n, halfVector)), q); 
+    vec3 blinn_phong_specular_term = Ks*I*pow(max(0, dot(n, halfVector)), q);
     // Equação de Iluminação
     float lambert = max(0,dot(n,l));
-    vec3 lambert_diffuse_term = Kd0*I*(lambert+0.1);
+    vec3 lambert_diffuse_term = Kd0*I*(lambert+0.3); // claro o bastante para ser visto de longe
 
     color_v.rgb = lambert_diffuse_term + ambient_term + blinn_phong_specular_term;
     color_v.a = 1;
-
-    // Equação de Iluminação
-    //float lambert = max(0,dot(n,l));
-
-    //color_v.rgb = Kd0 * (lambert + 0.01);
-    //color_v.a = 1;
 }

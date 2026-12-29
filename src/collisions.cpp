@@ -1,4 +1,3 @@
-#include <iostream>
 #include <cmath>
 #include <algorithm>
 
@@ -6,168 +5,101 @@
 #include "collisions.h"
 #include "scene.h"
 
+// =========================
+// Caixas e esferas
+// =========================
+
 float calculateDistanceBetweenPoints(glm::vec4 point1, glm::vec4 point2)
-{    
-    return sqrt(pow(point2.x - point1.x, 2) 
-              + pow(point2.y - point1.y, 2) 
+{
+    return sqrt(pow(point2.x - point1.x, 2)
+              + pow(point2.y - point1.y, 2)
               + pow(point2.z - point1.z, 2));
 }
 
-// detecta colisão entre duas esferas, não foi utilizado na versão final
-bool sphereSphereCollision(Sphere sphere1, Sphere sphere2)
+// detecta colisão entre caixa e esfera: compara o raio com a distância do centro
+// da esfera ao ponto da caixa mais próximo dela
+bool rectangleSphereCollision(AABB rectangle, Sphere sphere)
 {
-    float distance_between_centers = calculateDistanceBetweenPoints(sphere1.position, sphere2.position);
-    return distance_between_centers < (sphere1.radius + sphere2.radius);
+    float dx = std::max(std::fabs(rectangle.position.x - sphere.position.x) - rectangle.bboxmax.x, 0.0f);
+    float dy = std::max(std::fabs(rectangle.position.y - sphere.position.y) - rectangle.bboxmax.y, 0.0f);
+    float dz = std::max(std::fabs(rectangle.position.z - sphere.position.z) - rectangle.bboxmax.z, 0.0f);
+
+    return dx*dx + dy*dy + dz*dz < sphere.radius*sphere.radius;
 }
 
-// FONTE: https://stackoverflow.com/questions/27517250/sphere-cube-collision-detection-in-opengl
-bool rectangleSphereCollision(Rectangle rectangle, Sphere sphere)
-{    
-    float xDistance = fabs(rectangle.position.x - sphere.position.x);
-    float yDistance = fabs(rectangle.position.y - sphere.position.y);
-    float zDistance = fabs(rectangle.position.z - sphere.position.z);
-
-    if (xDistance >= (rectangle.bboxmax.x + sphere.radius))
-        return false;
-    if (yDistance >= (rectangle.bboxmax.y + sphere.radius))
-        return false;
-    if (zDistance >= (rectangle.bboxmax.z + sphere.radius))
-        return false;
-
-    if (xDistance < rectangle.bboxmax.x)
-        return true;
-    if (yDistance < rectangle.bboxmax.y)
-        return true;
-    if (zDistance < rectangle.bboxmax.z)
-        return true;
-
-    // corner detection
-    float cornerDistance = (pow(xDistance-rectangle.bboxmax.x, 2))
-                         + (pow(yDistance-rectangle.bboxmax.y, 2))
-                         + (pow(zDistance-rectangle.bboxmax.z, 2));
-
-    return (cornerDistance < pow(sphere.radius, 2));
-
-    return false;
-}
-
-// detecta colisão entre dois retângulos 3D
-bool rectangleRectangleCollision(Rectangle rectangle1, Rectangle rectangle2)
+// detecta colisão entre duas caixas alinhadas aos eixos: elas se tocam quando
+// se sobrepõem nos três eixos
+bool rectangleRectangleCollision(AABB rectangle1, AABB rectangle2)
 {
-    float xDistance = fabs(rectangle1.position.x - rectangle2.position.x);
-    float yDistance = fabs(rectangle1.position.y - rectangle2.position.y);
-    float zDistance = fabs(rectangle1.position.z - rectangle2.position.z);
+    float xDistance = std::fabs(rectangle1.position.x - rectangle2.position.x);
+    float yDistance = std::fabs(rectangle1.position.y - rectangle2.position.y);
+    float zDistance = std::fabs(rectangle1.position.z - rectangle2.position.z);
 
-    if (xDistance >= (rectangle1.bboxmax.x + rectangle2.bboxmax.x))
-        return false;
-    if (yDistance >= (rectangle1.bboxmax.y + rectangle2.bboxmax.y))
-        return false;
-    if (zDistance >= (rectangle1.bboxmax.z + rectangle2.bboxmax.z))
-        return false;
-
-    if (xDistance < rectangle1.bboxmax.x)
-        return true;
-    if (yDistance < rectangle1.bboxmax.y)
-        return true;
-    if (zDistance < rectangle1.bboxmax.z)
-        return true;
-
-    return false;
+    return xDistance < rectangle1.bboxmax.x + rectangle2.bboxmax.x
+        && yDistance < rectangle1.bboxmax.y + rectangle2.bboxmax.y
+        && zDistance < rectangle1.bboxmax.z + rectangle2.bboxmax.z;
 }
 
+// =========================
+// Raios
+// =========================
+
+// Em cada eixo, o raio fica entre as duas faces da caixa por um trecho. Ele passa
+// pela caixa se os três trechos têm uma parte em comum.
 // FONTE: https://www.scratchapixel.com/lessons/3d-basic-rendering/minimal-ray-tracer-rendering-simple-shapes/ray-box-intersection
-bool rayRectangleCollision(Ray ray, Rectangle rectangle)
+float rayRectangleDistance(const Ray& ray, const AABB& rectangle)
 {
-    glm::vec4 translationVector = rectangle.position - ORIGIN;
-    glm::vec4 min = glm::vec4(rectangle.bboxmin, 1.0f) + translationVector;
-    glm::vec4 max = glm::vec4(rectangle.bboxmax, 1.0f) + translationVector;
-    
-    float tmin = (min.x - ray.initialPosition.x) / ray.direction.x;
-    float tmax = (max.x - ray.initialPosition.x) / ray.direction.x;
-
-    if (tmin > tmax) std::swap(tmin, tmax);
-
-    float tymin = (min.y - ray.initialPosition.y) / ray.direction.y;
-    float tymax = (max.y - ray.initialPosition.y) / ray.direction.y;
-
-    if (tymin > tymax) std::swap(tymin, tymax);
-
-    if ((tmin > tymax) || (tymin > tmax))
-        return false;
-
-    if (tymin > tmin)
-        tmin = tymin;
-    
-    if (tymax < tmax)
-        tmax = tymax;
-    
-    float tzmin = (min.z - ray.initialPosition.z) / ray.direction.z;
-    float tzmax = (max.z - ray.initialPosition.z) / ray.direction.z;
-
-    if (tzmin > tzmax) std::swap(tzmin, tzmax);
-
-    if ((tmin > tzmax) || (tzmin > tmax))
-        return false;
-    
-    if (tzmin > tmin)
-        tmin = tzmin;
-    
-    if (tzmax < tmax)
-        tmax = tzmax;
-
-    if (tmin < 0 && tmax < 0)
-        return false;
-
-    return true;
+    float enter = 0.0f;
+    float exit = NO_HIT;
+    for (int axis = 0; axis < 3; ++axis)
+    {
+        const float center = rectangle.position[axis] - ray.initialPosition[axis];
+        const float t1 = (center + rectangle.bboxmin[axis]) / ray.direction[axis];
+        const float t2 = (center + rectangle.bboxmax[axis]) / ray.direction[axis];
+        enter = std::max(enter, std::min(t1, t2));
+        exit = std::min(exit, std::max(t1, t2));
+    }
+    return enter <= exit ? enter : NO_HIT;
 }
 
-// intersecção raio esfera usando discriminante
-bool raySphereCollision(const Ray& ray, const Sphere& sphere, const glm::vec4& playerDirection)
+// O ponto do raio à distância t está na esfera quando t*t + 2*b*t + c = 0
+float raySphereDistance(const Ray& ray, const Sphere& sphere)
 {
-    glm::vec4 dirRaySphere = normalize(ray.initialPosition - sphere.position);
-    if (glm::dot(dirRaySphere, playerDirection) >= 0)
-        return false;
+    const glm::vec4 from_center = ray.initialPosition - sphere.position;
+    const float b = glm::dot(from_center, ray.direction);
+    const float c = glm::dot(from_center, from_center) - sphere.radius*sphere.radius;
+    if (c <= 0.0f)
+    {
+        return 0.0f; // já começa dentro
+    }
 
-    float px = ray.initialPosition.x;
-    float py = ray.initialPosition.y;
-    float pz = ray.initialPosition.z;
-
-    float dx = ray.direction.x;
-    float dy = ray.direction.y;
-    float dz = ray.direction.z;
-
-    float r2 = sphere.radius*sphere.radius;
-    float cx = sphere.position.x;
-    float cy = sphere.position.y;
-    float cz = sphere.position.z;
-
-    float a = dx*dx + dy*dy + dz*dz;
-    float b = 2*(dx*(px - cx) + dy*(py - cy) + dz*(pz - cz));
-    float c = px*px - 2*cx*px + cx*cx + py*py - 2*cy*py + cy*cy + pz*pz - 2*cz*pz + cz*cz - r2;
-
-    float discriminant = b*b - 4*a*c;
-    if (discriminant < 0)
-        return false;
-
-    return true; 
+    const float discriminant = b*b - c;
+    if (b >= 0.0f || discriminant < 0.0f)
+    {
+        return NO_HIT; // a esfera está para trás, ou o raio passa ao lado
+    }
+    return -b - std::sqrt(discriminant); // a menor das duas raízes é a entrada
 }
 
-// controla colisões do jogador
-bool playerCollision(Player* player, Scene scene, bool gamePaused)
+// =========================
+// Jogador
+// =========================
+
+// verifica se o jogador, na posição atual, encosta em algo
+bool playerCollision(Player* player, const Scene& scene)
 {
     // verifica colisão com asteroides
-    if (!gamePaused)
-        for (Asteroid asteroid : scene.asteroids)
+    for (const Asteroid& asteroid : scene.asteroids)
+    {
+        if (rectangleRectangleCollision(asteroid.geometry, player->geometry))
         {
-            if (rectangleRectangleCollision(asteroid.geometry, player->geometry))
-            {
-                    player->state = false; // jogador morreu
-                    return true;
-            }
+            endGame(player, GameOver::PlayerHit);
+            return true;
         }
+    }
 
     // verifica colisão com Terra
-    if (rectangleSphereCollision(player->geometry, scene.earth->geometry))
+    if (rectangleSphereCollision(player->geometry, scene.earth.geometry))
     {
         return true;
     }

@@ -1,0 +1,239 @@
+CHANGELOG
+
+versao 0.0.0.26 - 29/dez/26 - Lucas C. Machado
+- a Terra aguenta dois impactos, e o terceiro a destroi
+- um tiro do jogador na Terra tambem tira uma vida, em vez de encerrar
+  a partida
+- cada impacto da um clarao, um aviso e um som de alarme
+- vidas da Terra no canto da tela
+- fases 3 e 4 mais folgadas, e a 5 mais apertada
+- imagens novas no README
+
+===============================================
+
+versao 0.0.0.25 - 29/dez/26 - Lucas C. Machado
+- letras nitidas em qualquer tamanho, inclusive em telas Retina
+- textos do jogo com acentos
+- painel escuro atras do texto do fim de jogo
+- data/fonte: imagem das letras, o programa que a gera e a licenca
+- saem dejavufont.h e utils.h
+
+===============================================
+
+versao 0.0.0.24 - 29/dez/26 - Lucas C. Machado
+- setas para os lados ajustam a sensibilidade do mouse
+- F alterna entre janela e tela cheia
+- pausa com os controles, os ajustes e o cursor solto
+- a partida pausa sozinha quando a janela perde o foco
+- Esc na partida pausa, e apertado de novo sai. Antes saia direto.
+- a sensibilidade e o som desligado ficam guardados em bin/ajustes.txt
+
+===============================================
+
+versao 0.0.0.23 - 29/dez/26 - Lucas C. Machado
+- cantos em volta de quem esta a menos de 6 segundos da Terra, que
+  ficam vermelhos a menos de 3
+- seta na borda da tela quando o mais urgente esta fora de vista, com
+  os segundos que faltam
+- threats.cpp: previsao do impacto, com testes
+
+===============================================
+
+versao 0.0.0.22 - 29/dez/26 - Lucas C. Machado
+- o tiro para no primeiro objeto: um asteroide na frente da Terra a
+  protege, e antes os dois eram atingidos
+- dois feixes que saem da nave, no lugar da bola vermelha
+- pontaria com uma folga: basta o alvo tocar o vao no centro da mira
+- o acerto e decidido no disparo, e a mira usa a mesma conta
+
+===============================================
+
+versao 0.0.0.21 - 29/dez/26 - Lucas C. Machado
+- mira nova, vazada no centro e do mesmo tamanho em qualquer tela
+- a mira fecha e fica verde sobre um asteroide ou uma vaca
+- a mira vira um X vermelho sobre a Terra, onde nao se deve atirar
+- quatro tracos confirmam cada acerto
+- sem municao, a mira fica cinza e uma barra mostra a recarga
+- shapes.cpp: retangulos e triangulos por cima da cena
+
+===============================================
+
+versao 0.0.0.20 - 29/dez/26 - Lucas C. Machado
+- a tecla R mantem os shaders anteriores quando os novos tem erro
+- sem contas invalidas na camera do fim de jogo e com a janela
+  minimizada
+
+===============================================
+
+versao 0.0.0.19 - 29/dez/26 - Lucas C. Machado
+- a vaca se vira para onde anda, pela derivada da curva de Bezier
+- ceu sem riscos perto dos polos e sem manchas no fundo
+- atmosfera em volta da Terra
+- asteroides e vacas mais faceis de ver de longe
+
+===============================================
+
+versao 0.0.0.18 - 29/dez/26 - Lucas C. Machado
+- musica e efeitos: tiro, explosao, troca de fase, vitoria e derrota
+- a vaca muge ao surgir, o que avisa que ela vem ai
+- a tecla M liga e desliga o som
+
+===============================================
+
+versao 0.0.0.17 - 29/dez/26 - Lucas C. Machado
+- asteroides e vacas explodem ao serem atingidos, com clarao e pedacos
+- no fim de jogo, a camera mostra a explosao na superficie da Terra
+
+===============================================
+
+versao 0.0.0.16 - 29/dez/26 - Lucas C. Machado
+- partida em 5 fases de 30 segundos, cada uma mais dificil, e vitoria
+  para quem passa por todas
+- pontos por asteroide e por vaca, multiplicados pela fase, e recorde
+  guardado em bin/recorde.txt
+- a vaca rende 5 tiros, a municao tem limite de 20 e quem fica sem
+  nenhum tiro ganha um a cada 3 segundos
+
+===============================================
+
+versao 0.0.0.15 - 29/dez/26 - Lucas C. Machado
+- `make checa': confere estilo, avisos do compilador e erros de
+  memoria
+- testes das matrizes, comparadas com as da GLM, e dos modelos: de 33
+  para 56 testes, separados por assunto
+
+===============================================
+
+versao 0.0.0.14 - 29/dez/26 - Lucas C. Machado
+- o jogo abre de qualquer pasta, e nao so de dentro de bin/<sistema>/
+- a tela mostra a versao do CHANGELOG, no lugar de "Versao Alpha"
+
+===============================================
+
+versao 0.0.0.13 - 29/dez/26 - Lucas C. Machado
+- main.cpp dividido em modulos: janela, desenho, texto por cima da
+  cena, modelos, texturas e shaders. O arquivo cai de 1545 para 154
+  linhas, e a funcao main(), de 181 para 26
+- saem quase todas as variaveis globais
+- sai do repositorio a configuracao do VS Code
+- nenhuma mudanca no comportamento do jogo
+
+===============================================
+
+versao 0.0.0.12 - 29/dez/26 - Lucas C. Machado
+- sai o Laboratorio_5.cbp, projeto do Code::Blocks que veio do
+  laboratorio: o Makefile e o unico sistema de compilacao
+
+===============================================
+
+versao 0.0.0.11 - 29/dez/26 - Lucas C. Machado
+- todo if, else, for e while tem chaves
+- linhas de secao separam as partes de cada arquivo
+- fim de linha LF em todos os nossos arquivos
+- saem as funcoes do laboratorio que imprimiam matrizes e vetores
+- nenhuma mudanca no comportamento do jogo
+
+===============================================
+
+versao 0.0.0.10 - 29/dez/26 - Lucas C. Machado
+- um toque rapido no trackpad tambem atira: cliques que comecavam e
+  terminavam no mesmo quadro eram perdidos
+
+===============================================
+
+versao 0.0.0.9 - 29/dez/26 - Lucas C. Machado
+- README com imagem, regras, controles, como compilar em cada sistema
+  e onde esta cada conceito da disciplina; sai o LEIAME do laboratorio
+- Linux: instrucoes para Debian e Fedora, no README e no Makefile
+- `make tarball' e `make tarball-teste', com os pacotes em dist/
+- make recompila tudo quando o Makefile muda
+- saem 21 modelos e texturas que o jogo nao carregava: o pacote cai de
+  21 MB para 5,6 MB
+- TODO so com o que falta
+
+===============================================
+
+versao 0.0.0.8 - 29/dez/26 - Lucas C. Machado
+- tela inicial com o objetivo e os controles
+- ENTER recomeca a partida depois do fim de jogo
+- a partida comeca com a camera voltada para onde surgem os
+  asteroides
+- a vaca aparece a cada 15 segundos, e nao so quando ha dez asteroides
+  vivos
+- os intervalos param de contar durante a pausa
+- texto com sombra, legivel sobre as nuvens
+
+===============================================
+
+versao 0.0.0.7 - 29/dez/26 - Lucas C. Machado
+- some a linha tracejada na emenda das texturas da Terra e dos
+  asteroides
+- contornos lisos: antialiasing de 4 amostras e Terra com 9024
+  triangulos em vez de 960, gerada por codigo
+- cada asteroide gira do seu jeito
+- texto da tela desenhado em uma chamada por frase, compilacao com -O2
+  e sincronia vertical
+
+===============================================
+
+versao 0.0.0.6 - 29/dez/26 - Lucas C. Machado
+- entrada, regras e desenho separados: as regras ficam em game.cpp e
+  nao dependem de janela; main() cai de 562 para 158 linhas
+- sai o codigo que nao era usado, do jogo e do laboratorio
+- testes de movimento, tiro e de uma partida inteira
+- nenhuma mudanca no comportamento do jogo
+
+===============================================
+
+versao 0.0.0.5 - 29/dez/26 - Lucas C. Machado
+- compila no Windows com MinGW: o struct Rectangle, que tinha o nome
+  de uma funcao da API do Windows, agora se chama AABB, e M_PI passa a
+  ser definido
+- LEIAME: pacotes que faltavam para compilar no Linux e instrucoes
+  para o Code::Blocks no Windows
+
+===============================================
+
+versao 0.0.0.4 - 29/dez/26 - Lucas C. Machado
+- colisao caixa-esfera exata em 3D: 21% dos asteroides encerravam a
+  partida antes de tocar a Terra
+- colisao caixa-caixa exata nas quinas e em qualquer ordem
+- `make teste': testes das colisoes, da curva de Bezier e do fim de
+  jogo, sem abrir janela
+
+===============================================
+
+versao 0.0.0.3 - 29/dez/26 - Lucas C. Machado
+- corrige acesso invalido a memoria ao remover lasers, asteroides e
+  vacas da cena
+- movimento aceita varias teclas ao mesmo tempo; soltar uma nao para
+  mais o jogador
+- a tela final sempre diz o motivo do fim de jogo, inclusive quando a
+  vaca atinge o jogador
+- atirar para longe da Terra e virar para ela nao encerra mais o jogo
+- make sem os avisos do dejavufont.h no clang
+
+===============================================
+
+versao 0.0.0.2 - 29/dez/26 - Lucas C. Machado
+- roda em Mac com chip Apple e tela Retina: GLFW do Homebrew,
+  viewport do tamanho do framebuffer, camera pelo deslocamento do
+  mouse e janela de 1280x720
+- um Makefile so, que detecta Linux ou macOS (sai o Makefile.macOS)
+- makefile com `make tag' e `make release'
+- .gitignore: bin/, obj/ e os arquivos que o Code::Blocks gera saem
+  do repositorio
+
+===============================================
+
+versao 0.0.0.1 - 07/out/22 - Henrique U. Gobbi e Lucas C. Machado
+- versao entregue em INF01047 (commit 89b5458)
+- jogo em primeira pessoa: defender a Terra de asteroides e vacas
+  espaciais, com laser, municao, pausa e tela de fim de jogo
+- camera livre durante o jogo e look-at no fim
+- Terra com iluminacao difusa; asteroide com Blinn-Phong e
+  interpolacao de Phong; vaca com Blinn-Phong e Gouraud
+- vaca segue uma curva de Bezier cubica
+- colisoes caixa-esfera, caixa-caixa, raio-caixa e raio-esfera
+
+===============================================

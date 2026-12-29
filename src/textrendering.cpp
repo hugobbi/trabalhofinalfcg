@@ -1,306 +1,203 @@
-// Based on http://hamelot.io/visualization/opengl-text-without-any-external-libraries/
-//   and on https://github.com/rougier/freetype-gl
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
 #include <string>
+#include <vector>
 
 #include <glad/glad.h>
-#include <GLFW/glfw3.h>
+#include <stb_image.h>
 
-#include <glm/mat4x4.hpp>
-#include <glm/vec4.hpp>
+#include "files.h"
+#include "shaders.h"
+#include "textrendering.h"
+#include "utf8.h"
 
-#include "utils.h"
-#include "dejavufont.h"
+// =========================
+// Medidas da fonte
+// =========================
 
-GLuint CreateGpuProgram(GLuint vertex_shader_id, GLuint fragment_shader_id); // Função definida em main.cpp
+#define FONT_FILE "data/fonte/letras.png"
+#define FONT_SIZE 14.0f // em escala 1, nas unidades da janela
 
-const GLchar* const textvertexshader_source = ""
-"#version 330\n"
-"layout (location = 0) in vec4 position;\n"
-"out vec2 texCoords;\n"
+// A imagem é uma grade de letras. Estas medidas vêm de data/fonte/gera_fonte.py
+// e estão em relação ao tamanho da fonte.
+#define ATLAS_COLUMNS 16
+#define ATLAS_ROWS 12
+#define ATLAS_FONT_SIZE 48.0f
+#define CELL_WIDTH (40.0f/ATLAS_FONT_SIZE)
+#define CELL_HEIGHT (72.0f/ATLAS_FONT_SIZE)
+#define CELL_BASELINE (54.0f/ATLAS_FONT_SIZE) // do topo da célula
+#define ADVANCE 0.6021f                       // de uma letra até a próxima
+#define LINE_HEIGHT 1.164f
+
+// =========================
+// Shaders do texto
+// =========================
+
+static const char* const g_vertex_source =
+"#version 330 core\n"
+"layout (location = 0) in vec4 vertex;\n"
+"out vec2 texcoords;\n"
 "void main()\n"
 "{\n"
-    "gl_Position = vec4(position.xy, 0, 1);\n"
-    "texCoords = position.zw;\n"
-"}\n"
-"\0";
+"    gl_Position = vec4(vertex.xy, 0.0, 1.0);\n"
+"    texcoords = vertex.zw;\n"
+"}\n";
 
-const GLchar* const textfragmentshader_source = ""
-"#version 330\n"
-"uniform sampler2D tex;\n"
-"in vec2 texCoords;\n"
-"out vec4 fragColor;\n"
+// A imagem guarda a distância até o contorno da letra, de 5 pixels por fora (0) a
+// 5 por dentro (1). Convertida para pixels da tela, ela diz quanto de cada pixel
+// a letra cobre, com um pouco a mais para os traços finos não ficarem apagados em
+// telas comuns. Um contorno preto deixa o texto legível sobre as nuvens.
+static const char* const g_fragment_source =
+"#version 330 core\n"
+"uniform sampler2D font;\n"
+"in vec2 texcoords;\n"
+"out vec4 color;\n"
 "void main()\n"
 "{\n"
-    "fragColor = vec4(1, 1, 1, texture(tex, texCoords).r);\n"
-"}\n"
-"\0";
+"    float texels_por_pixel = fwidth(texcoords.y) * textureSize(font, 0).y;\n"
+"    float distancia = (texture(font, texcoords).r - 0.5) * 10.0 / texels_por_pixel;\n"
+"    float letra = clamp(distancia + 0.65, 0.0, 1.0);\n"
+"    float contorno = clamp(distancia + 1.65, 0.0, 1.0);\n"
+"    color = vec4(vec3(letra), max(letra, 0.7*contorno));\n"
+"}\n";
 
-void TextRendering_LoadShader(const GLchar* const shader_string, GLuint shader_id)
+// =========================
+// Preparação
+// =========================
+
+static GLuint g_program_id;
+static GLuint g_vertex_array_id;
+static GLuint g_buffer_id;
+static const GLuint g_texture_unit = 31; // longe das unidades das texturas da cena
+
+static void LoadFont()
 {
-    // Define o código do shader, contido na string "shader_string"
-    glShaderSource(shader_id, 1, &shader_string, NULL);
-
-    // Compila o código do shader (em tempo de execução)
-    glCompileShader(shader_id);
-
-    // Verificamos se ocorreu algum erro ou "warning" durante a compilação
-    GLint compiled_ok;
-    glGetShaderiv(shader_id, GL_COMPILE_STATUS, &compiled_ok);
-
-    GLint log_length = 0;
-    glGetShaderiv(shader_id, GL_INFO_LOG_LENGTH, &log_length);
-
-    // Alocamos memória para guardar o log de compilação.
-    // A chamada "new" em C++ é equivalente ao "malloc()" do C.
-    GLchar* log = new GLchar[log_length];
-    glGetShaderInfoLog(shader_id, log_length, &log_length, log);
-
-    // Imprime no terminal qualquer erro ou "warning" de compilação
-    if ( log_length != 0 )
+    int width, height, channels;
+    stbi_set_flip_vertically_on_load(false);
+    unsigned char* data = stbi_load(ProjectFile(FONT_FILE).c_str(), &width, &height, &channels, 1);
+    if (data == NULL)
     {
-        std::string  output;
-
-        if ( !compiled_ok )
-        {
-            output += "ERROR: OpenGL compilation failed.\n";
-            output += "== Start of compilation log\n";
-            output += log;
-            output += "== End of compilation log\n";
-        }
-        else
-        {
-            output += "ERROR: OpenGL compilation failed.\n";
-            output += "== Start of compilation log\n";
-            output += log;
-            output += "== End of compilation log\n";
-        }
-
-        fprintf(stderr, "%s", output.c_str());
+        fprintf(stderr, "ERROR: Cannot open font file \"%s\".\n", FONT_FILE);
+        std::exit(EXIT_FAILURE);
     }
 
-    // A chamada "delete" em C++ é equivalente ao "free()" do C
-    delete [] log;
+    GLuint texture_id;
+    glGenTextures(1, &texture_id);
+    glActiveTexture(GL_TEXTURE0 + g_texture_unit);
+    glBindTexture(GL_TEXTURE_2D, texture_id);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, width, height, 0, GL_RED, GL_UNSIGNED_BYTE, data);
+    stbi_image_free(data);
 }
-
-GLuint textVAO;
-GLuint textVBO;
-GLuint textprogram_id;
-GLuint texttexture_id;
 
 void TextRendering_Init()
 {
-    GLuint sampler;
+    LoadFont();
+    g_program_id = CreateGpuProgram(CompileShader(GL_VERTEX_SHADER, g_vertex_source, "text vertex shader"),
+                                    CompileShader(GL_FRAGMENT_SHADER, g_fragment_source, "text fragment shader"));
+    glUseProgram(g_program_id);
+    glUniform1i(glGetUniformLocation(g_program_id, "font"), g_texture_unit);
+    glUseProgram(0);
 
-    glGenBuffers(1, &textVBO);
-    glGenVertexArrays(1, &textVAO);
-    glGenTextures(1, &texttexture_id);
-    glGenSamplers(1, &sampler);
-    glSamplerParameteri(sampler, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glSamplerParameteri(sampler, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    glSamplerParameteri(sampler, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glSamplerParameteri(sampler, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glCheckError();
-
-    GLuint textvertexshader_id = glCreateShader(GL_VERTEX_SHADER);
-    TextRendering_LoadShader(textvertexshader_source, textvertexshader_id);
-    glCheckError();
-
-    GLuint textfragmentshader_id = glCreateShader(GL_FRAGMENT_SHADER);
-    TextRendering_LoadShader(textfragmentshader_source, textfragmentshader_id);
-    glCheckError();
-
-    textprogram_id = CreateGpuProgram(textvertexshader_id, textfragmentshader_id);
-    glLinkProgram(textprogram_id);
-    glCheckError();
-
-    GLuint texttex_uniform;
-    texttex_uniform = glGetUniformLocation(textprogram_id, "tex");
-    glCheckError();
-
-    GLuint textureunit = 31;
-    glActiveTexture(GL_TEXTURE0 + textureunit);
-    glBindTexture(GL_TEXTURE_2D, texttexture_id);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, dejavufont.tex_width, dejavufont.tex_height, 0, GL_RED, GL_UNSIGNED_BYTE, dejavufont.tex_data);
-    glBindSampler(textureunit, sampler);
-    glCheckError();
-
-    glBindVertexArray(textVAO);
-
-    glBindBuffer(GL_ARRAY_BUFFER, textVBO);
-    glBufferData(GL_ARRAY_BUFFER, 24 * sizeof(float), NULL, GL_DYNAMIC_DRAW);
+    glGenVertexArrays(1, &g_vertex_array_id);
+    glGenBuffers(1, &g_buffer_id);
+    glBindVertexArray(g_vertex_array_id);
+    glBindBuffer(GL_ARRAY_BUFFER, g_buffer_id);
     glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 0, 0);
     glEnableVertexAttribArray(0);
-    glCheckError();
-
-    glUseProgram(textprogram_id);
-    glUniform1i(texttex_uniform, textureunit);
-    glUseProgram(0);
-    glCheckError();
-
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindVertexArray(0);
-    glCheckError();
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
 }
 
-float textscale = 1.5f;
+// =========================
+// Escrita
+// =========================
 
-void TextRendering_PrintString(GLFWwindow* window, const std::string &str, float x, float y, float scale = 1.0f)
+// Lugar da letra na grade: ASCII, um quadrado para o que a fonte não tem e, por
+// fim, as letras com acento
+static int CellOf(uint32_t letter)
 {
-    scale *= textscale;
+    if (letter >= 32 && letter < 127)
+    {
+        return letter - 32;
+    }
+    if (letter >= 160 && letter < 256)
+    {
+        return letter - 160 + 96;
+    }
+    return 95;
+}
+
+void TextRendering_PrintString(GLFWwindow* window, const std::string& str, float x, float y, float scale)
+{
+    // Tamanho da fonte na tela, que vai de -1 a +1 em cada eixo
     int width, height;
     glfwGetWindowSize(window, &width, &height);
-    float sx = scale / width;
-    float sy = scale / height;
+    const float size_x = 2.0f * FONT_SIZE * scale / width;
+    const float size_y = 2.0f * FONT_SIZE * scale / height;
 
-    for (size_t i = 0; i < str.size(); i++)
+    // Junta os retângulos de todas as letras para desenhar a frase de uma vez.
+    // Uma chamada por letra é um padrão lento, sobretudo no macOS.
+    struct Vertex
     {
-        // Find the glyph for the character we are looking for
-        texture_glyph_t *glyph = 0;
-        for (size_t j = 0; j < dejavufont.glyphs_count; ++j)
-        {
-            if (dejavufont.glyphs[j].codepoint == (uint32_t)str[i])
-            {
-                glyph = &dejavufont.glyphs[j];
-                break;
-            }
-        }
-        if (!glyph) {
-            continue;
-        }
-        x += glyph->kerning[0].kerning;
-        float x0 = (float) (x + glyph->offset_x * sx);
-        float y0 = (float) (y + glyph->offset_y * sy);
-        float x1 = (float) (x0 + glyph->width * sx);
-        float y1 = (float) (y0 - glyph->height * sy);
+        float x, y, s, t;
+    };
+    std::vector<Vertex> vertices;
+    for (uint32_t letter : DecodeUtf8(str))
+    {
+        const int cell = CellOf(letter);
+        const float left = x - 0.5f*(CELL_WIDTH - ADVANCE)*size_x;
+        const float right = left + CELL_WIDTH*size_x;
+        const float top = y + CELL_BASELINE*size_y;
+        const float bottom = top - CELL_HEIGHT*size_y;
+        const float s0 = (float)(cell % ATLAS_COLUMNS) / ATLAS_COLUMNS;
+        const float t0 = (float)(cell / ATLAS_COLUMNS) / ATLAS_ROWS;
+        const float s1 = s0 + 1.0f/ATLAS_COLUMNS;
+        const float t1 = t0 + 1.0f/ATLAS_ROWS;
 
-        float s0 = glyph->s0 - 0.5f/dejavufont.tex_width;
-        float t0 = glyph->t0 - 0.5f/dejavufont.tex_height;
-        float s1 = glyph->s1 - 0.5f/dejavufont.tex_width;
-        float t1 = glyph->t1 - 0.5f/dejavufont.tex_height;
-
-        struct {float x, y, s, t;} data[6] = {
-            { x0, y0, s0, t0 },
-            { x0, y1, s0, t1 },
-            { x1, y1, s1, t1 },
-            { x0, y0, s0, t0 },
-            { x1, y1, s1, t1 },
-            { x1, y0, s1, t0 }
+        const Vertex quad[] = {
+            { left, top, s0, t0 }, { left, bottom, s0, t1 }, { right, bottom, s1, t1 },
+            { left, top, s0, t0 }, { right, bottom, s1, t1 }, { right, top, s1, t0 },
         };
-
-        glEnable(GL_BLEND);
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-        glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-        glDepthFunc(GL_ALWAYS);
-        glBindBuffer(GL_ARRAY_BUFFER, textVBO);
-        glBufferSubData(GL_ARRAY_BUFFER, 0, 24 * sizeof(float), data);
-        glBindBuffer(GL_ARRAY_BUFFER, 0);
-
-        glUseProgram(textprogram_id);
-        glBindVertexArray(textVAO);
-
-        glDrawArrays(GL_TRIANGLES, 0, 6);
-
-        glBindVertexArray(0);
-        glUseProgram(0);
-        glDepthFunc(GL_LESS);
-
-        glDisable(GL_BLEND);
-
-        x += (glyph->advance_x * sx);
+        vertices.insert(vertices.end(), quad, quad + 6);
+        x += ADVANCE*size_x;
     }
+
+    glUseProgram(g_program_id);
+    glBindVertexArray(g_vertex_array_id);
+    glBindBuffer(GL_ARRAY_BUFFER, g_buffer_id);
+    glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(Vertex), vertices.data(), GL_STREAM_DRAW);
+    glDisable(GL_DEPTH_TEST);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDrawArrays(GL_TRIANGLES, 0, vertices.size());
+    glDisable(GL_BLEND);
+    glEnable(GL_DEPTH_TEST);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glBindVertexArray(0);
+    glUseProgram(0);
+}
+
+float TextRendering_Width(GLFWwindow* window, const std::string& str, float scale)
+{
+    return DecodeUtf8(str).size() * TextRendering_CharWidth(window) * scale;
 }
 
 float TextRendering_LineHeight(GLFWwindow* window)
 {
     int width, height;
     glfwGetWindowSize(window, &width, &height);
-    return dejavufont.height / height * textscale;
+    return 2.0f * LINE_HEIGHT * FONT_SIZE / height;
 }
 
 float TextRendering_CharWidth(GLFWwindow* window)
 {
     int width, height;
     glfwGetWindowSize(window, &width, &height);
-    return dejavufont.glyphs[32].advance_x / width * textscale;
-}
-
-void TextRendering_PrintMatrix(GLFWwindow* window, glm::mat4 M, float x, float y, float scale = 1.0f)
-{
-    char buffer[40];
-    float lineheight = TextRendering_LineHeight(window) * scale;
-
-    snprintf(buffer, 40, "[%+0.2f %+0.2f %+0.2f %+0.2f]", M[0][0], M[1][0], M[2][0], M[3][0]);
-    TextRendering_PrintString(window, buffer, x, y, scale);
-    snprintf(buffer, 40, "[%+0.2f %+0.2f %+0.2f %+0.2f]", M[0][1], M[1][1], M[2][1], M[3][1]);
-    TextRendering_PrintString(window, buffer, x, y - lineheight, scale);
-    snprintf(buffer, 40, "[%+0.2f %+0.2f %+0.2f %+0.2f]", M[0][2], M[1][2], M[2][2], M[3][2]);
-    TextRendering_PrintString(window, buffer, x, y - 2*lineheight, scale);
-    snprintf(buffer, 40, "[%+0.2f %+0.2f %+0.2f %+0.2f]", M[0][3], M[1][3], M[2][3], M[3][3]);
-    TextRendering_PrintString(window, buffer, x, y - 3*lineheight, scale);
-}
-
-void TextRendering_PrintVector(GLFWwindow* window, glm::vec4 v, float x, float y, float scale = 1.0f)
-{
-    char buffer[10];
-    float lineheight = TextRendering_LineHeight(window) * scale;
-
-    snprintf(buffer, 10, "[%+0.2f]", v.x);
-    TextRendering_PrintString(window, buffer, x, y, scale);
-    snprintf(buffer, 10, "[%+0.2f]", v.y);
-    TextRendering_PrintString(window, buffer, x, y - lineheight, scale);
-    snprintf(buffer, 10, "[%+0.2f]", v.z);
-    TextRendering_PrintString(window, buffer, x, y - 2*lineheight, scale);
-    snprintf(buffer, 10, "[%+0.2f]", v.w);
-    TextRendering_PrintString(window, buffer, x, y - 3*lineheight, scale);
-}
-
-void TextRendering_PrintMatrixVectorProduct(GLFWwindow* window, glm::mat4 M, glm::vec4 v, float x, float y, float scale = 1.0f)
-{
-    char buffer[70];
-    float lineheight = TextRendering_LineHeight(window) * scale;
-
-    auto r = M*v;
-    snprintf(buffer, 70, "[%+0.2f %+0.2f %+0.2f %+0.2f][%+0.2f]     [%+0.2f]\n", M[0][0], M[1][0], M[2][0], M[3][0], v[0], r[0]);
-    TextRendering_PrintString(window, buffer, x, y, scale);
-    snprintf(buffer, 70, "[%+0.2f %+0.2f %+0.2f %+0.2f][%+0.2f]     [%+0.2f]\n", M[0][1], M[1][1], M[2][1], M[3][1], v[1], r[1]);
-    TextRendering_PrintString(window, buffer, x, y - lineheight, scale);
-    snprintf(buffer, 70, "[%+0.2f %+0.2f %+0.2f %+0.2f][%+0.2f] --> [%+0.2f]\n", M[0][2], M[1][2], M[2][2], M[3][2], v[2], r[2]);
-    TextRendering_PrintString(window, buffer, x, y - 2*lineheight, scale);
-    snprintf(buffer, 70, "[%+0.2f %+0.2f %+0.2f %+0.2f][%+0.2f]     [%+0.2f]\n", M[0][3], M[1][3], M[2][3], M[3][3], v[3], r[3]);
-    TextRendering_PrintString(window, buffer, x, y - 3*lineheight, scale);
-}
-
-void TextRendering_PrintMatrixVectorProductMoreDigits(GLFWwindow* window, glm::mat4 M, glm::vec4 v, float x, float y, float scale = 1.0f)
-{
-    char buffer[70];
-    float lineheight = TextRendering_LineHeight(window) * scale;
-
-    auto r = M*v;
-    snprintf(buffer, 70, "[%5.1f %5.1f %5.1f %5.1f][%5.2f]     [%+6.1f]\n", M[0][0], M[1][0], M[2][0], M[3][0], v[0], r[0]);
-    TextRendering_PrintString(window, buffer, x, y, scale);
-    snprintf(buffer, 70, "[%5.1f %5.1f %5.1f %5.1f][%5.2f]     [%+6.1f]\n", M[0][1], M[1][1], M[2][1], M[3][1], v[1], r[1]);
-    TextRendering_PrintString(window, buffer, x, y - lineheight, scale);
-    snprintf(buffer, 70, "[%5.1f %5.1f %5.1f %5.1f][%5.2f] --> [%+6.1f]\n", M[0][2], M[1][2], M[2][2], M[3][2], v[2], r[2]);
-    TextRendering_PrintString(window, buffer, x, y - 2*lineheight, scale);
-    snprintf(buffer, 70, "[%5.1f %5.1f %5.1f %5.1f][%5.2f]     [%+6.1f]\n", M[0][3], M[1][3], M[2][3], M[3][3], v[3], r[3]);
-    TextRendering_PrintString(window, buffer, x, y - 3*lineheight, scale);
-}
-
-void TextRendering_PrintMatrixVectorProductDivW(GLFWwindow* window, glm::mat4 M, glm::vec4 v, float x, float y, float scale = 1.0f)
-{
-    auto r = M*v;
-    auto w = r[3];
-
-    char buffer[90];
-    float lineheight = TextRendering_LineHeight(window) * scale;
-
-    snprintf(buffer, 90, "[%+0.2f %+0.2f %+0.2f %+0.2f][%+0.2f]     [%+0.2f]        [%+0.2f]\n", M[0][0], M[1][0], M[2][0], M[3][0], v[0], r[0], r[0]/w);
-    TextRendering_PrintString(window, buffer, x, y, scale);
-    snprintf(buffer, 90, "[%+0.2f %+0.2f %+0.2f %+0.2f][%+0.2f]     [%+0.2f] div. w [%+0.2f]\n", M[0][1], M[1][1], M[2][1], M[3][1], v[1], r[1], r[1]/w);
-    TextRendering_PrintString(window, buffer, x, y - lineheight, scale);
-    snprintf(buffer, 90, "[%+0.2f %+0.2f %+0.2f %+0.2f][%+0.2f] --> [%+0.2f] -----> [%+0.2f]\n", M[0][2], M[1][2], M[2][2], M[3][2], v[2], r[2], r[2]/w);
-    TextRendering_PrintString(window, buffer, x, y - 2*lineheight, scale);
-    snprintf(buffer, 90, "[%+0.2f %+0.2f %+0.2f %+0.2f][%+0.2f]     [%+0.2f]        [%+0.2f]\n", M[0][3], M[1][3], M[2][3], M[3][3], v[3], r[3], r[3]/w);
-    TextRendering_PrintString(window, buffer, x, y - 3*lineheight, scale);
+    return 2.0f * ADVANCE * FONT_SIZE / width;
 }
