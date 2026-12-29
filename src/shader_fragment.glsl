@@ -1,5 +1,9 @@
 #version 330 core
 
+// =========================
+// Entradas e saídas
+// =========================
+
 // Atributos de fragmentos recebidos como entrada ("in") pelo Fragment Shader.
 // Neste exemplo, este atributo foi gerado pelo rasterizador como a
 // interpolação da posição global e a normal de cada vértice, definidas em
@@ -45,6 +49,10 @@ uniform sampler2D asteroid;
 // O valor de saída ("out") de um Fragment Shader é a cor final do fragmento.
 out vec4 color;
 
+// =========================
+// Texturas
+// =========================
+
 // Constantes
 #define M_PI   3.14159265358979323846
 #define M_PI_2 1.57079632679489661923
@@ -60,6 +68,10 @@ vec4 textura_esferica(sampler2D imagem, vec2 uv)
     dy.x -= round(dy.x);
     return textureGrad(imagem, uv, dx, dy);
 }
+
+// =========================
+// Programa principal
+// =========================
 
 void main()
 {

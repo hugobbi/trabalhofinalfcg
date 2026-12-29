@@ -1,5 +1,9 @@
 #version 330 core
 
+// =========================
+// Entradas e saídas
+// =========================
+
 // Atributos de vértice recebidos como entrada ("in") pelo Vertex Shader.
 // Veja a função BuildTrianglesAndAddToVirtualScene() em "main.cpp".
 layout (location = 0) in vec4 model_coefficients;
@@ -23,6 +27,10 @@ uniform sampler2D cow;
 
 uniform vec4 bbox_min;
 uniform vec4 bbox_max;
+
+// =========================
+// Programa principal
+// =========================
 
 void main()
 {

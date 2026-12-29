@@ -1,5 +1,9 @@
 #include "scene.h"
 
+// =========================
+// Criação dos objetos
+// =========================
+
 // Cria lasers
 void createLaser(Scene* scene, Player player)
 {
@@ -46,6 +50,10 @@ void createCow(Scene* scene, glm::vec3 bboxmax, glm::vec3 bboxmin, float z_rand)
     scene->cows.push_back(cow);
 }
 
+// =========================
+// Curva de Bézier
+// =========================
+
 // calcula pontos da curva de Bézier cúbica
 glm::vec4 calculateCowPositionBezier(Cow cow)
 {
@@ -60,6 +68,10 @@ glm::vec4 calculateCowPositionBezier(Cow cow)
 
     return c;
 }
+
+// =========================
+// Fim de jogo
+// =========================
 
 // Encerra a partida. Só o primeiro motivo vale, porque a simulação continua
 // rodando ao fundo depois do fim de jogo.

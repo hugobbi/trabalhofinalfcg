@@ -14,6 +14,10 @@
 
 GLuint CreateGpuProgram(GLuint vertex_shader_id, GLuint fragment_shader_id); // Função definida em main.cpp
 
+// =========================
+// Shaders do texto
+// =========================
+
 const GLchar* const textvertexshader_source = ""
 "#version 330\n"
 "layout (location = 0) in vec4 position;\n"
@@ -85,6 +89,10 @@ void TextRendering_LoadShader(const GLchar* const shader_string, GLuint shader_i
     delete [] log;
 }
 
+// =========================
+// Preparação
+// =========================
+
 GLuint textVAO;
 GLuint textVBO;
 GLuint textprogram_id;
@@ -148,6 +156,10 @@ void TextRendering_Init()
     glBindVertexArray(0);
     glCheckError();
 }
+
+// =========================
+// Escrita
+// =========================
 
 float textscale = 1.5f;
 

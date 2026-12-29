@@ -8,6 +8,10 @@
 #include "game.h"
 #include "scene.h"
 
+// =========================
+// Ferramentas
+// =========================
+
 static int g_falhas = 0;
 static int g_total = 0;
 
@@ -45,6 +49,10 @@ static Ray raio(glm::vec3 origem, glm::vec3 direcao)
     r.direction = glm::vec4(glm::normalize(direcao), 0.0f);
     return r;
 }
+
+// =========================
+// Colisões
+// =========================
 
 static void testaCaixaEsfera()
 {
@@ -87,6 +95,10 @@ static void testaRaios()
     confere(!raySphereCollision(raio(jogador, glm::vec3(0.0f, 0.0f, 1.0f)), terra), "raio-esfera: passa ao lado");
 }
 
+// =========================
+// Curva de Bézier
+// =========================
+
 static void testaBezier()
 {
     Scene cena;
@@ -104,6 +116,10 @@ static void testaBezier()
                               + 3*a*b*b*vaca.bezierPoints[2] + b*b*b*vaca.bezierPoints[3];
     confere(glm::length(calculateCowPositionBezier(vaca) - bernstein) < 1e-4f, "bezier: igual à forma de Bernstein");
 }
+
+// =========================
+// Regras do jogo
+// =========================
 
 static void testaFimDeJogo()
 {
@@ -223,6 +239,10 @@ static void testaPartidaSemJogar()
     resetGame(&jogo);
     confere(jogo.player.state && jogo.player.ammo == INITIAL_AMMO && jogo.scene.asteroids.empty() && jogo.scene.cows.empty(), "partida: recomeça do zero");
 }
+
+// =========================
+// Programa principal
+// =========================
 
 int main()
 {

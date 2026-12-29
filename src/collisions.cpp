@@ -5,6 +5,10 @@
 #include "collisions.h"
 #include "scene.h"
 
+// =========================
+// Caixas e esferas
+// =========================
+
 float calculateDistanceBetweenPoints(glm::vec4 point1, glm::vec4 point2)
 {
     return sqrt(pow(point2.x - point1.x, 2)
@@ -35,6 +39,10 @@ bool rectangleRectangleCollision(AABB rectangle1, AABB rectangle2)
         && yDistance < rectangle1.bboxmax.y + rectangle2.bboxmax.y
         && zDistance < rectangle1.bboxmax.z + rectangle2.bboxmax.z;
 }
+
+// =========================
+// Raios
+// =========================
 
 // FONTE: https://www.scratchapixel.com/lessons/3d-basic-rendering/minimal-ray-tracer-rendering-simple-shapes/ray-box-intersection
 bool rayRectangleCollision(Ray ray, AABB rectangle)
@@ -140,6 +148,10 @@ bool raySphereCollision(const Ray& ray, const Sphere& sphere)
 
     return true;
 }
+
+// =========================
+// Jogador
+// =========================
 
 // verifica se o jogador, na posição atual, encosta em algo
 bool playerCollision(Player* player, const Scene& scene)

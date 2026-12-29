@@ -8,6 +8,66 @@
 #include <glm/vec4.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
+// =========================
+// Operações com vetores
+// =========================
+
+// Função que calcula a norma Euclidiana de um vetor cujos coeficientes são
+// definidos em uma base ortonormal qualquer.
+inline float norm(glm::vec4 v)
+{
+    float vx = v.x;
+    float vy = v.y;
+    float vz = v.z;
+
+    return sqrt( vx*vx + vy*vy + vz*vz );
+}
+
+// Produto vetorial entre dois vetores u e v definidos em um sistema de
+// coordenadas ortonormal.
+inline glm::vec4 crossproduct(glm::vec4 u, glm::vec4 v)
+{
+    float u1 = u.x;
+    float u2 = u.y;
+    float u3 = u.z;
+    float v1 = v.x;
+    float v2 = v.y;
+    float v3 = v.z;
+
+    return glm::vec4(
+        u2*v3 - u3*v2, // Primeiro coeficiente
+        u3*v1 - u1*v3, // Segundo coeficiente
+        u1*v2 - u2*v1, // Terceiro coeficiente
+        0.0f // w = 0 para vetores.
+    );
+}
+
+// Produto escalar entre dois vetores u e v definidos em um sistema de
+// coordenadas ortonormal.
+inline float dotproduct(glm::vec4 u, glm::vec4 v)
+{
+    float u1 = u.x;
+    float u2 = u.y;
+    float u3 = u.z;
+    float u4 = u.w;
+    float v1 = v.x;
+    float v2 = v.y;
+    float v3 = v.z;
+    float v4 = v.w;
+
+    if (u4 != 0.0f || v4 != 0.0f)
+    {
+        fprintf(stderr, "ERROR: Produto escalar não definido para pontos.\n");
+        std::exit(EXIT_FAILURE);
+    }
+
+    return u1*v1 + u2*v2 + u3*v3;
+}
+
+// =========================
+// Transformações geométricas
+// =========================
+
 // Esta função Matrix() auxilia na criação de matrizes usando a biblioteca GLM.
 // Note que em OpenGL (e GLM) as matrizes são definidas como "column-major",
 // onde os elementos da matriz são armazenadas percorrendo as COLUNAS da mesma.
@@ -145,17 +205,6 @@ inline glm::mat4 Matrix_Rotate_Z(float angle)
     );
 }
 
-// Função que calcula a norma Euclidiana de um vetor cujos coeficientes são
-// definidos em uma base ortonormal qualquer.
-inline float norm(glm::vec4 v)
-{
-    float vx = v.x;
-    float vy = v.y;
-    float vz = v.z;
-
-    return sqrt( vx*vx + vy*vy + vz*vz );
-}
-
 // Matriz R de "rotação de um ponto" em relação à origem do sistema de
 // coordenadas e em torno do eixo definido pelo vetor 'axis'. Esta matriz pode
 // ser definida pela fórmula de Rodrigues. Lembre-se que o vetor que define o
@@ -179,46 +228,9 @@ inline glm::mat4 Matrix_Rotate(float angle, glm::vec4 axis)
     );
 }
 
-// Produto vetorial entre dois vetores u e v definidos em um sistema de
-// coordenadas ortonormal.
-inline glm::vec4 crossproduct(glm::vec4 u, glm::vec4 v)
-{
-    float u1 = u.x;
-    float u2 = u.y;
-    float u3 = u.z;
-    float v1 = v.x;
-    float v2 = v.y;
-    float v3 = v.z;
-
-    return glm::vec4(
-        u2*v3 - u3*v2, // Primeiro coeficiente
-        u3*v1 - u1*v3, // Segundo coeficiente
-        u1*v2 - u2*v1, // Terceiro coeficiente
-        0.0f // w = 0 para vetores.
-    );
-}
-
-// Produto escalar entre dois vetores u e v definidos em um sistema de
-// coordenadas ortonormal.
-inline float dotproduct(glm::vec4 u, glm::vec4 v)
-{
-    float u1 = u.x;
-    float u2 = u.y;
-    float u3 = u.z;
-    float u4 = u.w;
-    float v1 = v.x;
-    float v2 = v.y;
-    float v3 = v.z;
-    float v4 = v.w;
-
-    if (u4 != 0.0f || v4 != 0.0f)
-    {
-        fprintf(stderr, "ERROR: Produto escalar não definido para pontos.\n");
-        std::exit(EXIT_FAILURE);
-    }
-
-    return u1*v1 + u2*v2 + u3*v3;
-}
+// =========================
+// Câmera e projeção
+// =========================
 
 // Matriz de mudança de coordenadas para o sistema de coordenadas da Câmera.
 inline glm::mat4 Matrix_Camera_View(glm::vec4 position_c, glm::vec4 view_vector, glm::vec4 up_vector)

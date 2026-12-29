@@ -7,6 +7,10 @@
 // Regras do jogo. Nada aqui depende de janela nem de OpenGL, o que permite
 // testar as regras sem abrir o jogo (veja testes/testes.cpp).
 
+// =========================
+// Tipos
+// =========================
+
 // O que o jogador pede em um quadro
 struct PlayerInput
 {
@@ -38,6 +42,10 @@ struct Game
     float lastCowTime;      // instante da partida em que a última vaca saiu de cena
     bool triggerReleased;   // só atira de novo depois de soltar o botão
 };
+
+// =========================
+// Funções
+// =========================
 
 // Deixa o jogo pronto para uma partida nova
 void resetGame(Game* game);

@@ -4,11 +4,19 @@
 #include "game.h"
 #include "matrices.h"
 
+// =========================
+// Sorteio
+// =========================
+
 // Sorteia um número entre min e max
 static float randomBetween(float min, float max)
 {
     return min + static_cast<float>(rand()) / (static_cast<float>(RAND_MAX) / (max - min));
 }
+
+// =========================
+// Jogador
+// =========================
 
 // Move o jogador na direção das teclas pressionadas
 static void movePlayer(Game* game, const PlayerInput& input, float deltaT)
@@ -63,6 +71,10 @@ static void shoot(Game* game, const PlayerInput& input)
     }
 }
 
+// =========================
+// Laser
+// =========================
+
 static void updateLasers(Game* game, float deltaT)
 {
     Scene& scene = game->scene;
@@ -116,6 +128,10 @@ static void updateLasers(Game* game, float deltaT)
     }
 }
 
+// =========================
+// Asteroides
+// =========================
+
 // Cria um asteroide a cada ASTEROID_INTERVAL segundos, até o limite da cena
 static void spawnAsteroid(Game* game)
 {
@@ -164,6 +180,10 @@ static void updateAsteroids(Game* game, float deltaT)
     }
 }
 
+// =========================
+// Vacas
+// =========================
+
 // Cria uma vaca COW_INTERVAL segundos depois de a anterior sair de cena
 static void spawnCow(Game* game)
 {
@@ -206,6 +226,10 @@ static void updateCows(Game* game, float deltaT)
         }
     }
 }
+
+// =========================
+// Partida
+// =========================
 
 void resetGame(Game* game)
 {

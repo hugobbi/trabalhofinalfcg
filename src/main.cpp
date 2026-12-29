@@ -48,6 +48,10 @@
 #define SCREEN_WIDTH 1280
 #define SCREEN_HEIGHT 720
 
+// =========================
+// Tipos
+// =========================
+
 // Estrutura que representa um modelo geométrico carregado a partir de um
 // arquivo ".obj". Veja https://en.wikipedia.org/wiki/Wavefront_.obj_file .
 struct ObjModel
@@ -81,6 +85,10 @@ struct ObjModel
         printf("OK.\n");
     }
 };
+
+// =========================
+// Declarações das funções
+// =========================
 
 // Declaração de várias funções utilizadas em main().  Essas estão definidas
 // logo após a definição de main() neste arquivo.
@@ -139,6 +147,10 @@ struct SceneObject
 
 // Abaixo definimos variáveis globais utilizadas em várias funções do código.
 
+// =========================
+// Variáveis globais
+// =========================
+
 // A cena virtual é uma lista de objetos nomeados, guardados em um dicionário
 // (map).  Veja dentro da função BuildTrianglesAndAddToVirtualScene() como que são incluídos
 // objetos dentro da variável g_VirtualScene, e veja na função main() como
@@ -196,6 +208,10 @@ GLint bbox_max_uniform;
 
 // Número de texturas carregadas pela função LoadTextureImage()
 GLuint g_NumLoadedTextures = 0;
+
+// =========================
+// Programa principal
+// =========================
 
 int main(int argc, char* argv[])
 {
@@ -379,6 +395,10 @@ int main(int argc, char* argv[])
     return 0;
 }
 
+// =========================
+// Entrada e início da partida
+// =========================
+
 // Junta o estado das teclas e do mouse em um pedido para as regras do jogo
 PlayerInput ReadInput()
 {
@@ -410,6 +430,10 @@ void StartMatch(Game* game)
     g_started = true;
     g_pause = false;
 }
+
+// =========================
+// Desenho da cena
+// =========================
 
 // Desenha um modelo de g_VirtualScene com a matriz de modelagem dada. O
 // object_id diz ao shader qual textura e qual iluminação usar.
@@ -521,6 +545,10 @@ void DrawScene(const Game& game, float now)
         DrawObject("cow", cow.obj_id, TranslateTo(cow.geometry.position) * Matrix_Rotate_Y(M_PI));
     }
 }
+
+// =========================
+// Texto e mira sobre a cena
+// =========================
 
 // Escreve um texto centralizado na horizontal, na altura y (de -1 a +1)
 static void PrintCentered(GLFWwindow* window, const std::string& text, float y, float scale)
@@ -639,6 +667,10 @@ void mostraContagem(GLFWwindow* window, int numAsteroids, int numCows, int ammo)
     TextRendering_PrintString(window, mensagemVaca, -1.0f+lineheight, -1.0f+2.2f*lineheight, 1.3f);
 }
 
+// =========================
+// Texturas
+// =========================
+
 // Função que carrega uma imagem para ser utilizada como textura
 void LoadTextureImage(const char* filename)
 {
@@ -724,6 +756,10 @@ void DrawVirtualObject(const char* object_name)
     glBindVertexArray(0);
 }
 
+// =========================
+// Shaders
+// =========================
+
 // Função que carrega os shaders de vértices e de fragmentos que serão
 // utilizados para renderização.
 //
@@ -764,6 +800,10 @@ void LoadShadersFromFiles()
 
     glUseProgram(0);
 }
+
+// =========================
+// Modelos
+// =========================
 
 // Gera uma esfera de raio 1 centrada na origem, dividida em meridianos (fatias
 // em volta do eixo Y) e paralelos (faixas do polo sul ao polo norte).
@@ -1104,6 +1144,10 @@ void BuildTrianglesAndAddToVirtualScene(ObjModel* model)
     glBindVertexArray(0);
 }
 
+// =========================
+// Shaders: leitura e compilação
+// =========================
+
 // Carrega um Vertex Shader de um arquivo GLSL. Veja definição de LoadShader() abaixo.
 GLuint LoadShader_Vertex(const char* filename)
 {
@@ -1255,6 +1299,10 @@ GLuint CreateGpuProgram(GLuint vertex_shader_id, GLuint fragment_shader_id)
     // Retornamos o ID gerado acima
     return program_id;
 }
+
+// =========================
+// Funções chamadas pela GLFW
+// =========================
 
 // Definição da função que será chamada sempre que a janela do sistema
 // operacional for redimensionada, por consequência alterando o tamanho do
@@ -1444,6 +1492,10 @@ void ErrorCallback(int error, const char* description)
 {
     fprintf(stderr, "ERROR: GLFW: %s\n", description);
 }
+
+// =========================
+// Informações nos cantos da tela
+// =========================
 
 // Escrevemos na tela o número de quadros renderizados por segundo (frames per
 // second).

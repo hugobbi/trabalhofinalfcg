@@ -4,6 +4,10 @@
 #include <glm/vec4.hpp>
 #include <vector>
 
+// =========================
+// Identificadores dos objetos
+// =========================
+
 // Identificadores dos objetos. Os mesmos números estão em shader_fragment.glsl.
 #define EARTH 0
 #define AIM 1
@@ -11,6 +15,10 @@
 #define ASTEROID 3
 #define LASER 4
 #define COW 5
+
+// =========================
+// Medidas e regras
+// =========================
 
 #define ORIGIN glm::vec4(0.0f, 0.0f, 0.0f, 1.0f)
 
@@ -41,6 +49,10 @@
 #define ASTEROID_SPEED 1
 #define ASTEROID_MAX_SPIN 0.8 // radianos por segundo
 
+// =========================
+// Geometria
+// =========================
+
 struct Sphere
 {
     glm::vec4 position;
@@ -62,6 +74,10 @@ struct AABB
     glm::vec3 bboxmax;
     glm::vec3 bboxmin;
 };
+
+// =========================
+// Objetos da cena
+// =========================
 
 struct Earth
 {
@@ -124,6 +140,10 @@ struct Scene
     std::vector<Cow> cows;
     Earth earth;
 };
+
+// =========================
+// Funções
+// =========================
 
 void createLaser(Scene* scene, Player player);
 void createAsteroid(Scene* scene, glm::vec4 position, glm::vec3 bboxmax, glm::vec3 bboxmin);
