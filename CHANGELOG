@@ -1,5 +1,17 @@
 CHANGELOG
 
+versao 0.0.0.9 - 29/dez/26 - Lucas C. Machado
+- README com imagem, regras, controles, como compilar em cada sistema
+  e onde esta cada conceito da disciplina; sai o LEIAME do laboratorio
+- Linux: instrucoes para Debian e Fedora, no README e no Makefile
+- `make tarball' e `make tarball-teste', com os pacotes em dist/
+- make recompila tudo quando o Makefile muda
+- saem 21 modelos e texturas que o jogo nao carregava: o pacote cai de
+  21 MB para 5,6 MB
+- TODO so com o que falta
+
+===============================================
+
 versao 0.0.0.8 - 29/dez/26 - Lucas C. Machado
 - tela inicial com o objetivo e os controles
 - ENTER recomeca a partida depois do fim de jogo
