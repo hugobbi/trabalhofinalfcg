@@ -214,7 +214,7 @@ void main()
             vec3 blinn_phong_specular_term = Ks*I*pow(max(0, dot(n, halfVector)), q);
             // Equação de Iluminação
             float lambert = max(0,dot(n,l));
-            vec3 lambert_diffuse_term = Kd0*I*(lambert+0.01);
+            vec3 lambert_diffuse_term = Kd0*I*(lambert+0.12); // claro o bastante para ser visto de longe
 
             color.rgb = lambert_diffuse_term + ambient_term + blinn_phong_specular_term;
             color.a = 1;
