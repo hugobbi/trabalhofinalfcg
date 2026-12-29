@@ -103,7 +103,7 @@ static void testaTiro()
     const float dt = 1.0f/60;
     Game jogo = partidaNova();
     const glm::vec4 posicao = jogo.player.geometry.position + glm::vec4(0.0f, 0.0f, 5.0f, 0.0f);
-    createAsteroid(&jogo.scene, posicao, jogo.asteroidBounds.max, jogo.asteroidBounds.min);
+    createAsteroid(&jogo.scene, posicao, jogo.asteroidBounds.max, jogo.asteroidBounds.min, 1.0f);
 
     PlayerInput entrada = semComandos();
     entrada.shoot = true;
@@ -153,6 +153,104 @@ static void testaPartidaSemJogar()
     confere(jogo.player.state && jogo.player.ammo == INITIAL_AMMO && jogo.scene.asteroids.empty() && jogo.scene.cows.empty(), "partida: recomeça do zero");
 }
 
+// Partida em que tudo é destruído assim que surge. Conta quantos asteroides
+// surgem em cada fase.
+static Game partidaPerfeita(int asteroidesPorFase[NUM_PHASES])
+{
+    Game jogo = partidaNova();
+    while (jogo.player.state && jogo.time < 2*NUM_PHASES*PHASE_DURATION)
+    {
+        const int fase = currentPhase(jogo);
+        updateGame(&jogo, semComandos(), 1.0f/60);
+        asteroidesPorFase[fase - 1] += jogo.scene.asteroids.size();
+        jogo.scene.asteroids.clear();
+        jogo.scene.cows.clear();
+    }
+    return jogo;
+}
+
+static void testaFases()
+{
+    Game jogo = partidaNova();
+    confere(currentPhase(jogo) == 1, "fases: começa na primeira");
+    jogo.time = PHASE_DURATION + 0.1f;
+    confere(currentPhase(jogo) == 2 && !phasesFinished(jogo), "fases: passa para a segunda no tempo certo");
+    jogo.time = NUM_PHASES*PHASE_DURATION + 0.1f;
+    confere(currentPhase(jogo) == NUM_PHASES && phasesFinished(jogo), "fases: termina na última");
+
+    int asteroides[NUM_PHASES] = {};
+    const Game perfeita = partidaPerfeita(asteroides);
+    bool cresce = asteroides[0] > 0;
+    for (int fase = 1; fase < NUM_PHASES; ++fase)
+    {
+        cresce = cresce && asteroides[fase] > asteroides[fase - 1];
+    }
+    confere(cresce, "fases: cada uma tem mais asteroides que a anterior");
+    confere(perfeita.player.gameOver == GameOver::Victory, "vitória: quem destrói tudo vence");
+    confere(quaseIgual(perfeita.time, NUM_PHASES*PHASE_DURATION, 0.1f), "vitória: vem no fim da última fase");
+
+    // Com um asteroide ainda a caminho, a vitória espera
+    Game faltaUm = partidaNova();
+    faltaUm.time = NUM_PHASES*PHASE_DURATION;
+    createAsteroid(&faltaUm.scene, glm::vec4(5.0f, 5.0f, 15.0f, 1.0f), faltaUm.asteroidBounds.max, faltaUm.asteroidBounds.min, 1.0f);
+    updateGame(&faltaUm, semComandos(), 1.0f/60);
+    confere(faltaUm.player.state && faltaUm.scene.asteroids.size() == 1, "vitória: espera o último asteroide, sem criar outros");
+    faltaUm.scene.asteroids.clear();
+    updateGame(&faltaUm, semComandos(), 1.0f/60);
+    confere(faltaUm.player.gameOver == GameOver::Victory, "vitória: vem quando não resta nada");
+}
+
+static void testaPontuacao()
+{
+    const float dt = 1.0f/60;
+    PlayerInput atira = semComandos();
+    atira.shoot = true;
+
+    // O mesmo tiro vale mais em uma fase mais avançada
+    for (int fase = 1; fase <= 3; fase += 2)
+    {
+        Game jogo = partidaNova();
+        jogo.time = jogo.lastAsteroidTime = jogo.lastCowTime = (fase - 1)*PHASE_DURATION + 1.0f;
+        const glm::vec4 posicao = jogo.player.geometry.position + glm::vec4(0.0f, 0.0f, 5.0f, 0.0f);
+        createAsteroid(&jogo.scene, posicao, jogo.asteroidBounds.max, jogo.asteroidBounds.min, 1.0f);
+        updateGame(&jogo, atira, dt);
+        confere(jogo.player.score == ASTEROID_POINTS*fase, "pontos: asteroide vale 10 vezes a fase");
+    }
+
+    Game jogo = partidaNova();
+    createCow(&jogo.scene, jogo.cowBounds.max, jogo.cowBounds.min, 5.0f);
+    atira.view = glm::normalize(jogo.scene.cows[0].bezierPoints[0] - jogo.player.geometry.position);
+    updateGame(&jogo, atira, 0.0f);
+    confere(jogo.player.score == COW_POINTS && jogo.player.ammo == INITIAL_AMMO - 1 + AMMO_PER_COW, "pontos: vaca vale 50 pontos e 5 tiros");
+
+    // Quem já tem muita munição não passa do limite
+    jogo = partidaNova();
+    jogo.player.ammo = MAX_AMMO;
+    createCow(&jogo.scene, jogo.cowBounds.max, jogo.cowBounds.min, 5.0f);
+    updateGame(&jogo, atira, 0.0f);
+    confere(jogo.player.cows_destroyed == 1 && jogo.player.ammo == MAX_AMMO, "munição: tem um limite");
+
+    // Um laser que ainda está no ar quando a partida acaba não pontua
+    Game acabou = partidaNova();
+    createAsteroid(&acabou.scene, acabou.player.geometry.position + glm::vec4(0.0f, 0.0f, 5.0f, 0.0f), acabou.asteroidBounds.max, acabou.asteroidBounds.min, 1.0f);
+    createLaser(&acabou.scene, acabou.player);
+    endGame(&acabou.player, GameOver::PlayerHit);
+    updateGame(&acabou, semComandos(), dt);
+    confere(acabou.scene.asteroids.empty() && acabou.player.score == 0, "pontos: nada muda depois do fim de jogo");
+}
+
+static void testaRecarga()
+{
+    Game jogo = partidaNova();
+    jogo.player.ammo = 0;
+    updateGame(&jogo, semComandos(), AMMO_RECHARGE - 0.1f);
+    confere(jogo.player.ammo == 0, "recarga: demora");
+    updateGame(&jogo, semComandos(), 0.2f);
+    confere(jogo.player.ammo == 1, "recarga: quem fica sem munição ganha um tiro");
+    updateGame(&jogo, semComandos(), 2.0f*AMMO_RECHARGE);
+    confere(jogo.player.ammo == 1, "recarga: só vale para quem está sem munição");
+}
+
 void testaRegras()
 {
     testaBezier();
@@ -160,4 +258,7 @@ void testaRegras()
     testaMovimento();
     testaTiro();
     testaPartidaSemJogar();
+    testaFases();
+    testaPontuacao();
+    testaRecarga();
 }

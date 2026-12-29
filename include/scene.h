@@ -29,12 +29,13 @@
 #define ASTEROID_Z_MAX 15
 
 #define ASTEROID_MAX_NUM 20
-#define ASTEROID_INTERVAL 1 // segundos
+#define ASTEROID_POINTS 10 // multiplicados pelo número da fase
 
 #define X_DIST 20
 #define Y_DIST 10
 #define COW_Z_MAX 10
 #define COW_Z_MIN 0
+#define COW_POINTS 50 // multiplicados pelo número da fase
 
 #define LASER_MAX_RANGE 30
 #define LASER_RENDER_THRESHOLD 0.5
@@ -42,11 +43,13 @@
 
 #define PLAYER_SPEED 0.5
 #define INITIAL_AMMO 8
+#define MAX_AMMO 20
 #define AMMO_PER_ASTEROID 2
+#define AMMO_PER_COW 5
+#define AMMO_RECHARGE 3 // segundos para ganhar um tiro quando a munição acaba
 #define COW_SPEED 0.05
 #define COW_INTERVAL 15 // segundos entre uma vaca e a próxima
 #define LASER_SPEED 200
-#define ASTEROID_SPEED 1
 #define ASTEROID_MAX_SPIN 0.8 // radianos por segundo
 
 // =========================
@@ -89,6 +92,7 @@ struct Earth
 enum class GameOver
 {
     None,           // partida em andamento
+    Victory,        // passou por todas as fases
     EarthDestroyed, // asteroide ou vaca atingiu a Terra
     EarthShot,      // o jogador acertou a Terra com o laser
     PlayerHit       // asteroide ou vaca atingiu o jogador
@@ -102,6 +106,7 @@ struct Player
     GameOver gameOver;
     int cows_destroyed;
     int asteroids_destroyed;
+    int score;
     float speed;
     int ammo;
 };
@@ -146,7 +151,7 @@ struct Scene
 // =========================
 
 void createLaser(Scene* scene, Player player);
-void createAsteroid(Scene* scene, glm::vec4 position, glm::vec3 bboxmax, glm::vec3 bboxmin);
+void createAsteroid(Scene* scene, glm::vec4 position, glm::vec3 bboxmax, glm::vec3 bboxmin, float speed);
 void createCow(Scene* scene, glm::vec3 bboxmax, glm::vec3 bboxmin, float z_rand);
 glm::vec4 calculateCowPositionBezier(Cow cow);
 void endGame(Player* player, GameOver reason);

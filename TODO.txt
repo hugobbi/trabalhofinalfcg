@@ -1,9 +1,6 @@
 == TODO ==
 
 # JOGO
-- maneira de vencer []
-- pontuacao [] -> hoje so conta asteroides e vacas destruidos
-- vaca render alguma recompensa []
 - musica e efeitos sonoros []
 
 # VISUAL

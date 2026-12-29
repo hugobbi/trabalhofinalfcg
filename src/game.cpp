@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cstdlib>
 
 #include "collisions.h"
@@ -12,6 +13,38 @@
 static float randomBetween(float min, float max)
 {
     return min + static_cast<float>(rand()) / (static_cast<float>(RAND_MAX) / (max - min));
+}
+
+// =========================
+// Fases
+// =========================
+
+static const Phase g_phases[NUM_PHASES] = {
+    // intervalo, velocidade
+    { 3.0f, 0.90f },
+    { 2.4f, 1.00f },
+    { 1.9f, 1.15f },
+    { 1.5f, 1.30f },
+    { 1.2f, 1.50f },
+};
+
+int currentPhase(const Game& game)
+{
+    return std::min(1 + (int)(game.time / PHASE_DURATION), NUM_PHASES);
+}
+
+bool phasesFinished(const Game& game)
+{
+    return game.time >= NUM_PHASES * PHASE_DURATION;
+}
+
+// Vence quem passa pela última fase e destrói o que ainda estava a caminho
+static void checkVictory(Game* game)
+{
+    if (phasesFinished(*game) && game->scene.asteroids.empty() && game->scene.cows.empty())
+    {
+        endGame(&game->player, GameOver::Victory);
+    }
 }
 
 // =========================
@@ -51,15 +84,24 @@ static void movePlayer(Game* game, const PlayerInput& input, float deltaT)
     }
 }
 
+// Quem fica sem munição ganha um tiro de cada vez, devagar. Sem isso, só
+// restaria esperar o fim da partida.
+static void rechargeAmmo(Game* game)
+{
+    if (game->player.ammo > 0)
+    {
+        game->lastRechargeTime = game->time;
+    }
+    else if (game->time - game->lastRechargeTime >= AMMO_RECHARGE)
+    {
+        game->player.ammo++;
+    }
+}
+
 // Dispara um laser por clique, enquanto houver munição
 static void shoot(Game* game, const PlayerInput& input)
 {
-    if (game->player.ammo <= 0)
-    {
-        return;
-    }
-
-    if (input.shoot && game->triggerReleased && game->player.state)
+    if (input.shoot && game->triggerReleased && game->player.state && game->player.ammo > 0)
     {
         createLaser(&game->scene, game->player);
         game->player.ammo--;
@@ -74,6 +116,17 @@ static void shoot(Game* game, const PlayerInput& input)
 // =========================
 // Laser
 // =========================
+
+// Recompensa por um acerto. Depois do fim de jogo, um laser que ainda esteja no
+// ar não muda mais a pontuação.
+static void reward(Game* game, int points, int ammo)
+{
+    if (game->player.state)
+    {
+        game->player.score += points * currentPhase(*game);
+        game->player.ammo = std::min(game->player.ammo + ammo, MAX_AMMO);
+    }
+}
 
 static void updateLasers(Game* game, float deltaT)
 {
@@ -90,7 +143,7 @@ static void updateLasers(Game* game, float deltaT)
             {
                 asteroid = scene.asteroids.erase(asteroid);
                 player.asteroids_destroyed++;
-                player.ammo += AMMO_PER_ASTEROID;
+                reward(game, ASTEROID_POINTS, AMMO_PER_ASTEROID);
             }
             else
             {
@@ -104,6 +157,7 @@ static void updateLasers(Game* game, float deltaT)
             {
                 cow = scene.cows.erase(cow);
                 player.cows_destroyed++;
+                reward(game, COW_POINTS, AMMO_PER_COW);
             }
             else
             {
@@ -132,10 +186,12 @@ static void updateLasers(Game* game, float deltaT)
 // Asteroides
 // =========================
 
-// Cria um asteroide a cada ASTEROID_INTERVAL segundos, até o limite da cena
+// Cria um asteroide de tempos em tempos, no ritmo da fase e até o limite da cena
 static void spawnAsteroid(Game* game)
 {
-    if (game->time - game->lastAsteroidTime < ASTEROID_INTERVAL || game->scene.asteroids.size() >= ASTEROID_MAX_NUM)
+    const Phase& phase = g_phases[currentPhase(*game) - 1];
+    if (game->time - game->lastAsteroidTime < phase.asteroidInterval
+        || game->scene.asteroids.size() >= ASTEROID_MAX_NUM || phasesFinished(*game))
     {
         return;
     }
@@ -143,7 +199,7 @@ static void spawnAsteroid(Game* game)
     float x = randomBetween(ASTEROID_X_MIN, ASTEROID_X_MAX);
     float y = randomBetween(ASTEROID_Y_MIN, ASTEROID_Y_MAX);
     glm::vec4 position = glm::vec4(x, y, ASTEROID_Z_MAX, 1.0f);
-    createAsteroid(&game->scene, position, game->asteroidBounds.max, game->asteroidBounds.min);
+    createAsteroid(&game->scene, position, game->asteroidBounds.max, game->asteroidBounds.min, phase.asteroidSpeed);
 
     // Cada asteroide gira do seu jeito. Só muda o desenho, não a colisão.
     Asteroid& asteroid = game->scene.asteroids.back();
@@ -192,7 +248,7 @@ static void spawnCow(Game* game)
         game->lastCowTime = game->time;
         return;
     }
-    if (game->time - game->lastCowTime < COW_INTERVAL)
+    if (game->time - game->lastCowTime < COW_INTERVAL || phasesFinished(*game))
     {
         return;
     }
@@ -250,12 +306,14 @@ void resetGame(Game* game)
     player.ammo = INITIAL_AMMO;
     player.asteroids_destroyed = 0;
     player.cows_destroyed = 0;
+    player.score = 0;
     player.state = true;
     player.gameOver = GameOver::None;
 
     game->time = 0.0f;
     game->lastAsteroidTime = 0.0f;
     game->lastCowTime = 0.0f;
+    game->lastRechargeTime = 0.0f;
     game->triggerReleased = true;
 }
 
@@ -269,10 +327,12 @@ void updateGame(Game* game, const PlayerInput& input, float deltaT)
         movePlayer(game, input, deltaT);
     }
 
+    rechargeAmmo(game);
     shoot(game, input);
     updateLasers(game, deltaT);
     spawnAsteroid(game);
     updateAsteroids(game, deltaT);
     spawnCow(game);
     updateCows(game, deltaT);
+    checkVictory(game);
 }

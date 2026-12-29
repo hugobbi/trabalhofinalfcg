@@ -31,6 +31,16 @@ struct ModelBounds
     glm::vec3 min;
 };
 
+// A partida tem fases cada vez mais difíceis
+#define NUM_PHASES 5
+#define PHASE_DURATION 30 // segundos
+
+struct Phase
+{
+    float asteroidInterval; // segundos entre um asteroide e o próximo
+    float asteroidSpeed;
+};
+
 struct Game
 {
     Scene scene;
@@ -40,6 +50,7 @@ struct Game
     float time;             // segundos de partida, sem contar as pausas
     float lastAsteroidTime; // instante da partida em que surgiu o último asteroide
     float lastCowTime;      // instante da partida em que a última vaca saiu de cena
+    float lastRechargeTime; // instante da partida em que a munição começou a recarregar
     bool triggerReleased;   // só atira de novo depois de soltar o botão
 };
 
@@ -52,3 +63,9 @@ void resetGame(Game* game);
 
 // Avança a partida em deltaT segundos
 void updateGame(Game* game, const PlayerInput& input, float deltaT);
+
+// Número da fase atual, de 1 a NUM_PHASES
+int currentPhase(const Game& game);
+
+// Depois da última fase não surge mais nada. Falta destruir o que está a caminho.
+bool phasesFinished(const Game& game);

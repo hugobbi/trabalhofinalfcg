@@ -8,9 +8,16 @@ Trabalho final de Fundamentos de Computação Gráfica (INF01047), na UFRGS, ent
 
 ## Como jogar
 
-Asteroides surgem sem parar e vão em direção à Terra. De tempos em tempos aparece também uma vaca, que segue uma curva. Destrua todos antes que cheguem. Você começa com 8 tiros, e cada asteroide destruído rende mais 2.
+Asteroides vão em direção à Terra, e de tempos em tempos aparece também uma vaca, que segue uma curva. Destrua todos antes que cheguem. A partida tem 5 fases de 30 segundos, cada uma com mais asteroides e mais rápidos. Vence quem passa pelas 5.
 
-A partida acaba se algo atingir a Terra ou você, ou se um tiro **seu** acertar a Terra.
+Você perde se algo atingir a Terra ou você, ou se um tiro **seu** acertar a Terra.
+
+| Alvo | Pontos | Munição |
+|---|---|---|
+| Asteroide | 10 vezes o número da fase | 2 tiros |
+| Vaca | 50 vezes o número da fase | 5 tiros |
+
+Você começa com 8 tiros e guarda até 20. Quem fica sem nenhum ganha um a cada 3 segundos.
 
 ![Tela inicial, com o objetivo, os controles e a Terra ao lado](docs/inicio.jpg)
 

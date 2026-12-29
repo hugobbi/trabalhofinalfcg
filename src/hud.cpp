@@ -1,3 +1,4 @@
+#include <cmath>
 #include <cstdio>
 #include <string>
 
@@ -60,9 +61,36 @@ static void DrawFramesPerSecond(GLFWwindow* window)
 static void DrawCounters(GLFWwindow* window, const Player& player)
 {
     const float lineheight = TextRendering_LineHeight(window);
-    PrintLeft(window, "Municao : " + std::to_string(player.ammo), -1.0f + 3.2f*lineheight, 1.3f);
-    PrintLeft(window, "Vacas destruidas: " + std::to_string(player.cows_destroyed), -1.0f + 2.2f*lineheight, 1.3f);
-    PrintLeft(window, "Asteroides destruidos: " + std::to_string(player.asteroids_destroyed), -1.0f + lineheight, 1.3f);
+    PrintLeft(window, "Pontos  : " + std::to_string(player.score), -1.0f + 2.6f*lineheight, 1.3f);
+    PrintLeft(window, "Municao : " + std::to_string(player.ammo), -1.0f + lineheight, 1.3f);
+    if (player.state && player.ammo == 0)
+    {
+        PrintCentered(window, "Sem municao! Recarregando...", -0.5f, 1.3f);
+    }
+}
+
+// Fase atual e segundos que faltam para a próxima
+static void DrawPhase(GLFWwindow* window, const Game& game)
+{
+    const float lineheight = TextRendering_LineHeight(window);
+    const float y = 1.0f - 1.5f*lineheight;
+    if (phasesFinished(game))
+    {
+        PrintCentered(window, "Destrua os que restam!", y, 1.3f);
+        return;
+    }
+
+    const int phase = currentPhase(game);
+    const float elapsed = game.time - (phase - 1)*PHASE_DURATION;
+    const int remaining = std::ceil(PHASE_DURATION - elapsed);
+    PrintCentered(window, "Fase " + std::to_string(phase) + " de " + std::to_string(NUM_PHASES)
+                        + " - " + std::to_string(remaining) + " s", y, 1.3f);
+
+    // Anuncia cada fase por dois segundos, no meio da tela
+    if (elapsed < 2.0f)
+    {
+        PrintCentered(window, "Fase " + std::to_string(phase), 0.35f, 3.0f);
+    }
 }
 
 // =========================
@@ -73,8 +101,11 @@ static void DrawCounters(GLFWwindow* window, const Player& player)
 static void DrawStartScreen(GLFWwindow* window)
 {
     static const char* lines[] = {
-        "Defenda a Terra dos asteroides e das vacas espaciais.",
-        "Cada asteroide destruido rende municao. Nao acerte a Terra!",
+        "Defenda a Terra por 5 fases. E nao acerte a propria Terra!",
+        "",
+        "Asteroide: 10 pontos e 2 tiros",
+        "Vaca:      50 pontos e 5 tiros",
+        "Os pontos sao multiplicados pelo numero da fase.",
         "",
         "Mouse            olhar",
         "Botao esquerdo   atirar",
@@ -104,6 +135,7 @@ static const char* GameOverMessage(GameOver reason)
 {
     switch (reason)
     {
+        case GameOver::Victory:        return "Voce salvou a Terra! :D";
         case GameOver::EarthShot:      return "Voce destruiu a Terra :/";
         case GameOver::EarthDestroyed: return "A Terra foi destruida :(";
         case GameOver::PlayerHit:      return "E morreu :(";
@@ -112,11 +144,16 @@ static const char* GameOverMessage(GameOver reason)
     return "";
 }
 
-static void DrawGameOver(GLFWwindow* window, GameOver reason)
+static void DrawGameOver(GLFWwindow* window, const Player& player)
 {
     const float lineheight = TextRendering_LineHeight(window);
-    PrintCentered(window, GameOverMessage(reason), 0.0f, 2.0f);
-    PrintCentered(window, "Obrigado por jogar! ENTER para jogar de novo, ESC para sair", -1.5f*lineheight, 1.0f);
+    PrintCentered(window, GameOverMessage(player.gameOver), 4.0f*lineheight, 2.0f);
+
+    PrintCentered(window, "Pontos: " + std::to_string(player.score), 1.0f*lineheight, 1.6f);
+    PrintCentered(window, "Asteroides destruidos: " + std::to_string(player.asteroids_destroyed)
+                        + "   Vacas: " + std::to_string(player.cows_destroyed), -3.0f*lineheight, 1.0f);
+
+    PrintCentered(window, "ENTER para jogar de novo, ESC para sair", -6.0f*lineheight, 1.0f);
 }
 
 // =========================
@@ -145,16 +182,16 @@ void DrawHUD(GLFWwindow* window, const Game& game, const Screen& screen)
         int width, height;
         glfwGetFramebufferSize(window, &width, &height);
         DrawCrosshair(width, height);
+        DrawPhase(window, game);
+        DrawCounters(window, player);
     }
     else
     {
-        DrawGameOver(window, player.gameOver);
+        DrawGameOver(window, player);
     }
 
     if (screen.paused)
     {
         TextRendering_PrintString(window, "Pausado", -1.0f, 1.0f - lineheight);
     }
-
-    DrawCounters(window, player);
 }

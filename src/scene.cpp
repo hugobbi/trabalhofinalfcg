@@ -18,13 +18,13 @@ void createLaser(Scene* scene, Player player)
 }
 
 // Gerador de asteroides
-void createAsteroid(Scene* scene, glm::vec4 position, glm::vec3 bboxmax, glm::vec3 bboxmin)
+void createAsteroid(Scene* scene, glm::vec4 position, glm::vec3 bboxmax, glm::vec3 bboxmin, float speed)
 {
     Asteroid asteroid;
     asteroid.geometry.position = position;
     asteroid.direction = glm::normalize(ORIGIN - position);
     asteroid.obj_id = ASTEROID;
-    asteroid.speed = ASTEROID_SPEED;
+    asteroid.speed = speed;
     asteroid.spin = glm::vec3(0.0f, 0.0f, 0.0f);
     asteroid.initialSpin = 0.0f;
     asteroid.geometry.bboxmax = glm::vec4(bboxmax, 1);
@@ -46,6 +46,7 @@ void createCow(Scene* scene, glm::vec3 bboxmax, glm::vec3 bboxmin, float z_rand)
     cow.bezierPoints[1] = glm::vec4(X_DIST-5, -1.2*Y_DIST, z_rand, 1);
     cow.bezierPoints[2] = glm::vec4(X_DIST-15, Y_DIST,     z_rand, 1);
     cow.bezierPoints[3] = glm::vec4(0,         0,          1,      1);
+    cow.geometry.position = cow.bezierPoints[0];
 
     scene->cows.push_back(cow);
 }
