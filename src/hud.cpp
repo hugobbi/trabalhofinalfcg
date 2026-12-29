@@ -98,7 +98,7 @@ static void DrawPhase(GLFWwindow* window, const Game& game)
 // =========================
 
 // Tela inicial: objetivo e controles, com a Terra ao lado
-static void DrawStartScreen(GLFWwindow* window)
+static void DrawStartScreen(GLFWwindow* window, int record)
 {
     static const char* lines[] = {
         "Defenda a Terra por 5 fases. E nao acerte a propria Terra!",
@@ -129,6 +129,11 @@ static void DrawStartScreen(GLFWwindow* window)
         TextRendering_PrintString(window, line, x, y);
         y -= 1.4f*lineheight;
     }
+
+    if (record > 0)
+    {
+        TextRendering_PrintString(window, "Recorde: " + std::to_string(record), x, y - 1.4f*lineheight, 1.3f);
+    }
 }
 
 static const char* GameOverMessage(GameOver reason)
@@ -144,12 +149,13 @@ static const char* GameOverMessage(GameOver reason)
     return "";
 }
 
-static void DrawGameOver(GLFWwindow* window, const Player& player)
+static void DrawGameOver(GLFWwindow* window, const Player& player, const Screen& screen)
 {
     const float lineheight = TextRendering_LineHeight(window);
     PrintCentered(window, GameOverMessage(player.gameOver), 4.0f*lineheight, 2.0f);
 
     PrintCentered(window, "Pontos: " + std::to_string(player.score), 1.0f*lineheight, 1.6f);
+    PrintCentered(window, screen.newRecord ? "Novo recorde!" : "Recorde: " + std::to_string(screen.record), -1.0f*lineheight, 1.3f);
     PrintCentered(window, "Asteroides destruidos: " + std::to_string(player.asteroids_destroyed)
                         + "   Vacas: " + std::to_string(player.cows_destroyed), -3.0f*lineheight, 1.0f);
 
@@ -173,7 +179,7 @@ void DrawHUD(GLFWwindow* window, const Game& game, const Screen& screen)
 
     if (!screen.started)
     {
-        DrawStartScreen(window);
+        DrawStartScreen(window, screen.record);
         return;
     }
 
@@ -187,7 +193,7 @@ void DrawHUD(GLFWwindow* window, const Game& game, const Screen& screen)
     }
     else
     {
-        DrawGameOver(window, player);
+        DrawGameOver(window, player, screen);
     }
 
     if (screen.paused)

@@ -1,11 +1,15 @@
 // Testes das regras do jogo, com partidas simuladas quadro a quadro
 
+#include <cstdio>
+
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 
 #include "collisions.h"
 #include "confere.h"
+#include "files.h"
 #include "game.h"
+#include "record.h"
 #include "scene.h"
 
 // =========================
@@ -251,6 +255,15 @@ static void testaRecarga()
     confere(jogo.player.ammo == 1, "recarga: só vale para quem está sem munição");
 }
 
+static void testaRecorde()
+{
+    const char* arquivo = "obj/recorde-teste.txt";
+    confere(LoadRecord("obj/este-arquivo-nao-existe.txt") == 0, "recorde: sem arquivo, é zero");
+    SaveRecord(arquivo, 1230);
+    confere(LoadRecord(arquivo) == 1230, "recorde: lê o que guardou");
+    std::remove(ProjectFile(arquivo).c_str());
+}
+
 void testaRegras()
 {
     testaBezier();
@@ -261,4 +274,5 @@ void testaRegras()
     testaFases();
     testaPontuacao();
     testaRecarga();
+    testaRecorde();
 }

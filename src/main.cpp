@@ -15,12 +15,14 @@
 
 #include "game.h"
 #include "hud.h"
+#include "record.h"
 #include "render.h"
 #include "textrendering.h"
 #include "window.h"
 
 #define MOUSE_SENSITIVITY 0.001f // radianos por unidade de tela
 #define CAMERA_PHI_MAX (3.141592f/2)
+#define RECORD_FILE "bin/recorde.txt"
 
 // No começo da partida, a câmera aponta para onde surgem os asteroides
 #define START_CAMERA_THETA 0.41f
@@ -37,6 +39,17 @@ static void StartMatch(Game* game, Screen* screen)
     screen->cameraPhi = START_CAMERA_PHI;
     screen->started = true;
     screen->paused = false;
+}
+
+// Ao fim da partida, guarda a pontuação se ela bater o recorde
+static void FinishMatch(const Player& player, Screen* screen)
+{
+    screen->newRecord = player.score > screen->record;
+    if (screen->newRecord)
+    {
+        screen->record = player.score;
+        SaveRecord(RECORD_FILE, screen->record);
+    }
 }
 
 // O mouse gira a câmera. O ângulo phi para antes de ela virar de cabeça para baixo.
@@ -116,7 +129,12 @@ static void RunFrame(GLFWwindow* window, Controls* controls, Game* game, Screen*
     HandleEvents(*controls, game, screen);
     if (screen->started && !screen->paused)
     {
+        const bool was_playing = game->player.state;
         updateGame(game, ReadInput(*controls, *screen), delta_t);
+        if (was_playing && !game->player.state)
+        {
+            FinishMatch(game->player, screen);
+        }
     }
     ClearEvents(controls);
 
@@ -141,6 +159,7 @@ int main()
 
     Screen screen = {};
     screen.showInfo = true;
+    screen.record = LoadRecord(RECORD_FILE);
 
     while (!glfwWindowShouldClose(window))
     {

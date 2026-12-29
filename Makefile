@@ -74,7 +74,7 @@ run: $(PROGRAMA)
 
 # Os testes usam só os arquivos que não dependem de janela nem de OpenGL
 FONTES_TESTES := $(wildcard testes/*.cpp)
-SEM_JANELA    := $(addprefix src/,collisions.cpp files.cpp game.cpp models.cpp scene.cpp tiny_obj_loader.cpp)
+SEM_JANELA    := $(addprefix src/,collisions.cpp files.cpp game.cpp models.cpp record.cpp scene.cpp tiny_obj_loader.cpp)
 
 teste: obj/$(SO)/testes
 	./$<

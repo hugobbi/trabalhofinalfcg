@@ -13,6 +13,8 @@ struct Screen
     bool showInfo;     // quadros por segundo no canto
     float cameraTheta; // ângulo da câmera no plano ZX, em relação ao eixo Z
     float cameraPhi;   // ângulo da câmera em relação ao plano ZX
+    int record;
+    bool newRecord;    // a última partida bateu o recorde
 };
 
 // Carrega shaders, texturas e modelos. Chame uma vez, depois de abrir a janela.
