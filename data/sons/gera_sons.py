@@ -108,6 +108,18 @@ def explosao(duracao, corte, grave):
     return suaviza_pontas(np.tanh(3 * (2.2 * chiado + 0.9 * tranco) * queda), 0.002)
 
 
+def impacto():
+    """Algo atingiu a Terra: uma explosão grave e dois toques de alarme."""
+    som = explosao(1.4, 1500, 75)
+    som = som / np.max(np.abs(som))
+    t = tempo(0.16)
+    toque = suaviza_pontas(oscilador(np.full(t.shape, nota(3)), 'triangulo'))
+    for inicio in (0.30, 0.55):
+        i = int(inicio * TAXA)
+        som[i:i + len(toque)] += 0.5 * toque
+    return som
+
+
 def vaca():
     t = tempo(1.3)
     p = t / t[-1]
@@ -191,6 +203,7 @@ if __name__ == '__main__':
     grava('vaca.wav', vaca(), 0.7)
     grava('fase.wav', melodia([0, 5, 9], 0.11, 0.6), 0.45)
     grava('vitoria.wav', melodia([-5, 0, 4, 7, 4, 7, 12], 0.14, 0.9), 0.6)
+    grava('impacto.wav', impacto(), 0.85)
 
     grava('musica.wav', musica(), 0.6)
     os.chdir(PASTA)

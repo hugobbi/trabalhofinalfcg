@@ -30,11 +30,12 @@ struct Effect
 static Effect g_laser       = { "data/sons/laser.wav",       0.5f, {}, 0, 0 };
 static Effect g_empty       = { "data/sons/sem_municao.wav", 0.6f, {}, 0, 0 };
 static Effect g_explosion   = { "data/sons/explosao.wav",    0.7f, {}, 0, 0 };
+static Effect g_impact      = { "data/sons/impacto.wav",     0.9f, {}, 0, 0 };
 static Effect g_cow         = { "data/sons/vaca.wav",        0.8f, {}, 0, 0 };
 static Effect g_phase       = { "data/sons/fase.wav",        0.8f, {}, 0, 0 };
 static Effect g_defeat      = { "data/sons/fim.wav",         1.0f, {}, 0, 0 };
 static Effect g_victory     = { "data/sons/vitoria.wav",     0.9f, {}, 0, 0 };
-static Effect* const g_effects[] = { &g_laser, &g_empty, &g_explosion, &g_cow, &g_phase, &g_defeat, &g_victory };
+static Effect* const g_effects[] = { &g_laser, &g_empty, &g_explosion, &g_impact, &g_cow, &g_phase, &g_defeat, &g_victory };
 
 static bool LoadSound(const char* filename, float volume, ma_sound* sound)
 {
@@ -135,6 +136,10 @@ void PlayGameSounds(const Game& game)
     if (events.asteroidDestroyed || events.cowDestroyed)
     {
         Play(&g_explosion);
+    }
+    if (events.earthHit && !events.ended)
+    {
+        Play(&g_impact);
     }
     if (events.cowAppeared || events.cowDestroyed)
     {

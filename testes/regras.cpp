@@ -150,7 +150,38 @@ static void testaTiro()
     Game terra = partidaNova();
     entrada.view = glm::normalize(ORIGIN - terra.player.geometry.position);
     updateGame(&terra, entrada, dt);
-    confere(terra.player.gameOver == GameOver::EarthShot, "tiro: acertar a Terra encerra o jogo");
+    confere(terra.player.state && terra.scene.earth.lives == EARTH_LIVES - 1, "tiro: acertar a Terra tira uma vida dela");
+    confere(terra.events.earthHit && terra.player.score == 0, "tiro: acertar a Terra não dá pontos");
+}
+
+static void testaVidasDaTerra()
+{
+    // Cada impacto tira uma vida, e o último encerra a partida
+    Game jogo = partidaNova();
+    for (int impacto = 1; impacto <= EARTH_LIVES; ++impacto)
+    {
+        createAsteroid(&jogo.scene, glm::vec4(0.0f, 0.0f, 1.0f, 1.0f), jogo.asteroidBounds.max, jogo.asteroidBounds.min, 1.0f);
+        updateGame(&jogo, semComandos(), 1.0f/60);
+        confere(jogo.scene.earth.lives == EARTH_LIVES - impacto && jogo.player.state == (impacto < EARTH_LIVES), "vidas: cada impacto tira uma");
+    }
+    confere(jogo.player.gameOver == GameOver::EarthDestroyed && jogo.events.ended, "vidas: o último impacto encerra a partida");
+
+    // Depois do fim, os asteroides continuam a cair ao fundo, mas nada mais conta
+    createAsteroid(&jogo.scene, glm::vec4(0.0f, 0.0f, 1.0f, 1.0f), jogo.asteroidBounds.max, jogo.asteroidBounds.min, 1.0f);
+    updateGame(&jogo, semComandos(), 1.0f/60);
+    confere(jogo.scene.earth.lives == 0 && !jogo.events.earthHit, "vidas: não passam de zero");
+
+    // O motivo é o do último impacto
+    Game tiro = partidaNova();
+    tiro.scene.earth.lives = 1;
+    PlayerInput atira = semComandos();
+    atira.shoot = true;
+    atira.view = glm::normalize(ORIGIN - tiro.player.geometry.position);
+    updateGame(&tiro, atira, 1.0f/60);
+    confere(tiro.player.gameOver == GameOver::EarthShot, "vidas: um tiro também pode ser o último");
+
+    resetGame(&tiro);
+    confere(tiro.scene.earth.lives == EARTH_LIVES, "vidas: voltam na partida seguinte");
 }
 
 // O tiro para no primeiro objeto: o que está atrás dele não é atingido
@@ -380,6 +411,7 @@ static void testaMira()
 static float segundosAteFim(Game jogo)
 {
     const float comeco = jogo.time;
+    jogo.scene.earth.lives = 1;
     while (jogo.player.state && jogo.time < comeco + 60.0f)
     {
         jogo.lastAsteroidTime = jogo.lastCowTime = jogo.time; // não surge mais nada
@@ -449,6 +481,7 @@ void testaRegras()
     testaMovimento();
     testaTiro();
     testaTiroBarrado();
+    testaVidasDaTerra();
     testaPartidaSemJogar();
     testaFases();
     testaPontuacao();

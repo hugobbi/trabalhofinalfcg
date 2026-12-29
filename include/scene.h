@@ -33,6 +33,8 @@
 #define ASTEROID_MAX_NUM 20
 #define ASTEROID_POINTS 10 // multiplicados pelo número da fase
 
+#define EARTH_LIVES 3 // impactos até a Terra ser destruída
+
 #define X_DIST 20
 #define Y_DIST 10
 #define COW_Z_MAX 10
@@ -53,7 +55,7 @@
 #define COW_INTERVAL 15 // segundos entre uma vaca e a próxima
 
 #define EXPLOSION_DURATION 0.8f       // segundos
-#define EARTH_EXPLOSION_DURATION 2.5f // a do fim de jogo é mais lenta
+#define EARTH_EXPLOSION_DURATION 2.5f // na Terra é mais lenta
 
 #define ASTEROID_MAX_SPIN 0.8 // radianos por segundo
 
@@ -91,6 +93,7 @@ struct Earth
 {
     Sphere geometry;
     int obj_id;
+    int lives; // impactos que ela ainda aguenta
 };
 
 // Motivo do fim de jogo
@@ -98,8 +101,8 @@ enum class GameOver
 {
     None,           // partida em andamento
     Victory,        // passou por todas as fases
-    EarthDestroyed, // asteroide ou vaca atingiu a Terra
-    EarthShot,      // o jogador acertou a Terra com o laser
+    EarthDestroyed, // a última vida da Terra se foi com um asteroide ou uma vaca
+    EarthShot,      // ... ou com um tiro do jogador
     PlayerHit       // asteroide ou vaca atingiu o jogador
 };
 

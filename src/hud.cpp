@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <string>
@@ -10,6 +11,7 @@
 #include "textrendering.h"
 
 #define GAME_TITLE "Samuel, o Destruidor de Asteroides"
+#define IMPACT_WARNING_DURATION 2.5f // segundos
 
 // Quem informa a versão é o Makefile, que a lê do CHANGELOG
 #ifndef GAME_VERSION
@@ -72,9 +74,32 @@ static void DrawFramesPerSecond(GLFWwindow* window)
     PrintRight(window, text, 1.0f - TextRendering_LineHeight(window));
 }
 
-static void DrawCounters(GLFWwindow* window, const Player& player)
+// Um quadrado por vida da Terra, na coluna dos números. As vidas perdidas ficam
+// escuras.
+static void DrawLives(GLFWwindow* window, int lives, float y)
 {
+    int width, height;
+    glfwGetWindowSize(window, &width, &height);
+    const float size = 11.0f;
+    const float left = TextRendering_LineHeight(window) + 1.3f*TextRendering_Width(window, "Pontos   ") - 1.0f;
+
+    BeginShapes(width, height);
+    for (int i = 0; i < EARTH_LIVES; ++i)
+    {
+        const Color color = i < lives ? Color(0.35f, 0.70f, 1.0f, 1.0f) : Color(0.25f, 0.25f, 0.25f, 0.90f);
+        const float x = 0.5f*width*left + (i + 0.5f)*1.5f*size;
+        DrawRectangle(x, 0.5f*height*y + 0.45f*size, size + 2.0f, size + 2.0f, Color(0.0f, 0.0f, 0.0f, 0.6f));
+        DrawRectangle(x, 0.5f*height*y + 0.45f*size, size, size, color);
+    }
+    EndShapes();
+}
+
+static void DrawCounters(GLFWwindow* window, const Game& game)
+{
+    const Player& player = game.player;
     const float lineheight = TextRendering_LineHeight(window);
+    PrintLeft(window, "Terra", -1.0f + 4.2f*lineheight, 1.3f);
+    DrawLives(window, game.scene.earth.lives, -1.0f + 4.2f*lineheight);
     PrintLeft(window, "Pontos   " + std::to_string(player.score), -1.0f + 2.6f*lineheight, 1.3f);
     PrintLeft(window, "Munição  " + std::to_string(player.ammo), -1.0f + lineheight, 1.3f);
 }
@@ -101,6 +126,27 @@ static void DrawPhase(GLFWwindow* window, const Game& game)
     {
         PrintCentered(window, "Fase " + std::to_string(phase), 0.35f, 3.0f);
     }
+}
+
+// Aviso de que a Terra perdeu uma vida: um clarão vermelho e o que resta
+static void DrawImpactWarning(GLFWwindow* window, const Game& game)
+{
+    const float elapsed = game.time - game.lastImpactTime;
+    if (elapsed >= IMPACT_WARNING_DURATION)
+    {
+        return;
+    }
+
+    int width, height;
+    glfwGetWindowSize(window, &width, &height);
+    const float flash = 0.35f * std::max(0.0f, 1.0f - elapsed/0.6f);
+    BeginShapes(width, height);
+    DrawRectangle(0.0f, 0.0f, width, height, Color(1.0f, 0.1f, 0.05f, flash));
+    EndShapes();
+
+    const int lives = game.scene.earth.lives;
+    PrintCentered(window, "A Terra foi atingida!", 0.60f, 2.0f);
+    PrintCentered(window, lives == 1 ? "O próximo impacto a destrói" : "Ela aguenta mais " + std::to_string(lives - 1) + " impacto" + (lives > 2 ? "s" : ""), 0.52f, 1.3f);
 }
 
 // =========================
@@ -143,7 +189,8 @@ static void DrawStartScreen(GLFWwindow* window, const Screen& screen)
     TextRendering_PrintString(window, GAME_TITLE, x, y, 1.6f);
 
     y = PrintLines(window, {
-        "Defenda a Terra por 5 fases. E não acerte a própria Terra!",
+        "Defenda a Terra por 5 fases. O terceiro impacto a destrói,",
+        "e um tiro seu nela também conta!",
         "",
         "Asteroide: 10 pontos e 2 tiros",
         "Vaca:      50 pontos e 5 tiros",
@@ -224,7 +271,7 @@ void DrawHUD(GLFWwindow* window, const Game& game, const Screen& screen, const g
     if (screen.paused)
     {
         DrawPauseScreen(window, screen);
-        DrawCounters(window, player);
+        DrawCounters(window, game);
     }
     else if (player.state)
     {
@@ -240,8 +287,9 @@ void DrawHUD(GLFWwindow* window, const Game& game, const Screen& screen, const g
             PrintCentered(window, "Sem munição! Recarregando...", -3.2f*lineheight, 1.0f);
         }
 
+        DrawImpactWarning(window, game);
         DrawPhase(window, game);
-        DrawCounters(window, player);
+        DrawCounters(window, game);
     }
     else
     {

@@ -14,7 +14,7 @@ A mira fecha e fica verde sobre um alvo, e vira um X vermelho sobre a Terra, ond
 
 Cantos marcam quem está a menos de 6 segundos da Terra, e ficam vermelhos a menos de 3. Quando o mais urgente está fora de vista, uma seta na borda mostra para que lado virar e quanto tempo falta.
 
-Você perde se algo atingir a Terra ou você, ou se um tiro **seu** acertar a Terra.
+A Terra aguenta dois impactos, e o terceiro a destrói. Um tiro **seu** nela também conta. Você perde se ela for destruída ou se algo atingir você.
 
 | Alvo | Pontos | Munição |
 |---|---|---|

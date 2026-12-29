@@ -51,15 +51,27 @@ static void checkVictory(Game* game)
 // Explosões
 // =========================
 
-// Algo atingiu a Terra perto do ponto dado: explode na superfície dela e
-// encerra a partida
-static void destroyEarth(Game* game, const glm::vec4& position, int piece_id, GameOver reason)
+// Algo atingiu a Terra perto do ponto dado: explode na superfície dela, que perde
+// uma vida. Sem nenhuma, a partida acaba.
+static void hitEarth(Game* game, const glm::vec4& position, int piece_id, GameOver reason)
 {
+    int& lives = game->scene.earth.lives;
     const Sphere& earth = game->scene.earth.geometry;
     const glm::vec4 outward = position - earth.position;
     const glm::vec4 surface = earth.position + outward * (earth.radius / norm(outward));
     createExplosion(&game->scene, surface, 0.9f, EARTH_EXPLOSION_DURATION, piece_id);
-    endGame(&game->player, reason);
+
+    // A simulação continua depois do fim de jogo, mas aí nada mais conta
+    if (game->player.state)
+    {
+        lives--;
+        game->lastImpactTime = game->time;
+        game->events.earthHit = true;
+        if (lives == 0)
+        {
+            endGame(&game->player, reason);
+        }
+    }
 }
 
 static void updateExplosions(Game* game, float deltaT)
@@ -234,7 +246,7 @@ static void fire(Game* game)
             destroyCow(game, hit.index);
             break;
         case Target::Earth:
-            destroyEarth(game, hit.point, ASTEROID, GameOver::EarthShot);
+            hitEarth(game, hit.point, ASTEROID, GameOver::EarthShot);
             break;
         case Target::Nothing:
             break;
@@ -323,7 +335,7 @@ static void updateAsteroids(Game* game, float deltaT)
 
         if (rectangleSphereCollision(asteroid->geometry, scene.earth.geometry)) // asteroide atinge Terra
         {
-            destroyEarth(game, asteroid->geometry.position, ASTEROID, GameOver::EarthDestroyed);
+            hitEarth(game, asteroid->geometry.position, ASTEROID, GameOver::EarthDestroyed);
             asteroid = scene.asteroids.erase(asteroid);
         }
         else
@@ -371,7 +383,7 @@ static void updateCows(Game* game, float deltaT)
 
         if (rectangleSphereCollision(cow->geometry, scene.earth.geometry)) // vaca atinge Terra
         {
-            destroyEarth(game, cow->geometry.position, COW, GameOver::EarthDestroyed);
+            hitEarth(game, cow->geometry.position, COW, GameOver::EarthDestroyed);
             cow = scene.cows.erase(cow);
         }
         else
@@ -395,6 +407,7 @@ void resetGame(Game* game)
     scene.earth.geometry.position = ORIGIN;
     scene.earth.geometry.radius = 1.0f;
     scene.earth.obj_id = EARTH;
+    scene.earth.lives = EARTH_LIVES;
 
     Player& player = game->player;
     player.geometry.position = glm::vec4(-1.3f, 0.8f, 0.7f, 1.0f);
@@ -414,6 +427,7 @@ void resetGame(Game* game)
     game->lastCowTime = 0.0f;
     game->lastRechargeTime = 0.0f;
     game->lastHitTime = -10.0f; // bem antes do começo
+    game->lastImpactTime = -10.0f;
     game->triggerReleased = true;
     game->events = {};
 }

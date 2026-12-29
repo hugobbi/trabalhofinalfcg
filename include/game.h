@@ -51,6 +51,7 @@ struct GameEvents
     bool asteroidDestroyed;
     bool cowAppeared;
     bool cowDestroyed;
+    bool earthHit;  // a Terra perdeu uma vida
     bool phaseStarted;
     bool ended;     // a partida acabou. O motivo está em player.gameOver.
 };
@@ -66,6 +67,7 @@ struct Game
     float lastCowTime;      // instante da partida em que a última vaca saiu de cena
     float lastRechargeTime; // instante da partida em que a munição começou a recarregar
     float lastHitTime;      // instante da partida do último acerto
+    float lastImpactTime;   // instante da partida em que a Terra foi atingida
     bool triggerReleased;   // só atira de novo depois de soltar o botão
     GameEvents events;
 };
