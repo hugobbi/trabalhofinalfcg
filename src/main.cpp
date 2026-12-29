@@ -17,6 +17,7 @@
 #include "hud.h"
 #include "record.h"
 #include "render.h"
+#include "shapes.h"
 #include "sound.h"
 #include "textrendering.h"
 #include "window.h"
@@ -177,6 +178,7 @@ int main()
     Controls controls = {};
     GLFWwindow* window = OpenWindow(&controls);
     LoadGraphics();
+    InitShapes();
     TextRendering_Init();
     OpenSound();
 
