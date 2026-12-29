@@ -23,9 +23,9 @@ static const Phase g_phases[NUM_PHASES] = {
     // intervalo, velocidade
     { 3.0f, 0.90f },
     { 2.4f, 1.00f },
-    { 1.9f, 1.15f },
-    { 1.5f, 1.30f },
-    { 1.2f, 1.50f },
+    { 2.0f, 1.15f },
+    { 1.6f, 1.30f },
+    { 1.15f, 1.50f },
 };
 
 int currentPhase(const Game& game)
