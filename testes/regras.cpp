@@ -13,6 +13,7 @@
 #include "game.h"
 #include "record.h"
 #include "scene.h"
+#include "threats.h"
 
 // =========================
 // Ferramentas
@@ -374,6 +375,36 @@ static void testaMira()
     confere(quaseIgual(jogo.lastHitTime, jogo.time), "mira: marca o acerto");
 }
 
+// A previsão tem de bater com o que acontece na partida
+static float segundosAteFim(Game jogo)
+{
+    const float comeco = jogo.time;
+    while (jogo.player.state && jogo.time < comeco + 60.0f)
+    {
+        jogo.lastAsteroidTime = jogo.lastCowTime = jogo.time; // não surge mais nada
+        updateGame(&jogo, semComandos(), 1.0f/60);
+    }
+    return jogo.time - comeco;
+}
+
+static void testaAmeacas()
+{
+    Game jogo = partidaNova();
+    confere(findThreats(jogo.scene).empty(), "ameaças: nenhuma no começo");
+
+    createAsteroid(&jogo.scene, glm::vec4(3.0f, 6.0f, 15.0f, 1.0f), jogo.asteroidBounds.max, jogo.asteroidBounds.min, 1.5f);
+    confere(quaseIgual(findThreats(jogo.scene)[0].seconds, segundosAteFim(jogo), 0.2f), "ameaças: prevê o impacto do asteroide");
+
+    // O mais urgente vem primeiro, mesmo que não seja o mais perto
+    createAsteroid(&jogo.scene, glm::vec4(0.0f, 0.0f, 12.0f, 1.0f), jogo.asteroidBounds.max, jogo.asteroidBounds.min, 0.5f);
+    const std::vector<Threat> ameacas = findThreats(jogo.scene);
+    confere(ameacas.size() == 2 && ameacas[0].position.x > 2.0f && ameacas[0].seconds < ameacas[1].seconds, "ameaças: em ordem de urgência");
+
+    Game vaca = partidaNova();
+    createCow(&vaca.scene, vaca.cowBounds.max, vaca.cowBounds.min, 5.0f);
+    confere(quaseIgual(findThreats(vaca.scene)[0].seconds, segundosAteFim(vaca), 0.4f), "ameaças: prevê o impacto da vaca");
+}
+
 static void testaRecarga()
 {
     Game jogo = partidaNova();
@@ -408,6 +439,7 @@ void testaRegras()
     testaExplosoes();
     testaEventos();
     testaMira();
+    testaAmeacas();
     testaRecarga();
     testaRecorde();
 }
