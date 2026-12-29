@@ -1,4 +1,4 @@
-// Henrique Uhlmann Gobbi 334932 e Lucas Campos 262561
+// Henrique Uhlmann Gobbi e Lucas Campos
 //     Universidade Federal do Rio Grande do Sul
 //             Instituto de Informática
 //       Departamento de Informática Aplicada
