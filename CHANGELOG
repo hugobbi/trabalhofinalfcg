@@ -1,5 +1,14 @@
 CHANGELOG
 
+versao 0.0.0.23 - 29/dez/26 - Lucas C. Machado
+- cantos em volta de quem esta a menos de 6 segundos da Terra, que
+  ficam vermelhos a menos de 3
+- seta na borda da tela quando o mais urgente esta fora de vista, com
+  os segundos que faltam
+- threats.cpp: previsao do impacto, com testes
+
+===============================================
+
 versao 0.0.0.22 - 29/dez/26 - Lucas C. Machado
 - o tiro para no primeiro objeto: um asteroide na frente da Terra a
   protege, e antes os dois eram atingidos
