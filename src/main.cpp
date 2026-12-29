@@ -56,6 +56,9 @@ struct ObjModel
     std::vector<tinyobj::shape_t>     shapes;
     std::vector<tinyobj::material_t>  materials;
 
+    // Modelo vazio, para ser preenchido por código. Veja CreateSphere().
+    ObjModel() {}
+
     // Este construtor lê o modelo de um arquivo utilizando a biblioteca tinyobjloader.
     // Veja: https://github.com/syoyo/tinyobjloader
     ObjModel(const char* filename, const char* basepath = NULL, bool triangulate = true)
@@ -79,6 +82,7 @@ struct ObjModel
 // logo após a definição de main() neste arquivo.
 GLuint BuildTrianglesHUD(GLuint object);
 void BuildTrianglesAndAddToVirtualScene(ObjModel*); // Constrói representação de um ObjModel como malha de triângulos para renderização
+ObjModel CreateSphere(const char* name, int meridians, int parallels); // Gera uma esfera de raio 1
 void ComputeNormals(ObjModel* model); // Computa normais de um ObjModel, caso não existam.
 void LoadShadersFromFiles(); // Carrega os shaders de vértice e fragmento, criando um programa de GPU
 void LoadTextureImage(const char* filename); // Função que carrega imagens de textura
@@ -272,9 +276,8 @@ int main(int argc, char* argv[])
 
     GLuint object_hud;
 
-    // Modelo Terra
-    ObjModel spheremodel("../../data/3d_models/sphere_uv_shading.obj");
-    ComputeNormals(&spheremodel);
+    // Modelo Terra, também usado nos lasers
+    ObjModel spheremodel = CreateSphere("sphere", 96, 48);
     BuildTrianglesAndAddToVirtualScene(&spheremodel);
 
     // Modelo mira
@@ -652,6 +655,56 @@ void LoadShadersFromFiles()
     glUniform1i(glGetUniformLocation(program_id, "cow"), 5); // cow
 
     glUseProgram(0);
+}
+
+// Gera uma esfera de raio 1 centrada na origem, dividida em meridianos (fatias
+// em volta do eixo Y) e paralelos (faixas do polo sul ao polo norte).
+ObjModel CreateSphere(const char* name, int meridians, int parallels)
+{
+    ObjModel model;
+    model.shapes.resize(1);
+    model.shapes[0].name = name;
+
+    for (int j = 0; j <= parallels; ++j)
+    {
+        float phi = M_PI * j / parallels - M_PI_2; // de -pi/2 a +pi/2
+        for (int i = 0; i <= meridians; ++i)
+        {
+            float theta = 2 * M_PI * i / meridians;
+            const float position[3] = { cosf(phi)*sinf(theta), sinf(phi), cosf(phi)*cosf(theta) };
+
+            // Numa esfera de raio 1, a normal é a própria posição
+            model.attrib.vertices.insert(model.attrib.vertices.end(), position, position + 3);
+            model.attrib.normals.insert(model.attrib.normals.end(), position, position + 3);
+        }
+    }
+
+    tinyobj::mesh_t& mesh = model.shapes[0].mesh;
+    const int row = meridians + 1; // vértices por paralelo
+    for (int j = 0; j < parallels; ++j)
+    {
+        for (int i = 0; i < meridians; ++i)
+        {
+            const int a = j*row + i, b = a + 1, c = a + row, d = c + 1;
+
+            // Nos polos, um dos dois triângulos não tem área
+            std::vector<int> triangles;
+            if (j > 0)             triangles.insert(triangles.end(), { a, b, d });
+            if (j < parallels - 1) triangles.insert(triangles.end(), { a, d, c });
+
+            for (size_t k = 0; k < triangles.size(); ++k)
+            {
+                tinyobj::index_t index;
+                index.vertex_index = triangles[k];
+                index.normal_index = triangles[k];
+                index.texcoord_index = -1;
+                mesh.indices.push_back(index);
+            }
+            mesh.num_face_vertices.insert(mesh.num_face_vertices.end(), triangles.size() / 3, 3);
+        }
+    }
+
+    return model;
 }
 
 // Função que computa as normais de um ObjModel, caso elas não tenham sido
