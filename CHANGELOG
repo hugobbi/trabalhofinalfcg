@@ -1,5 +1,11 @@
 CHANGELOG
 
+versao 0.0.0.17 - 29/dez/26 - Lucas C. Machado
+- asteroides e vacas explodem ao serem atingidos, com clarao e pedacos
+- no fim de jogo, a camera mostra a explosao na superficie da Terra
+
+===============================================
+
 versao 0.0.0.16 - 29/dez/26 - Lucas C. Machado
 - partida em 5 fases de 30 segundos, cada uma mais dificil, e vitoria
   para quem passa por todas
