@@ -20,59 +20,28 @@ bool sphereSphereCollision(Sphere sphere1, Sphere sphere2)
     return distance_between_centers < (sphere1.radius + sphere2.radius);
 }
 
-// FONTE: https://stackoverflow.com/questions/27517250/sphere-cube-collision-detection-in-opengl
+// detecta colisão entre caixa e esfera: compara o raio com a distância do centro
+// da esfera ao ponto da caixa mais próximo dela
 bool rectangleSphereCollision(Rectangle rectangle, Sphere sphere)
-{    
-    float xDistance = fabs(rectangle.position.x - sphere.position.x);
-    float yDistance = fabs(rectangle.position.y - sphere.position.y);
-    float zDistance = fabs(rectangle.position.z - sphere.position.z);
+{
+    float dx = std::max(std::fabs(rectangle.position.x - sphere.position.x) - rectangle.bboxmax.x, 0.0f);
+    float dy = std::max(std::fabs(rectangle.position.y - sphere.position.y) - rectangle.bboxmax.y, 0.0f);
+    float dz = std::max(std::fabs(rectangle.position.z - sphere.position.z) - rectangle.bboxmax.z, 0.0f);
 
-    if (xDistance >= (rectangle.bboxmax.x + sphere.radius))
-        return false;
-    if (yDistance >= (rectangle.bboxmax.y + sphere.radius))
-        return false;
-    if (zDistance >= (rectangle.bboxmax.z + sphere.radius))
-        return false;
-
-    if (xDistance < rectangle.bboxmax.x)
-        return true;
-    if (yDistance < rectangle.bboxmax.y)
-        return true;
-    if (zDistance < rectangle.bboxmax.z)
-        return true;
-
-    // corner detection
-    float cornerDistance = (pow(xDistance-rectangle.bboxmax.x, 2))
-                         + (pow(yDistance-rectangle.bboxmax.y, 2))
-                         + (pow(zDistance-rectangle.bboxmax.z, 2));
-
-    return (cornerDistance < pow(sphere.radius, 2));
-
-    return false;
+    return dx*dx + dy*dy + dz*dz < sphere.radius*sphere.radius;
 }
 
-// detecta colisão entre dois retângulos 3D
+// detecta colisão entre duas caixas alinhadas aos eixos: elas se tocam quando
+// se sobrepõem nos três eixos
 bool rectangleRectangleCollision(Rectangle rectangle1, Rectangle rectangle2)
 {
-    float xDistance = fabs(rectangle1.position.x - rectangle2.position.x);
-    float yDistance = fabs(rectangle1.position.y - rectangle2.position.y);
-    float zDistance = fabs(rectangle1.position.z - rectangle2.position.z);
+    float xDistance = std::fabs(rectangle1.position.x - rectangle2.position.x);
+    float yDistance = std::fabs(rectangle1.position.y - rectangle2.position.y);
+    float zDistance = std::fabs(rectangle1.position.z - rectangle2.position.z);
 
-    if (xDistance >= (rectangle1.bboxmax.x + rectangle2.bboxmax.x))
-        return false;
-    if (yDistance >= (rectangle1.bboxmax.y + rectangle2.bboxmax.y))
-        return false;
-    if (zDistance >= (rectangle1.bboxmax.z + rectangle2.bboxmax.z))
-        return false;
-
-    if (xDistance < rectangle1.bboxmax.x)
-        return true;
-    if (yDistance < rectangle1.bboxmax.y)
-        return true;
-    if (zDistance < rectangle1.bboxmax.z)
-        return true;
-
-    return false;
+    return xDistance < rectangle1.bboxmax.x + rectangle2.bboxmax.x
+        && yDistance < rectangle1.bboxmax.y + rectangle2.bboxmax.y
+        && zDistance < rectangle1.bboxmax.z + rectangle2.bboxmax.z;
 }
 
 // FONTE: https://www.scratchapixel.com/lessons/3d-basic-rendering/minimal-ray-tracer-rendering-simple-shapes/ray-box-intersection

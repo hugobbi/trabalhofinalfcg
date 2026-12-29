@@ -54,6 +54,8 @@ struct Ray
     glm::vec4 direction;
 };
 
+// Caixa alinhada aos eixos e centrada em position. Os testes de colisão usam
+// bboxmax como metade do tamanho em cada eixo.
 struct Rectangle
 {
     glm::vec4 position;
