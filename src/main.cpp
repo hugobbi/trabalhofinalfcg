@@ -15,7 +15,6 @@
 
 #include "game.h"
 #include "hud.h"
-#include "matrices.h"
 #include "record.h"
 #include "render.h"
 #include "sound.h"
@@ -43,12 +42,18 @@ static void StartMatch(Game* game, Screen* screen)
     screen->paused = false;
 }
 
+// Muda o ângulo phi da câmera, que para antes de virar de cabeça para baixo
+static void SetCameraPhi(float phi, Screen* screen)
+{
+    screen->cameraPhi = std::max(-CAMERA_PHI_MAX, std::min(phi, CAMERA_PHI_MAX));
+}
+
 // Leva a câmera look-at para o lado da Terra onde aconteceu a última explosão
 static void LookAtImpact(const Game& game, Screen* screen)
 {
     const glm::vec4 impact = game.scene.explosions.back().position - game.scene.earth.geometry.position;
     screen->cameraTheta = std::atan2(impact.x, impact.z) + 0.35f;
-    screen->cameraPhi = std::asin(impact.y / norm(impact)) - 0.45f;
+    SetCameraPhi(std::atan2(impact.y, std::hypot(impact.x, impact.z)) - 0.45f, screen);
 }
 
 // Fim da partida: guarda a pontuação, se ela bater o recorde, e mostra o estrago
@@ -67,12 +72,11 @@ static void FinishMatch(const Game& game, Screen* screen)
     }
 }
 
-// O mouse gira a câmera. O ângulo phi para antes de ela virar de cabeça para baixo.
+// O mouse gira a câmera
 static void RotateCamera(const Controls& controls, Screen* screen)
 {
     screen->cameraTheta -= MOUSE_SENSITIVITY * controls.mouseX;
-    screen->cameraPhi   += MOUSE_SENSITIVITY * controls.mouseY;
-    screen->cameraPhi = std::max(-CAMERA_PHI_MAX, std::min(screen->cameraPhi, CAMERA_PHI_MAX));
+    SetCameraPhi(screen->cameraPhi + MOUSE_SENSITIVITY * controls.mouseY, screen);
 }
 
 // Trata o que muda a tela, e não a partida
@@ -160,6 +164,10 @@ static void RunFrame(GLFWwindow* window, Controls* controls, Game* game, Screen*
 
     int width, height;
     glfwGetFramebufferSize(window, &width, &height);
+    if (width == 0 || height == 0)
+    {
+        return; // janela minimizada
+    }
     DrawScene(*game, *screen, (float)width/height, now);
     DrawHUD(window, *game, *screen);
 }
