@@ -21,7 +21,7 @@ Você perde se algo atingir a Terra ou você, ou se um tiro **seu** acertar a Te
 | Asteroide | 10 vezes o número da fase | 2 tiros |
 | Vaca | 50 vezes o número da fase | 5 tiros |
 
-Você começa com 8 tiros e guarda até 20. Quem fica sem nenhum ganha um a cada 3 segundos. O recorde fica em `bin/recorde.txt`.
+Você começa com 8 tiros e guarda até 20. Quem fica sem nenhum ganha um a cada 3 segundos. O recorde fica em `bin/recorde.txt`, e os ajustes, em `bin/ajustes.txt`.
 
 ![Tela inicial, com o objetivo, os controles e a Terra ao lado](docs/inicio.jpg)
 
@@ -34,6 +34,7 @@ Você começa com 8 tiros e guarda até 20. Quem fica sem nenhum ganha um a cada
 | Shift e Ctrl esquerdos | Subir e descer |
 | P | Pausar |
 | M | Ligar ou desligar o som |
+| Setas para os lados | Ajustar a sensibilidade do mouse |
 | H | Mostrar ou esconder os quadros por segundo |
 | R | Recarregar os shaders |
 | Esc | Sair |
@@ -122,6 +123,7 @@ src/textures.cpp        carregamento das imagens
 src/shaders.cpp         compilação dos shaders
 src/sound.cpp           música e efeitos
 src/record.cpp          recorde de pontos
+src/settings.cpp        sensibilidade do mouse e som, guardados entre partidas
 src/files.cpp           caminho dos arquivos do projeto
 src/*.glsl              shaders, lidos quando o jogo abre
 testes/                 testes do que não depende de janela

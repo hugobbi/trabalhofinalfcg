@@ -53,6 +53,8 @@ static void KeyCallback(GLFWwindow* window, int key, int, int action, int)
         case GLFW_KEY_H:            controls->toggleInfo    |= pressed; break;
         case GLFW_KEY_M:            controls->toggleSound   |= pressed; break;
         case GLFW_KEY_R:            controls->reloadShaders |= pressed; break;
+        case GLFW_KEY_LEFT:         controls->sensitivity   -= held;    break;
+        case GLFW_KEY_RIGHT:        controls->sensitivity   += held;    break;
 
         case GLFW_KEY_ESCAPE:       glfwSetWindowShouldClose(window, GL_TRUE); break;
     }
@@ -163,6 +165,7 @@ void ClearEvents(Controls* controls)
     controls->toggleInfo = false;
     controls->toggleSound = false;
     controls->reloadShaders = false;
+    controls->sensitivity = 0;
     controls->mouseX = 0.0f;
     controls->mouseY = 0.0f;
 }

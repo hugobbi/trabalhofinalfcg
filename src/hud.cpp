@@ -100,8 +100,14 @@ static void DrawPhase(GLFWwindow* window, const Game& game)
 // Mensagens
 // =========================
 
+static std::string DescribeSettings(const Settings& settings)
+{
+    return "Sensibilidade do mouse: " + std::to_string(settings.sensitivity)
+         + "      Som: " + (settings.muted ? "desligado" : "ligado");
+}
+
 // Tela inicial: objetivo e controles, com a Terra ao lado
-static void DrawStartScreen(GLFWwindow* window, int record)
+static void DrawStartScreen(GLFWwindow* window, const Screen& screen)
 {
     static const char* lines[] = {
         "Defenda a Terra por 5 fases. E nao acerte a propria Terra!",
@@ -116,6 +122,7 @@ static void DrawStartScreen(GLFWwindow* window, int record)
         "Shift / Ctrl     subir / descer",
         "P                pausar",
         "M                ligar / desligar o som",
+        "Setas < e >      sensibilidade do mouse",
         "Esc              sair",
         "",
         "Pressione ENTER para comecar",
@@ -134,9 +141,11 @@ static void DrawStartScreen(GLFWwindow* window, int record)
         y -= 1.4f*lineheight;
     }
 
-    if (record > 0)
+    y -= lineheight;
+    TextRendering_PrintString(window, DescribeSettings(screen.settings), x, y);
+    if (screen.record > 0)
     {
-        TextRendering_PrintString(window, "Recorde: " + std::to_string(record), x, y - 1.4f*lineheight, 1.3f);
+        TextRendering_PrintString(window, "Recorde: " + std::to_string(screen.record), x, y - 2.0f*lineheight, 1.3f);
     }
 }
 
@@ -183,7 +192,7 @@ void DrawHUD(GLFWwindow* window, const Game& game, const Screen& screen, const g
 
     if (!screen.started)
     {
-        DrawStartScreen(window, screen.record);
+        DrawStartScreen(window, screen);
         return;
     }
 

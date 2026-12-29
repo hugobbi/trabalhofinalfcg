@@ -22,9 +22,10 @@
 #include "textrendering.h"
 #include "window.h"
 
-#define MOUSE_SENSITIVITY 0.001f // radianos por unidade de tela
+#define MOUSE_SPEED 0.0001f // radianos por unidade de tela, em sensibilidade 1
 #define CAMERA_PHI_MAX (3.141592f/2)
 #define RECORD_FILE "bin/recorde.txt"
+#define SETTINGS_FILE "bin/ajustes.txt"
 
 // No começo da partida, a câmera aponta para onde surgem os asteroides
 #define START_CAMERA_THETA 0.41f
@@ -76,8 +77,27 @@ static void FinishMatch(const Game& game, Screen* screen)
 // O mouse gira a câmera
 static void RotateCamera(const Controls& controls, Screen* screen)
 {
-    screen->cameraTheta -= MOUSE_SENSITIVITY * controls.mouseX;
-    SetCameraPhi(screen->cameraPhi + MOUSE_SENSITIVITY * controls.mouseY, screen);
+    const float speed = MOUSE_SPEED * screen->settings.sensitivity;
+    screen->cameraTheta -= speed * controls.mouseX;
+    SetCameraPhi(screen->cameraPhi + speed * controls.mouseY, screen);
+}
+
+// Muda as preferências e as guarda, para valerem na próxima vez
+static void ChangeSettings(const Controls& controls, Settings* settings)
+{
+    if (controls.sensitivity != 0)
+    {
+        const int sensitivity = settings->sensitivity + controls.sensitivity;
+        settings->sensitivity = std::max(MIN_SENSITIVITY, std::min(sensitivity, MAX_SENSITIVITY));
+        SaveSettings(SETTINGS_FILE, *settings);
+    }
+
+    if (controls.toggleSound)
+    {
+        settings->muted = !settings->muted;
+        SetMuted(settings->muted);
+        SaveSettings(SETTINGS_FILE, *settings);
+    }
 }
 
 // Trata o que muda a tela, e não a partida
@@ -88,11 +108,7 @@ static void HandleEvents(const Controls& controls, Game* game, Screen* screen)
         screen->showInfo = !screen->showInfo;
     }
 
-    if (controls.toggleSound)
-    {
-        screen->muted = !screen->muted;
-        SetMuted(screen->muted);
-    }
+    ChangeSettings(controls, &screen->settings);
 
     if (controls.reloadShaders)
     {
@@ -192,6 +208,8 @@ int main()
     Screen screen = {};
     screen.showInfo = true;
     screen.record = LoadRecord(RECORD_FILE);
+    screen.settings = LoadSettings(SETTINGS_FILE);
+    SetMuted(screen.settings.muted);
 
     while (!glfwWindowShouldClose(window))
     {

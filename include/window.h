@@ -24,6 +24,7 @@ struct Controls
     bool toggleInfo;
     bool toggleSound;
     bool reloadShaders;
+    int sensitivity;    // quantos pontos mudar na sensibilidade do mouse
 
     // Deslocamento do mouse, até ClearEvents()
     float mouseX;

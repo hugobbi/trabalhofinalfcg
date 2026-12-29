@@ -3,6 +3,7 @@
 #include <glm/mat4x4.hpp>
 
 #include "game.h"
+#include "settings.h"
 
 // Desenho da cena: Terra, asteroides, vaca, laser e céu. O que aparece por cima
 // dela está em hud.cpp.
@@ -13,7 +14,7 @@ struct Screen
     bool started;      // false enquanto a tela inicial está aberta
     bool paused;
     bool showInfo;     // quadros por segundo no canto
-    bool muted;
+    Settings settings;
     float cameraTheta; // ângulo da câmera no plano ZX, em relação ao eixo Z
     float cameraPhi;   // ângulo da câmera em relação ao plano ZX
     int record;

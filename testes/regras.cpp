@@ -13,6 +13,7 @@
 #include "game.h"
 #include "record.h"
 #include "scene.h"
+#include "settings.h"
 #include "threats.h"
 
 // =========================
@@ -426,6 +427,21 @@ static void testaRecorde()
     std::remove(ProjectFile(arquivo).c_str());
 }
 
+static void testaAjustes()
+{
+    const char* arquivo = "obj/ajustes-teste.txt";
+    const Settings padrao = LoadSettings("obj/este-arquivo-nao-existe.txt");
+    confere(padrao.sensitivity == DEFAULT_SENSITIVITY && !padrao.muted, "ajustes: sem arquivo, valem os padrões");
+
+    SaveSettings(arquivo, { 17, true });
+    const Settings lidos = LoadSettings(arquivo);
+    confere(lidos.sensitivity == 17 && lidos.muted, "ajustes: lê o que guardou");
+
+    SaveSettings(arquivo, { 900, false });
+    confere(LoadSettings(arquivo).sensitivity == MAX_SENSITIVITY, "ajustes: respeita os limites");
+    std::remove(ProjectFile(arquivo).c_str());
+}
+
 void testaRegras()
 {
     testaBezier();
@@ -442,4 +458,5 @@ void testaRegras()
     testaAmeacas();
     testaRecarga();
     testaRecorde();
+    testaAjustes();
 }
