@@ -1,5 +1,7 @@
 #pragma once
 
+#include <glm/mat4x4.hpp>
+
 #include "game.h"
 
 // Desenho da cena: Terra, asteroides, vaca, laser e céu. O que aparece por cima
@@ -32,3 +34,7 @@ ModelBounds CowBounds();
 // Desenha a cena. "ratio" é a largura da janela dividida pela altura, e "now"
 // são os segundos desde que o programa abriu.
 void DrawScene(const Game& game, const Screen& screen, float ratio, float now);
+
+// Matriz que leva um ponto da cena para a tela, a mesma conta dos shaders. Os
+// avisos por cima da cena a usam para saber onde cada objeto aparece.
+glm::mat4 SceneToScreen(const Game& game, const Screen& screen, float ratio, float now);

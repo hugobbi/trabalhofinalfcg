@@ -199,6 +199,24 @@ static Camera CurrentCamera(const Game& game, const Screen& screen, float now)
     return camera;
 }
 
+static glm::mat4 ViewMatrix(const Camera& camera)
+{
+    return Matrix_Camera_View(camera.position, camera.view, WORLD_UP);
+}
+
+static glm::mat4 ProjectionMatrix(float ratio)
+{
+    const float nearplane = -0.01f;
+    const float farplane = -25.0f;
+    const float field_of_view = M_PI / 3.0f;
+    return Matrix_Perspective(field_of_view, ratio, nearplane, farplane);
+}
+
+glm::mat4 SceneToScreen(const Game& game, const Screen& screen, float ratio, float now)
+{
+    return ProjectionMatrix(ratio) * ViewMatrix(CurrentCamera(game, screen, now));
+}
+
 // =========================
 // Cena
 // =========================
@@ -320,12 +338,9 @@ void DrawScene(const Game& game, const Screen& screen, float ratio, float now)
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glUseProgram(g_program_id);
 
-    const float nearplane = -0.01f;
-    const float farplane = -25.0f;
-    const float field_of_view = M_PI / 3.0f;
     const Camera camera = CurrentCamera(game, screen, now);
-    glm::mat4 view = Matrix_Camera_View(camera.position, camera.view, WORLD_UP);
-    glm::mat4 projection = Matrix_Perspective(field_of_view, ratio, nearplane, farplane);
+    const glm::mat4 view = ViewMatrix(camera);
+    const glm::mat4 projection = ProjectionMatrix(ratio);
     glUniformMatrix4fv(g_view_uniform, 1, GL_FALSE, glm::value_ptr(view));
     glUniformMatrix4fv(g_projection_uniform, 1, GL_FALSE, glm::value_ptr(projection));
 

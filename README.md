@@ -12,6 +12,8 @@ Asteroides vão em direção à Terra, e de tempos em tempos aparece também uma
 
 A mira fecha e fica verde sobre um alvo, e vira um X vermelho sobre a Terra, onde não se deve atirar. O tiro acerta na hora e para no primeiro objeto do caminho.
 
+Cantos marcam quem está a menos de 6 segundos da Terra, e ficam vermelhos a menos de 3. Quando o mais urgente está fora de vista, uma seta na borda mostra para que lado virar e quanto tempo falta.
+
 Você perde se algo atingir a Terra ou você, ou se um tiro **seu** acertar a Terra.
 
 | Alvo | Pontos | Munição |
@@ -107,9 +109,11 @@ src/window.cpp          janela, teclado e mouse
 src/game.cpp            regras do jogo, sem depender de janela nem de OpenGL
 src/scene.cpp           criação dos objetos e curva de Bézier
 src/collisions.cpp      testes de intersecção
+src/threats.cpp         previsão de quem vai atingir a Terra
 src/render.cpp          câmera e desenho da cena
 src/hud.cpp             contadores, mensagens e tela inicial
 src/crosshair.cpp       mira
+src/alerts.cpp          avisos de quem está para atingir a Terra
 src/shapes.cpp          formas planas por cima da cena
 src/textrendering.cpp   texto na tela
 src/models.cpp          leitura dos .obj, esfera e normais

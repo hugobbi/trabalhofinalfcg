@@ -2,6 +2,7 @@
 #include <cstdio>
 #include <string>
 
+#include "alerts.h"
 #include "crosshair.h"
 #include "hud.h"
 #include "shapes.h"
@@ -169,7 +170,7 @@ static void DrawGameOver(GLFWwindow* window, const Player& player, const Screen&
 // Tudo junto
 // =========================
 
-void DrawHUD(GLFWwindow* window, const Game& game, const Screen& screen)
+void DrawHUD(GLFWwindow* window, const Game& game, const Screen& screen, const glm::mat4& scene_to_screen)
 {
     const Player& player = game.player;
     const float lineheight = TextRendering_LineHeight(window);
@@ -188,6 +189,8 @@ void DrawHUD(GLFWwindow* window, const Game& game, const Screen& screen)
 
     if (player.state)
     {
+        DrawAlerts(window, game, scene_to_screen);
+
         int width, height;
         glfwGetWindowSize(window, &width, &height);
         BeginShapes(width, height);

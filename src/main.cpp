@@ -169,8 +169,9 @@ static void RunFrame(GLFWwindow* window, Controls* controls, Game* game, Screen*
     {
         return; // janela minimizada
     }
-    DrawScene(*game, *screen, (float)width/height, now);
-    DrawHUD(window, *game, *screen);
+    const float ratio = (float)width/height;
+    DrawScene(*game, *screen, ratio, now);
+    DrawHUD(window, *game, *screen, SceneToScreen(*game, *screen, ratio, now));
 }
 
 int main()
