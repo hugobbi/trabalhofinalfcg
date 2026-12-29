@@ -154,13 +154,19 @@ static void updateAsteroids(Game* game, float deltaT)
     }
 }
 
-// Cria uma vaca quando há muitos asteroides, uma de cada vez
+// Cria uma vaca COW_INTERVAL segundos depois de a anterior sair de cena
 static void spawnCow(Game* game)
 {
-    if (game->scene.asteroids.size() < 10 || !game->scene.cows.empty())
+    if (!game->scene.cows.empty())
+    {
+        game->lastCowTime = game->time;
+        return;
+    }
+    if (game->time - game->lastCowTime < COW_INTERVAL)
         return;
 
     createCow(&game->scene, game->cowBounds.max, game->cowBounds.min, randomBetween(COW_Z_MIN, COW_Z_MAX));
+    game->lastCowTime = game->time;
 }
 
 static void updateCows(Game* game, float deltaT)
@@ -211,6 +217,7 @@ void resetGame(Game* game)
 
     game->time = 0.0f;
     game->lastAsteroidTime = 0.0f;
+    game->lastCowTime = 0.0f;
     game->triggerReleased = true;
 }
 

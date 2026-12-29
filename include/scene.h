@@ -36,6 +36,7 @@
 #define INITIAL_AMMO 8
 #define AMMO_PER_ASTEROID 2
 #define COW_SPEED 0.05
+#define COW_INTERVAL 15 // segundos entre uma vaca e a próxima
 #define LASER_SPEED 200
 #define ASTEROID_SPEED 1
 #define ASTEROID_MAX_SPIN 0.8 // radianos por segundo

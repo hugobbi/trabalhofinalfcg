@@ -198,6 +198,22 @@ static void testaPartidaSemJogar()
     confere(jogo.player.gameOver == GameOver::EarthDestroyed, "partida: sem defesa, a Terra é destruída");
     confere(jogo.scene.asteroids.size() <= ASTEROID_MAX_NUM, "partida: respeita o limite de asteroides");
 
+    // A vaca aparece mesmo para quem destrói todos os asteroides
+    resetGame(&jogo);
+    float primeiraVaca = -1.0f;
+    for (int quadro = 0; quadro < 60*30 && primeiraVaca < 0.0f; quadro++)
+    {
+        updateGame(&jogo, semComandos(), dt);
+        jogo.scene.asteroids.clear();
+        if (!jogo.scene.cows.empty())
+            primeiraVaca = jogo.time;
+    }
+    confere(std::fabs(primeiraVaca - COW_INTERVAL) < 0.1f, "partida: a vaca surge no tempo certo");
+
+    jogo.scene.cows.clear();
+    updateGame(&jogo, semComandos(), dt);
+    confere(jogo.scene.cows.empty(), "partida: a próxima vaca espera o intervalo");
+
     resetGame(&jogo);
     confere(jogo.player.state && jogo.player.ammo == INITIAL_AMMO && jogo.scene.asteroids.empty() && jogo.scene.cows.empty(), "partida: recomeça do zero");
 }

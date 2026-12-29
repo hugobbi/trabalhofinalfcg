@@ -35,6 +35,7 @@ struct Game
     ModelBounds cowBounds;
     float time;             // segundos de partida, sem contar as pausas
     float lastAsteroidTime; // instante da partida em que surgiu o último asteroide
+    float lastCowTime;      // instante da partida em que a última vaca saiu de cena
     bool triggerReleased;   // só atira de novo depois de soltar o botão
 };
 
