@@ -123,6 +123,7 @@ static void DrawStartScreen(GLFWwindow* window, const Screen& screen)
         "P                pausar",
         "M                ligar / desligar o som",
         "Setas < e >      sensibilidade do mouse",
+        "F                tela cheia",
         "Esc              sair",
         "",
         "Pressione ENTER para comecar",

@@ -23,6 +23,7 @@ struct Controls
     bool pause;
     bool toggleInfo;
     bool toggleSound;
+    bool toggleFullScreen;
     bool reloadShaders;
     int sensitivity;    // quantos pontos mudar na sensibilidade do mouse
 
@@ -34,6 +35,9 @@ struct Controls
 // Abre a janela, com OpenGL 3.3 pronta para uso, e passa a anotar em
 // "controls" o que o jogador fizer. Encerra o programa se não conseguir.
 GLFWwindow* OpenWindow(Controls* controls);
+
+// Alterna entre a janela e a tela cheia, no monitor onde a janela está
+void ToggleFullScreen(GLFWwindow* window);
 
 // Esquece os toques e o movimento do mouse que já foram lidos
 void ClearEvents(Controls* controls);

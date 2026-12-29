@@ -101,7 +101,7 @@ static void ChangeSettings(const Controls& controls, Settings* settings)
 }
 
 // Trata o que muda a tela, e não a partida
-static void HandleEvents(const Controls& controls, Game* game, Screen* screen)
+static void HandleEvents(GLFWwindow* window, const Controls& controls, Game* game, Screen* screen)
 {
     if (controls.toggleInfo)
     {
@@ -109,6 +109,11 @@ static void HandleEvents(const Controls& controls, Game* game, Screen* screen)
     }
 
     ChangeSettings(controls, &screen->settings);
+
+    if (controls.toggleFullScreen)
+    {
+        ToggleFullScreen(window);
+    }
 
     if (controls.reloadShaders)
     {
@@ -167,7 +172,7 @@ static void RunFrame(GLFWwindow* window, Controls* controls, Game* game, Screen*
     const float delta_t = std::min(now - last_time, 0.1f);
     last_time = now;
 
-    HandleEvents(*controls, game, screen);
+    HandleEvents(window, *controls, game, screen);
     if (screen->started && !screen->paused)
     {
         updateGame(game, ReadInput(*controls, *screen), delta_t);

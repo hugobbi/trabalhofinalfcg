@@ -35,6 +35,7 @@ Você começa com 8 tiros e guarda até 20. Quem fica sem nenhum ganha um a cada
 | P | Pausar |
 | M | Ligar ou desligar o som |
 | Setas para os lados | Ajustar a sensibilidade do mouse |
+| F | Tela cheia ou janela |
 | H | Mostrar ou esconder os quadros por segundo |
 | R | Recarregar os shaders |
 | Esc | Sair |

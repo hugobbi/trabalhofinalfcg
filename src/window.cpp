@@ -48,13 +48,14 @@ static void KeyCallback(GLFWwindow* window, int key, int, int action, int)
         case GLFW_KEY_LEFT_CONTROL: controls->down     = held; break;
 
         case GLFW_KEY_ENTER:
-        case GLFW_KEY_KP_ENTER:     controls->start         |= pressed; break;
-        case GLFW_KEY_P:            controls->pause         |= pressed; break;
-        case GLFW_KEY_H:            controls->toggleInfo    |= pressed; break;
-        case GLFW_KEY_M:            controls->toggleSound   |= pressed; break;
-        case GLFW_KEY_R:            controls->reloadShaders |= pressed; break;
-        case GLFW_KEY_LEFT:         controls->sensitivity   -= held;    break;
-        case GLFW_KEY_RIGHT:        controls->sensitivity   += held;    break;
+        case GLFW_KEY_KP_ENTER:     controls->start            |= pressed; break;
+        case GLFW_KEY_P:            controls->pause            |= pressed; break;
+        case GLFW_KEY_H:            controls->toggleInfo       |= pressed; break;
+        case GLFW_KEY_M:            controls->toggleSound      |= pressed; break;
+        case GLFW_KEY_F:            controls->toggleFullScreen |= pressed; break;
+        case GLFW_KEY_R:            controls->reloadShaders    |= pressed; break;
+        case GLFW_KEY_LEFT:         controls->sensitivity      -= held;    break;
+        case GLFW_KEY_RIGHT:        controls->sensitivity      += held;    break;
 
         case GLFW_KEY_ESCAPE:       glfwSetWindowShouldClose(window, GL_TRUE); break;
     }
@@ -74,15 +75,18 @@ static void MouseButtonCallback(GLFWwindow* window, int button, int action, int)
     controls->clicked |= action == GLFW_PRESS;
 }
 
+// O movimento é a diferença para a posição anterior. Quando a janela muda, o
+// cursor pode saltar, e a primeira posição serve só de referência.
+static bool g_forget_cursor = true;
+
 static void CursorPosCallback(GLFWwindow* window, double xpos, double ypos)
 {
-    static bool first_event = true;
     static double last_x, last_y;
-    if (first_event)
+    if (g_forget_cursor)
     {
         last_x = xpos;
         last_y = ypos;
-        first_event = false;
+        g_forget_cursor = false;
     }
 
     Controls* controls = ControlsOf(window);
@@ -157,6 +161,41 @@ GLFWwindow* OpenWindow(Controls* controls)
     return window;
 }
 
+static GLFWmonitor* MonitorAt(int x, int y)
+{
+    int count;
+    GLFWmonitor** monitors = glfwGetMonitors(&count);
+    for (int i = 0; i < count; ++i)
+    {
+        int left, top;
+        glfwGetMonitorPos(monitors[i], &left, &top);
+        const GLFWvidmode* mode = glfwGetVideoMode(monitors[i]);
+        if (x >= left && x < left + mode->width && y >= top && y < top + mode->height)
+        {
+            return monitors[i];
+        }
+    }
+    return glfwGetPrimaryMonitor();
+}
+
+void ToggleFullScreen(GLFWwindow* window)
+{
+    static int x, y, width, height; // lugar da janela, para onde ela volta
+    if (glfwGetWindowMonitor(window) != NULL)
+    {
+        glfwSetWindowMonitor(window, NULL, x, y, width, height, GLFW_DONT_CARE);
+    }
+    else
+    {
+        glfwGetWindowPos(window, &x, &y);
+        glfwGetWindowSize(window, &width, &height);
+        GLFWmonitor* monitor = MonitorAt(x + width/2, y + height/2);
+        const GLFWvidmode* mode = glfwGetVideoMode(monitor);
+        glfwSetWindowMonitor(window, monitor, 0, 0, mode->width, mode->height, mode->refreshRate);
+    }
+    g_forget_cursor = true;
+}
+
 void ClearEvents(Controls* controls)
 {
     controls->clicked = false;
@@ -164,6 +203,7 @@ void ClearEvents(Controls* controls)
     controls->pause = false;
     controls->toggleInfo = false;
     controls->toggleSound = false;
+    controls->toggleFullScreen = false;
     controls->reloadShaders = false;
     controls->sensitivity = 0;
     controls->mouseX = 0.0f;
