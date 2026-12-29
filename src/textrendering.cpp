@@ -17,10 +17,11 @@ GLuint CreateGpuProgram(GLuint vertex_shader_id, GLuint fragment_shader_id); // 
 const GLchar* const textvertexshader_source = ""
 "#version 330\n"
 "layout (location = 0) in vec4 position;\n"
+"uniform vec2 offset;\n"
 "out vec2 texCoords;\n"
 "void main()\n"
 "{\n"
-    "gl_Position = vec4(position.xy, 0, 1);\n"
+    "gl_Position = vec4(position.xy + offset, 0, 1);\n"
     "texCoords = position.zw;\n"
 "}\n"
 "\0";
@@ -28,11 +29,12 @@ const GLchar* const textvertexshader_source = ""
 const GLchar* const textfragmentshader_source = ""
 "#version 330\n"
 "uniform sampler2D tex;\n"
+"uniform vec3 color;\n"
 "in vec2 texCoords;\n"
 "out vec4 fragColor;\n"
 "void main()\n"
 "{\n"
-    "fragColor = vec4(1, 1, 1, texture(tex, texCoords).r);\n"
+    "fragColor = vec4(color, texture(tex, texCoords).r);\n"
 "}\n"
 "\0";
 
@@ -87,6 +89,8 @@ GLuint textVAO;
 GLuint textVBO;
 GLuint textprogram_id;
 GLuint texttexture_id;
+GLint textoffset_uniform;
+GLint textcolor_uniform;
 
 void TextRendering_Init()
 {
@@ -116,6 +120,8 @@ void TextRendering_Init()
 
     GLuint texttex_uniform;
     texttex_uniform = glGetUniformLocation(textprogram_id, "tex");
+    textoffset_uniform = glGetUniformLocation(textprogram_id, "offset");
+    textcolor_uniform = glGetUniformLocation(textprogram_id, "color");
     glCheckError();
 
     GLuint textureunit = 31;
@@ -214,6 +220,13 @@ void TextRendering_PrintString(GLFWwindow* window, const std::string &str, float
     glUseProgram(textprogram_id);
     glBindVertexArray(textVAO);
 
+    // Sombra preta, para o texto continuar legível sobre as nuvens da Terra
+    glUniform2f(textoffset_uniform, sx, -sy);
+    glUniform3f(textcolor_uniform, 0.0f, 0.0f, 0.0f);
+    glDrawArrays(GL_TRIANGLES, 0, vertices.size());
+
+    glUniform2f(textoffset_uniform, 0.0f, 0.0f);
+    glUniform3f(textcolor_uniform, 1.0f, 1.0f, 1.0f);
     glDrawArrays(GL_TRIANGLES, 0, vertices.size());
 
     glBindVertexArray(0);
