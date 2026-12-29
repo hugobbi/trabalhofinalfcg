@@ -2,6 +2,7 @@
 #
 #   make          compila para o sistema em uso
 #   make run      compila e abre o jogo
+#   make teste    testa colisões, curva de Bézier e fim de jogo, sem janela
 #   make clean    apaga o que foi compilado
 #
 #   make tag V=0.0.0.2   marca a versão (precisa estar no CHANGELOG)
@@ -61,6 +62,12 @@ obj/$(SO)/%.c.o: src/%.c
 run: $(PROGRAMA)
 	cd $(dir $(PROGRAMA)) && ./main
 
+teste: obj/$(SO)/testes
+	./$<
+
+obj/$(SO)/testes: testes/testes.cpp $(filter %/collisions.cpp.o %/scene.cpp.o,$(OBJETOS))
+	$(CXX) -Iinclude $(CXXFLAGS) -o $@ $^
+
 clean:
 	rm -rf bin/$(SO) obj/$(SO)
 
@@ -87,5 +94,5 @@ release:
 	git archive --format=tar.gz --prefix=$(PACOTE)/ -o $(PACOTE).tar.gz HEAD
 	@echo "Release gerada: $(PACOTE).tar.gz"
 
-.PHONY: all run clean tag release
+.PHONY: all run teste clean tag release
 .DELETE_ON_ERROR:
