@@ -1,0 +1,37 @@
+#pragma once
+
+#include <GLFW/glfw3.h>
+
+// Janela do sistema operacional e o que chega por ela: teclado e mouse.
+
+// O que o jogador fez desde a última leitura. Quem preenche são as funções
+// chamadas pela GLFW, em window.cpp. Quem lê é o laço principal, em main.cpp.
+struct Controls
+{
+    // Valem enquanto a tecla ou o botão está apertado
+    bool forward;
+    bool backward;
+    bool left;
+    bool right;
+    bool up;
+    bool down;
+    bool shoot;
+
+    // Valem uma vez por toque, até ClearEvents()
+    bool clicked;       // o clique pode ter terminado antes da leitura
+    bool start;
+    bool pause;
+    bool toggleInfo;
+    bool reloadShaders;
+
+    // Deslocamento do mouse, até ClearEvents()
+    float mouseX;
+    float mouseY;
+};
+
+// Abre a janela, com OpenGL 3.3 pronta para uso, e passa a anotar em
+// "controls" o que o jogador fizer. Encerra o programa se não conseguir.
+GLFWwindow* OpenWindow(Controls* controls);
+
+// Esquece os toques e o movimento do mouse que já foram lidos
+void ClearEvents(Controls* controls);
