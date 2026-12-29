@@ -6,9 +6,9 @@
 #include "scene.h"
 
 float calculateDistanceBetweenPoints(glm::vec4 point1, glm::vec4 point2)
-{    
-    return sqrt(pow(point2.x - point1.x, 2) 
-              + pow(point2.y - point1.y, 2) 
+{
+    return sqrt(pow(point2.x - point1.x, 2)
+              + pow(point2.y - point1.y, 2)
               + pow(point2.z - point1.z, 2));
 }
 
@@ -42,7 +42,7 @@ bool rayRectangleCollision(Ray ray, AABB rectangle)
     glm::vec4 translationVector = rectangle.position - ORIGIN;
     glm::vec4 min = glm::vec4(rectangle.bboxmin, 1.0f) + translationVector;
     glm::vec4 max = glm::vec4(rectangle.bboxmax, 1.0f) + translationVector;
-    
+
     float tmin = (min.x - ray.initialPosition.x) / ray.direction.x;
     float tmax = (max.x - ray.initialPosition.x) / ray.direction.x;
 
@@ -68,12 +68,12 @@ bool rayRectangleCollision(Ray ray, AABB rectangle)
     {
         tmin = tymin;
     }
-    
+
     if (tymax < tmax)
     {
         tmax = tymax;
     }
-    
+
     float tzmin = (min.z - ray.initialPosition.z) / ray.direction.z;
     float tzmax = (max.z - ray.initialPosition.z) / ray.direction.z;
 
@@ -86,12 +86,12 @@ bool rayRectangleCollision(Ray ray, AABB rectangle)
     {
         return false;
     }
-    
+
     if (tzmin > tmin)
     {
         tmin = tzmin;
     }
-    
+
     if (tzmax < tmax)
     {
         tmax = tzmax;
@@ -138,7 +138,7 @@ bool raySphereCollision(const Ray& ray, const Sphere& sphere)
         return false;
     }
 
-    return true; 
+    return true;
 }
 
 // verifica se o jogador, na posição atual, encosta em algo

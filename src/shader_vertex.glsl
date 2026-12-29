@@ -73,7 +73,7 @@ void main()
     vec4 halfVector = normalize(v + l);
 
     // Espectro da fonte de iluminação
-    vec3 I = vec3(1.0,0.0,1.0); 
+    vec3 I = vec3(1.0,0.0,1.0);
     // Espectro da luz ambiente
     vec3 Ia = vec3(0.2,0.2,0.2);
 
@@ -93,9 +93,9 @@ void main()
     float q = 100.0;
 
     // Termo ambiente
-    vec3 ambient_term = Ka*Ia; 
+    vec3 ambient_term = Ka*Ia;
     // Termo especular utilizando o modelo de iluminação de Blinn-Phong
-    vec3 blinn_phong_specular_term = Ks*I*pow(max(0, dot(n, halfVector)), q); 
+    vec3 blinn_phong_specular_term = Ks*I*pow(max(0, dot(n, halfVector)), q);
     // Equação de Iluminação
     float lambert = max(0,dot(n,l));
     vec3 lambert_diffuse_term = Kd0*I*(lambert+0.1);

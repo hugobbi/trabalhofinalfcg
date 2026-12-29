@@ -211,7 +211,7 @@ inline float dotproduct(glm::vec4 u, glm::vec4 v)
     float v3 = v.z;
     float v4 = v.w;
 
-    if ( u4 != 0.0f || v4 != 0.0f )
+    if (u4 != 0.0f || v4 != 0.0f)
     {
         fprintf(stderr, "ERROR: Produto escalar não definido para pontos.\n");
         std::exit(EXIT_FAILURE);

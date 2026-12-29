@@ -338,7 +338,7 @@ int main(int argc, char* argv[])
     glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
     srand(time(0)); // sets random seed
-    
+
     float last_frame = 0.0f;
     while (!glfwWindowShouldClose(window))
     {
@@ -629,9 +629,9 @@ void mostraContagem(GLFWwindow* window, int numAsteroids, int numCows, int ammo)
 {
     float lineheight = TextRendering_LineHeight(window);
 
-    std::string mensagemAsteroide = "Asteroides destruidos: " + std::to_string(numAsteroids);    
+    std::string mensagemAsteroide = "Asteroides destruidos: " + std::to_string(numAsteroids);
     TextRendering_PrintString(window, mensagemAsteroide, -1.0f+lineheight, -1.0f+lineheight, 1.3f);
-    
+
     std::string mensagemAmmo = "Municao : " + std::to_string(ammo);
     TextRendering_PrintString(window, mensagemAmmo, -1.0f+lineheight, -1.0f+3.2f*lineheight, 1.3f);
 
@@ -651,7 +651,7 @@ void LoadTextureImage(const char* filename)
     int channels;
     unsigned char *data = stbi_load(filename, &width, &height, &channels, 3);
 
-    if ( data == NULL )
+    if (data == NULL)
     {
         fprintf(stderr, "ERROR: Cannot open image file \"%s\".\n", filename);
         std::exit(EXIT_FAILURE);
@@ -733,7 +733,7 @@ void LoadShadersFromFiles()
     fragment_shader_id = LoadShader_Fragment("../../src/shader_fragment.glsl");
 
     // Deletamos o programa de GPU anterior, caso ele exista.
-    if ( program_id != 0 )
+    if (program_id != 0)
     {
         glDeleteProgram(program_id);
     }
@@ -825,7 +825,7 @@ ObjModel CreateSphere(const char* name, int meridians, int parallels)
 // especificadas dentro do arquivo ".obj"
 void ComputeNormals(ObjModel* model)
 {
-    if ( !model->attrib.normals.empty() )
+    if (!model->attrib.normals.empty())
     {
         return;
     }
@@ -1016,7 +1016,7 @@ void BuildTrianglesAndAddToVirtualScene(ObjModel* model)
                 // existem normais e coordenadas de textura no ObjModel é
                 // comparando se o índice retornado é -1. Fazemos isso abaixo.
 
-                if ( idx.normal_index != -1 )
+                if (idx.normal_index != -1)
                 {
                     const float nx = model->attrib.normals[3*idx.normal_index + 0];
                     const float ny = model->attrib.normals[3*idx.normal_index + 1];
@@ -1027,7 +1027,7 @@ void BuildTrianglesAndAddToVirtualScene(ObjModel* model)
                     normal_coefficients.push_back( 0.0f ); // W
                 }
 
-                if ( idx.texcoord_index != -1 )
+                if (idx.texcoord_index != -1)
                 {
                     const float u = model->attrib.texcoords[2*idx.texcoord_index + 0];
                     const float v = model->attrib.texcoords[2*idx.texcoord_index + 1];
@@ -1063,7 +1063,7 @@ void BuildTrianglesAndAddToVirtualScene(ObjModel* model)
     glEnableVertexAttribArray(location);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 
-    if ( !normal_coefficients.empty() )
+    if (!normal_coefficients.empty())
     {
         GLuint VBO_normal_coefficients_id;
         glGenBuffers(1, &VBO_normal_coefficients_id);
@@ -1077,7 +1077,7 @@ void BuildTrianglesAndAddToVirtualScene(ObjModel* model)
         glBindBuffer(GL_ARRAY_BUFFER, 0);
     }
 
-    if ( !texture_coefficients.empty() )
+    if (!texture_coefficients.empty())
     {
         GLuint VBO_texture_coefficients_id;
         glGenBuffers(1, &VBO_texture_coefficients_id);
@@ -1140,10 +1140,13 @@ void LoadShader(const char* filename, GLuint shader_id)
     // e colocamos seu conteúdo em memória, apontado pela variável
     // "shader_string".
     std::ifstream file;
-    try {
+    try
+    {
         file.exceptions(std::ifstream::failbit);
         file.open(filename);
-    } catch ( std::exception& e ) {
+    }
+    catch (std::exception& e)
+    {
         fprintf(stderr, "ERROR: Cannot open file \"%s\".\n", filename);
         std::exit(EXIT_FAILURE);
     }
@@ -1172,11 +1175,11 @@ void LoadShader(const char* filename, GLuint shader_id)
     glGetShaderInfoLog(shader_id, log_length, &log_length, log);
 
     // Imprime no terminal qualquer erro ou "warning" de compilação
-    if ( log_length != 0 )
+    if (log_length != 0)
     {
         std::string  output;
 
-        if ( !compiled_ok )
+        if (!compiled_ok)
         {
             output += "ERROR: OpenGL compilation of \"";
             output += filename;
@@ -1221,7 +1224,7 @@ GLuint CreateGpuProgram(GLuint vertex_shader_id, GLuint fragment_shader_id)
     glGetProgramiv(program_id, GL_LINK_STATUS, &linked_ok);
 
     // Imprime no terminal qualquer erro de linkagem
-    if ( linked_ok == GL_FALSE )
+    if (linked_ok == GL_FALSE)
     {
         GLint log_length = 0;
         glGetProgramiv(program_id, GL_INFO_LOG_LENGTH, &log_length);
@@ -1446,7 +1449,7 @@ void ErrorCallback(int error, const char* description)
 // second).
 void TextRendering_ShowFramesPerSecond(GLFWwindow* window)
 {
-    if ( !g_ShowInfoText )
+    if (!g_ShowInfoText)
     {
         return;
     }
@@ -1466,7 +1469,7 @@ void TextRendering_ShowFramesPerSecond(GLFWwindow* window)
     // Número de segundos desde o último cálculo do fps
     float ellapsed_seconds = seconds - old_seconds;
 
-    if ( ellapsed_seconds > 1.0f )
+    if (ellapsed_seconds > 1.0f)
     {
         numchars = snprintf(buffer, 20, "%.2f fps", ellapsed_frames / ellapsed_seconds);
 

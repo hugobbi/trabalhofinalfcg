@@ -59,11 +59,11 @@ void TextRendering_LoadShader(const GLchar* const shader_string, GLuint shader_i
     glGetShaderInfoLog(shader_id, log_length, &log_length, log);
 
     // Imprime no terminal qualquer erro ou "warning" de compilação
-    if ( log_length != 0 )
+    if (log_length != 0)
     {
         std::string  output;
 
-        if ( !compiled_ok )
+        if (!compiled_ok)
         {
             output += "ERROR: OpenGL compilation failed.\n";
             output += "== Start of compilation log\n";
@@ -177,7 +177,8 @@ void TextRendering_PrintString(GLFWwindow* window, const std::string &str, float
                 break;
             }
         }
-        if (!glyph) {
+        if (!glyph)
+        {
             continue;
         }
         x += glyph->kerning[0].kerning;

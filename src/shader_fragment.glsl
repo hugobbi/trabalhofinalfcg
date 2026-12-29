@@ -89,21 +89,21 @@ void main()
     vec4 halfVector = normalize(v + l);
 
     // Vetor que define o sentido da reflexão especular ideal
-    //vec4 r = -l + 2*n*(dot(n, l)); 
+    //vec4 r = -l + 2*n*(dot(n, l));
 
     // Espectro da fonte de iluminação
-    vec3 I = vec3(1.0,1.0,1.0); 
+    vec3 I = vec3(1.0,1.0,1.0);
     // Espectro da luz ambiente
-    vec3 Ia = vec3(0.2,0.2,0.2); 
+    vec3 Ia = vec3(0.2,0.2,0.2);
 
     // Coordenadas de textura U e V
     float U = 0.0;
     float V = 0.0;
 
-    if ( object_id == EARTH || object_id == ASTEROID )
+    if (object_id == EARTH || object_id == ASTEROID)
     {
         vec4 bbox_center = (bbox_min + bbox_max) / 2.0;
-        
+
         vec4 p_prime = bbox_center + (position_model - bbox_center) / length(position_model - bbox_center);
         vec4 p_vec = p_prime - bbox_center;
 
@@ -115,12 +115,12 @@ void main()
     }
     if (object_id == HUD)
     {
-        color = vec4(1.0, 1.0, 1.0, 1.0); 
+        color = vec4(1.0, 1.0, 1.0, 1.0);
     }
     else if (object_id == CUBEMAP)
     {
         vec4 bbox_center = (bbox_min + bbox_max) / 2.0;
-        
+
         vec4 p_prime = bbox_center + (position_model - bbox_center) / length(position_model - bbox_center);
         vec4 p_vec = p_prime - bbox_center;
 
@@ -151,7 +151,7 @@ void main()
             float instensity_clouds = 5.0;
             Kd0 += instensity_clouds*textura_esferica(earth_clouds, vec2(U,V)).rgb; // adiciona nuvens
             vec3 lambert_diffuse_term = Kd0*I*(lambert+0.001);
-            
+
             color.rgb = lambert_diffuse_term;
             color.a = 1;
         }
@@ -163,9 +163,9 @@ void main()
             float q = 32.0;
 
             // Termo ambiente
-            vec3 ambient_term = Ka*Ia; 
+            vec3 ambient_term = Ka*Ia;
             // Termo especular utilizando o modelo de iluminação de Blinn-Phong
-            vec3 blinn_phong_specular_term = Ks*I*pow(max(0, dot(n, halfVector)), q); 
+            vec3 blinn_phong_specular_term = Ks*I*pow(max(0, dot(n, halfVector)), q);
             // Equação de Iluminação
             float lambert = max(0,dot(n,l));
             vec3 lambert_diffuse_term = Kd0*I*(lambert+0.01);
