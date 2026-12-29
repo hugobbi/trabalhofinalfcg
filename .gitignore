@@ -2,8 +2,8 @@
 bin/
 obj/
 
-# Pacotes de `make release`
-*.tar.gz
+# Pacotes de `make tarball` e `make release`
+/dist/
 
 # Arquivos que o Code::Blocks gera sozinho
 *.depend

@@ -5,8 +5,10 @@
 #   make teste    testa as regras do jogo, sem abrir janela
 #   make clean    apaga o que foi compilado
 #
+#   make tarball         empacota o último commit em dist/
+#   make tarball-teste   empacota, extrai em outra pasta e compila lá
 #   make tag V=0.0.0.2   marca a versão (precisa estar no CHANGELOG)
-#   make release         gera o .tar.gz da versão marcada
+#   make release         tarball de uma versão marcada
 #
 # Antes da primeira compilação:
 #   macOS    xcode-select --install && brew install glfw
@@ -72,12 +74,29 @@ clean:
 	rm -rf bin/$(SO) obj/$(SO)
 
 ## =========================
-## Versões
+## Pacotes e versões
 ## =========================
 
-NOME    := trabalhofinalfcg
-VERSAO   = $(shell git describe --tags --always | sed 's/^v//')
-PACOTE   = $(NOME)-$(VERSAO)
+NOME         := trabalhofinalfcg
+TARBALL_REF  ?= HEAD
+TARBALL_NOME  = $(NOME)-$(shell git describe --tags --always $(TARBALL_REF) | sed 's/^v//')
+TARBALL       = dist/$(TARBALL_NOME).tar.gz
+
+# Só entra o que está commitado. Para empacotar uma versão antiga:
+#   make tarball TARBALL_REF=v0.0.0.2
+tarball:
+	@test -z "$$(git status --porcelain)" || echo "Aviso: alterações não commitadas ficam fora do tarball."
+	@mkdir -p dist
+	@git archive --format=tar.gz --prefix=$(TARBALL_NOME)/ -o $(TARBALL) $(TARBALL_REF)
+	@echo "Tarball gerado: $(TARBALL) ($$(tar -tzf $(TARBALL) | grep -vc '/$$') arquivos)"
+
+# Confirma que o tarball basta para compilar e passar nos testes
+tarball-teste: tarball
+	@pasta=$$(mktemp -d) \
+		&& tar -xzf $(TARBALL) -C $$pasta \
+		&& $(MAKE) -C $$pasta/$(TARBALL_NOME) all teste \
+		&& rm -rf $$pasta \
+		&& echo "OK: o jogo compila a partir de $(TARBALL)"
 
 # Cria a tag da versão. Exige tudo commitado e a linha "versao X - ..." no CHANGELOG
 tag:
@@ -87,12 +106,9 @@ tag:
 	git tag -a v$(V) -m "Release $(V)"
 	@echo "Tag v$(V) criada. Agora rode: make release"
 
-# Gera o pacote só com o que está no Git, a partir de um commit com tag
 release:
-	@test -z "$$(git status --porcelain)" || { echo "Erro: há alterações não commitadas."; exit 1; }
 	@git describe --tags --exact-match HEAD >/dev/null 2>&1 || { echo "Erro: HEAD não tem tag. Rode antes: make tag V=x.y.z.w"; exit 1; }
-	git archive --format=tar.gz --prefix=$(PACOTE)/ -o $(PACOTE).tar.gz HEAD
-	@echo "Release gerada: $(PACOTE).tar.gz"
+	@$(MAKE) --no-print-directory tarball
 
-.PHONY: all run teste clean tag release
+.PHONY: all run teste clean tarball tarball-teste tag release
 .DELETE_ON_ERROR:
