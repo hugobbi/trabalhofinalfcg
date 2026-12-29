@@ -26,32 +26,10 @@ static void movePlayer(Game* game, const PlayerInput& input, float deltaT)
     u = u / norm(u);
     v = v / norm(v);
 
-    // Soma as direções de todas as teclas pressionadas
-    glm::vec4 movement = glm::vec4(0.0f, 0.0f, 0.0f, 0.0f);
-    if (input.forward)
-    {
-        movement += -w;
-    }
-    if (input.backward)
-    {
-        movement += w;
-    }
-    if (input.left)
-    {
-        movement += -u;
-    }
-    if (input.right)
-    {
-        movement += u;
-    }
-    if (input.up)
-    {
-        movement += v;
-    }
-    if (input.down)
-    {
-        movement += -v;
-    }
+    // Soma as direções das teclas pressionadas. Teclas opostas se anulam.
+    const glm::vec4 movement = float(input.right - input.left) * u
+                             + float(input.up - input.down) * v
+                             + float(input.backward - input.forward) * w;
 
     if (norm(movement) > 0.0f)
     {
