@@ -160,7 +160,6 @@ float g_CameraDistance = 2.5f;
 
 float g_deltaT = 0.0f;
 float g_last_frame = 0.0f;
-int g_dir_movement = -1;
 
 bool w_press = false;
 bool a_press = false;
@@ -398,73 +397,26 @@ int main(int argc, char* argv[])
             v = v / norm(v);
 
             player.speed = g_speed;
-            glm::vec4 oldPlayerPosition = player.geometry.position;
             if (!g_pause)
-                switch (g_dir_movement)
+            {
+                // Soma as direções de todas as teclas pressionadas
+                glm::vec4 movimento = glm::vec4(0.0f, 0.0f, 0.0f, 0.0f);
+                if (w_press)     movimento += -w;
+                if (s_press)     movimento += w;
+                if (a_press)     movimento += -u;
+                if (d_press)     movimento += u;
+                if (shift_press) movimento += v;
+                if (ctrl_press)  movimento += -v;
+
+                if (norm(movimento) > 0.0f)
                 {
-                    case 0:
-                        if (w_press)
-                        {
-                            player.geometry.position += -w * player.speed * g_deltaT; // W
-                            if (playerCollision(&player, cena, g_pause))
-                            {
-                                player.geometry.position = oldPlayerPosition;
-                            }
-                        }
-                        break;
-                    case 1:
-                        if (a_press)
-                        {
-                            player.geometry.position += -u * player.speed * g_deltaT; // A
-                            if (playerCollision(&player, cena, g_pause))
-                            {
-                                player.geometry.position = oldPlayerPosition;
-                            }
-                        }
-                        break;
-                    case 2:
-                        if (s_press)
-                        {
-                            player.geometry.position += +w * player.speed * g_deltaT; // S
-                            if (playerCollision(&player, cena, g_pause))
-                            {
-                                player.geometry.position = oldPlayerPosition;
-                            }
-                        }
-                        break;
-                    case 3:
-                        if (d_press)
-                        {
-                            player.geometry.position += +u * player.speed * g_deltaT; // D
-                            if (playerCollision(&player, cena, g_pause))
-                            {
-                                player.geometry.position = oldPlayerPosition;
-                            }
-                        }
-                        break;
-                    case 4:
-                        if (shift_press)
-                        {
-                            player.geometry.position += +v * player.speed * g_deltaT; // SHIFT
-                            if (playerCollision(&player, cena, g_pause))
-                            {
-                                player.geometry.position = oldPlayerPosition;
-                            }
-                        }
-                        break;
-                    case 5:
-                        if (ctrl_press)
-                        {
-                            player.geometry.position += -v * player.speed * g_deltaT; // CTRL
-                            if (playerCollision(&player, cena, g_pause))
-                            {
-                                player.geometry.position = oldPlayerPosition;
-                            }
-                        }
-                        break;
-                    default:
-                        break;
+                    glm::vec4 oldPlayerPosition = player.geometry.position;
+                    // Normaliza para a diagonal não ser mais rápida
+                    player.geometry.position += (movimento / norm(movimento)) * player.speed * g_deltaT;
+                    if (playerCollision(&player, cena, g_pause))
+                        player.geometry.position = oldPlayerPosition;
                 }
+            }
             glm::mat4 view = Matrix_Camera_View(player.geometry.position, player_view, world_up);
             glUniformMatrix4fv(view_uniform, 1, GL_FALSE, glm::value_ptr(view));
         }
@@ -1474,7 +1426,6 @@ void KeyCallback(GLFWwindow* window, int key, int scancode, int action, int mod)
 
     if (key == GLFW_KEY_W)
     {
-        g_dir_movement = 0;
         if (action == GLFW_PRESS)
             w_press = true;
         else if (action == GLFW_RELEASE)
@@ -1483,7 +1434,6 @@ void KeyCallback(GLFWwindow* window, int key, int scancode, int action, int mod)
 
     if (key == GLFW_KEY_A)
     {
-        g_dir_movement = 1;
         if (action == GLFW_PRESS)
             a_press = true;
         else if (action == GLFW_RELEASE)
@@ -1492,7 +1442,6 @@ void KeyCallback(GLFWwindow* window, int key, int scancode, int action, int mod)
 
     if (key == GLFW_KEY_S)
     {
-        g_dir_movement = 2;
         if (action == GLFW_PRESS)
             s_press = true;
         else if (action == GLFW_RELEASE)
@@ -1501,7 +1450,6 @@ void KeyCallback(GLFWwindow* window, int key, int scancode, int action, int mod)
 
     if (key == GLFW_KEY_D)
     {
-        g_dir_movement = 3;
         if (action == GLFW_PRESS)
             d_press = true;
         else if (action == GLFW_RELEASE)
@@ -1510,7 +1458,6 @@ void KeyCallback(GLFWwindow* window, int key, int scancode, int action, int mod)
 
     if (key == GLFW_KEY_LEFT_SHIFT)
     {
-        g_dir_movement = 4;
         if (action == GLFW_PRESS)
             shift_press = true;
         else if (action == GLFW_RELEASE)
@@ -1519,7 +1466,6 @@ void KeyCallback(GLFWwindow* window, int key, int scancode, int action, int mod)
 
     if (key == GLFW_KEY_LEFT_CONTROL)
     {
-        g_dir_movement = 5;
         if (action == GLFW_PRESS)
             ctrl_press = true;
         else if (action == GLFW_RELEASE)
