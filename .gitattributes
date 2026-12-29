@@ -1,0 +1,3 @@
+# Fim de linha LF nos nossos arquivos, em qualquer sistema. As bibliotecas
+# em include/ continuam como vieram.
+* text=auto eol=lf
