@@ -7,7 +7,7 @@
 // Atributos de fragmentos recebidos como entrada ("in") pelo Fragment Shader.
 // Neste exemplo, este atributo foi gerado pelo rasterizador como a
 // interpolação da posição global e a normal de cada vértice, definidas em
-// "shader_vertex.glsl" e "main.cpp".
+// "shader_vertex.glsl" e "models.cpp".
 in vec4 position_world;
 in vec4 normal;
 
@@ -25,7 +25,7 @@ uniform mat4 projection;
 // Identificador que define qual objeto está sendo desenhado no momento
 // (os mesmos números estão em scene.h)
 #define EARTH 0
-#define HUD 1
+#define AIM 1
 #define CUBEMAP 2
 #define ASTEROID 3
 #define LASER 4
@@ -100,9 +100,6 @@ void main()
     // Blinn-Phong
     vec4 halfVector = normalize(v + l);
 
-    // Vetor que define o sentido da reflexão especular ideal
-    //vec4 r = -l + 2*n*(dot(n, l));
-
     // Espectro da fonte de iluminação
     vec3 I = vec3(1.0,1.0,1.0);
     // Espectro da luz ambiente
@@ -125,7 +122,7 @@ void main()
         U = (theta + M_PI) / (2*M_PI);
         V = (phi + M_PI_2) / M_PI;
     }
-    if (object_id == HUD)
+    if (object_id == AIM)
     {
         color = vec4(1.0, 1.0, 1.0, 1.0);
     }

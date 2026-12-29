@@ -1,5 +1,4 @@
-#ifndef _MATRICES_H
-#define _MATRICES_H
+#pragma once
 
 #include <cstdio>
 #include <cstdlib>
@@ -331,5 +330,3 @@ inline glm::mat4 Matrix_Perspective(float field_of_view, float aspect, float n, 
     //
     return -M*P;
 }
-
-#endif // _MATRICES_H

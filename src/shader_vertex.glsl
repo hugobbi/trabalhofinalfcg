@@ -5,7 +5,7 @@
 // =========================
 
 // Atributos de vértice recebidos como entrada ("in") pelo Vertex Shader.
-// Veja a função BuildTrianglesAndAddToVirtualScene() em "main.cpp".
+// Veja a função UploadMesh() em "meshes.cpp".
 layout (location = 0) in vec4 model_coefficients;
 layout (location = 1) in vec4 normal_coefficients;
 
@@ -39,7 +39,7 @@ void main()
     // coeficiente estará entre -1 e 1 após divisão por w.
     // Veja {+NDC2+}.
     //
-    // O código em "main.cpp" define os vértices dos modelos em coordenadas
+    // O código em "models.cpp" define os vértices dos modelos em coordenadas
     // locais de cada modelo (array model_coefficients). Abaixo, utilizamos
     // operações de modelagem, definição da câmera, e projeção, para computar
     // as coordenadas finais em NDC (variável gl_Position). Após a execução

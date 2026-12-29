@@ -70,10 +70,10 @@ O jogo foi testado em um Mac com chip M2. Falta testar no Debian e no Fedora.
 
 | Conceito | Onde aparece | Código |
 |---|---|---|
-| Câmera livre | Durante a partida | `ReadInput` e `DrawScene`, em `main.cpp` |
-| Câmera look-at | Tela inicial e fim de jogo | `DrawScene`, em `main.cpp` |
+| Câmera livre | Durante a partida | `RotateCamera`, em `main.cpp`, e `CameraView`, em `render.cpp` |
+| Câmera look-at | Tela inicial e fim de jogo | `CameraView`, em `render.cpp` |
 | Matrizes de modelagem, câmera e projeção | Tudo | `matrices.h` |
-| Instâncias de um mesmo modelo | Até 20 asteroides | `DrawScene`, em `main.cpp` |
+| Instâncias de um mesmo modelo | Até 20 asteroides | `DrawAsteroid`, em `render.cpp` |
 | Iluminação difusa (Lambert) | Terra | `shader_fragment.glsl` |
 | Blinn-Phong com interpolação de Phong | Asteroides | `shader_fragment.glsl` |
 | Blinn-Phong com interpolação de Gouraud | Vaca | `shader_vertex.glsl` |
@@ -89,11 +89,18 @@ O jogo foi testado em um Mac com chip M2. Falta testar no Debian e no Fedora.
 ## Organização
 
 ```
-src/main.cpp            janela, entrada, carregamento de modelos e desenho
+src/main.cpp            laço principal: liga a entrada, as regras e o desenho
+src/window.cpp          janela, teclado e mouse
 src/game.cpp            regras do jogo, sem depender de janela nem de OpenGL
 src/scene.cpp           criação dos objetos e curva de Bézier
 src/collisions.cpp      testes de intersecção
+src/render.cpp          câmera e desenho da cena
+src/hud.cpp             mira, contadores, mensagens e tela inicial
 src/textrendering.cpp   texto na tela
+src/models.cpp          leitura dos .obj, esfera e normais
+src/meshes.cpp          envio dos modelos para a placa de vídeo
+src/textures.cpp        carregamento das imagens
+src/shaders.cpp         compilação dos shaders
 src/*.glsl              shaders, lidos quando o jogo abre
 testes/                 testes das regras (make teste)
 data/                   modelos e texturas
