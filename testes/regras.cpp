@@ -267,6 +267,35 @@ static void testaExplosoes()
     confere(terra.scene.explosions.size() == 1 && quaseIgual(glm::length(terra.scene.explosions[0].position - ORIGIN), 1.0f), "explosão: na superfície da Terra");
 }
 
+static void testaEventos()
+{
+    const float dt = 1.0f/60;
+    Game jogo = partidaNova();
+    PlayerInput atira = semComandos();
+    atira.shoot = true;
+
+    updateGame(&jogo, atira, dt);
+    confere(jogo.events.phaseStarted && jogo.events.shot && !jogo.events.ended, "eventos: começo da partida e tiro");
+    updateGame(&jogo, atira, dt);
+    confere(!jogo.events.phaseStarted && !jogo.events.shot, "eventos: valem para um quadro só");
+
+    jogo.player.ammo = 0;
+    updateGame(&jogo, semComandos(), dt);
+    updateGame(&jogo, atira, dt);
+    confere(jogo.events.emptyShot && !jogo.events.shot, "eventos: tiro sem munição");
+
+    // Sem defesa, a vaca aparece e a partida acaba, cada coisa uma vez
+    int vacas = 0, fins = 0;
+    jogo = partidaNova();
+    for (int quadro = 0; quadro < 40*60; ++quadro)
+    {
+        updateGame(&jogo, semComandos(), dt);
+        vacas += jogo.events.cowAppeared;
+        fins += jogo.events.ended;
+    }
+    confere(vacas >= 1 && fins == 1, "eventos: vaca e fim de jogo");
+}
+
 static void testaRecarga()
 {
     Game jogo = partidaNova();
@@ -298,6 +327,7 @@ void testaRegras()
     testaFases();
     testaPontuacao();
     testaExplosoes();
+    testaEventos();
     testaRecarga();
     testaRecorde();
 }

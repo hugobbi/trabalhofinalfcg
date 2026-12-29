@@ -41,6 +41,18 @@ struct Phase
     float asteroidSpeed;
 };
 
+// O que aconteceu na última chamada de updateGame(). Quem usa são os sons.
+struct GameEvents
+{
+    bool shot;
+    bool emptyShot; // tentou atirar sem munição
+    bool asteroidDestroyed;
+    bool cowAppeared;
+    bool cowDestroyed;
+    bool phaseStarted;
+    bool ended;     // a partida acabou. O motivo está em player.gameOver.
+};
+
 struct Game
 {
     Scene scene;
@@ -52,6 +64,7 @@ struct Game
     float lastCowTime;      // instante da partida em que a última vaca saiu de cena
     float lastRechargeTime; // instante da partida em que a munição começou a recarregar
     bool triggerReleased;   // só atira de novo depois de soltar o botão
+    GameEvents events;
 };
 
 // =========================

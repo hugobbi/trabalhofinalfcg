@@ -133,15 +133,23 @@ static void rechargeAmmo(Game* game)
 // Dispara um laser por clique, enquanto houver munição
 static void shoot(Game* game, const PlayerInput& input)
 {
-    if (input.shoot && game->triggerReleased && game->player.state && game->player.ammo > 0)
-    {
-        createLaser(&game->scene, game->player);
-        game->player.ammo--;
-        game->triggerReleased = false;
-    }
-    else if (!input.shoot)
+    if (!input.shoot)
     {
         game->triggerReleased = true;
+    }
+    else if (game->triggerReleased && game->player.state)
+    {
+        game->triggerReleased = false;
+        if (game->player.ammo > 0)
+        {
+            createLaser(&game->scene, game->player);
+            game->player.ammo--;
+            game->events.shot = true;
+        }
+        else
+        {
+            game->events.emptyShot = true;
+        }
     }
 }
 
@@ -176,6 +184,7 @@ static void updateLasers(Game* game, float deltaT)
                 createExplosion(&scene, asteroid->geometry.position, 0.7f, EXPLOSION_DURATION, ASTEROID);
                 asteroid = scene.asteroids.erase(asteroid);
                 player.asteroids_destroyed++;
+                game->events.asteroidDestroyed = true;
                 reward(game, ASTEROID_POINTS, AMMO_PER_ASTEROID);
             }
             else
@@ -191,6 +200,7 @@ static void updateLasers(Game* game, float deltaT)
                 createExplosion(&scene, cow->geometry.position, 2.0f, EXPLOSION_DURATION, COW);
                 cow = scene.cows.erase(cow);
                 player.cows_destroyed++;
+                game->events.cowDestroyed = true;
                 reward(game, COW_POINTS, AMMO_PER_COW);
             }
             else
@@ -290,6 +300,7 @@ static void spawnCow(Game* game)
 
     createCow(&game->scene, game->cowBounds.max, game->cowBounds.min, randomBetween(COW_Z_MIN, COW_Z_MAX));
     game->lastCowTime = game->time;
+    game->events.cowAppeared = true;
 }
 
 static void updateCows(Game* game, float deltaT)
@@ -351,11 +362,17 @@ void resetGame(Game* game)
     game->lastCowTime = 0.0f;
     game->lastRechargeTime = 0.0f;
     game->triggerReleased = true;
+    game->events = {};
 }
 
 // A simulação continua depois do fim de jogo, ao fundo da tela final
 void updateGame(Game* game, const PlayerInput& input, float deltaT)
 {
+    const bool was_playing = game->player.state;
+    const int last_phase = currentPhase(*game);
+    const bool first_update = game->time == 0.0f;
+
+    game->events = {};
     game->time += deltaT;
 
     if (game->player.state)
@@ -372,4 +389,7 @@ void updateGame(Game* game, const PlayerInput& input, float deltaT)
     spawnCow(game);
     updateCows(game, deltaT);
     checkVictory(game);
+
+    game->events.phaseStarted = was_playing && (first_update || currentPhase(*game) != last_phase);
+    game->events.ended = was_playing && !game->player.state;
 }
