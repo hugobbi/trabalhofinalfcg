@@ -148,6 +148,10 @@ float g_ScreenRatio = 1.0f;
 // pressionado no momento atual. Veja função MouseButtonCallback().
 bool g_LeftMouseButtonPressed = false;
 
+// Um toque rápido no trackpad pode apertar e soltar o botão entre dois quadros.
+// O clique fica guardado aqui até ReadInput() entregá-lo ao jogo.
+bool g_ShotRequested = false;
+
 // Variáveis da CÂMERA
 float g_CameraTheta = 0.0f; // Ângulo no plano ZX em relação ao eixo Z
 float g_CameraPhi = 0.0f;   // Ângulo em relação ao eixo Y
@@ -347,8 +351,11 @@ int main(int argc, char* argv[])
             StartMatch(&game);
         g_EnterPressed = false;
 
+        // Lê a entrada mesmo na tela inicial e na pausa, para um clique dado ali
+        // não virar um tiro depois
+        const PlayerInput input = ReadInput();
         if (g_started && !g_pause)
-            updateGame(&game, ReadInput(), delta_t);
+            updateGame(&game, input, delta_t);
 
         DrawScene(game, current_frame);
         DrawHUD(window, game, vertex_array_object_mira);
@@ -374,7 +381,8 @@ PlayerInput ReadInput()
     input.right    = d_press;
     input.up       = shift_press;
     input.down     = ctrl_press;
-    input.shoot    = g_LeftMouseButtonPressed;
+    input.shoot    = g_LeftMouseButtonPressed || g_ShotRequested;
+    g_ShotRequested = false;
 
     // Câmera livre: os ângulos do mouse viram uma direção
     input.view.x =  (float)cos(g_CameraPhi)*sin(g_CameraTheta);
@@ -1245,6 +1253,7 @@ void MouseButtonCallback(GLFWwindow* window, int button, int action, int mods)
     if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS)
     {
         g_LeftMouseButtonPressed = true;
+        g_ShotRequested = true;
     }
     if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_RELEASE)
     {
