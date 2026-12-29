@@ -1,5 +1,16 @@
 CHANGELOG
 
+versao 0.0.0.26 - 29/dez/26 - Lucas C. Machado
+- a Terra aguenta dois impactos, e o terceiro a destroi
+- um tiro do jogador na Terra tambem tira uma vida, em vez de encerrar
+  a partida
+- cada impacto da um clarao, um aviso e um som de alarme
+- vidas da Terra no canto da tela
+- fases 3 e 4 mais folgadas, e a 5 mais apertada
+- imagens novas no README
+
+===============================================
+
 versao 0.0.0.25 - 29/dez/26 - Lucas C. Machado
 - letras nitidas em qualquer tamanho, inclusive em telas Retina
 - textos do jogo com acentos
