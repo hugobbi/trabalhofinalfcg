@@ -1,5 +1,13 @@
 CHANGELOG
 
+versao 0.0.0.19 - 29/dez/26 - Lucas C. Machado
+- a vaca se vira para onde anda, pela derivada da curva de Bezier
+- ceu sem riscos perto dos polos e sem manchas no fundo
+- atmosfera em volta da Terra
+- asteroides e vacas mais faceis de ver de longe
+
+===============================================
+
 versao 0.0.0.18 - 29/dez/26 - Lucas C. Machado
 - musica e efeitos: tiro, explosao, troca de fase, vitoria e derrota
 - a vaca muge ao surgir, o que avisa que ela vem ai
