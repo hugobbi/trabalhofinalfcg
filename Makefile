@@ -60,6 +60,11 @@ obj/$(SO)/%.c.o: src/%.c Makefile
 	@mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c -o $@ $<
 
+# A versão que aparece na tela é a primeira do CHANGELOG
+VERSAO := $(shell awk '/^versao /{print $$2; exit}' CHANGELOG)
+obj/$(SO)/hud.cpp.o: CPPFLAGS += -DGAME_VERSION='"$(VERSAO)"'
+obj/$(SO)/hud.cpp.o: CHANGELOG
+
 # Dependências geradas pelo compilador (-MMD): mudar um .h recompila quem o usa
 -include $(OBJETOS:.o=.d)
 

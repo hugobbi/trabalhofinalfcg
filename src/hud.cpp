@@ -5,7 +5,11 @@
 #include "textrendering.h"
 
 #define GAME_TITLE "Samuel, o Destruidor de Asteroides"
-#define GAME_VERSION "Versao Alpha"
+
+// Quem informa a versão é o Makefile, que a lê do CHANGELOG
+#ifndef GAME_VERSION
+#define GAME_VERSION "?"
+#endif
 
 // =========================
 // Posicionamento
@@ -128,7 +132,7 @@ void DrawHUD(GLFWwindow* window, const Game& game, const Screen& screen)
     {
         DrawFramesPerSecond(window);
     }
-    PrintRight(window, GAME_VERSION, -1.0f + lineheight);
+    PrintRight(window, "Versao " GAME_VERSION, -1.0f + lineheight);
 
     if (!screen.started)
     {
