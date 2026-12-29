@@ -120,6 +120,14 @@ static void spawnAsteroid(Game* game, float now)
     float y = randomBetween(ASTEROID_Y_MIN, ASTEROID_Y_MAX);
     glm::vec4 position = glm::vec4(x, y, ASTEROID_Z_MAX, 1.0f);
     createAsteroid(&game->scene, position, game->asteroidBounds.max, game->asteroidBounds.min);
+
+    // Cada asteroide gira do seu jeito. Só muda o desenho, não a colisão.
+    Asteroid& asteroid = game->scene.asteroids.back();
+    asteroid.spin.x = randomBetween(-ASTEROID_MAX_SPIN, ASTEROID_MAX_SPIN);
+    asteroid.spin.y = randomBetween(-ASTEROID_MAX_SPIN, ASTEROID_MAX_SPIN);
+    asteroid.spin.z = randomBetween(-ASTEROID_MAX_SPIN, ASTEROID_MAX_SPIN);
+    asteroid.initialSpin = randomBetween(0.0f, 6.28f);
+
     game->lastAsteroidTime = now;
 }
 

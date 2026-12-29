@@ -21,6 +21,8 @@ void createAsteroid(Scene* scene, glm::vec4 position, glm::vec3 bboxmax, glm::ve
     asteroid.direction = glm::normalize(ORIGIN - position);
     asteroid.obj_id = ASTEROID;
     asteroid.speed = ASTEROID_SPEED;
+    asteroid.spin = glm::vec3(0.0f, 0.0f, 0.0f);
+    asteroid.initialSpin = 0.0f;
     asteroid.geometry.bboxmax = glm::vec4(bboxmax, 1);
     asteroid.geometry.bboxmin = glm::vec4(bboxmin, 1);
     scene->asteroids.push_back(asteroid);

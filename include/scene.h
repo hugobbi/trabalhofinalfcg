@@ -38,6 +38,7 @@
 #define COW_SPEED 0.05
 #define LASER_SPEED 200
 #define ASTEROID_SPEED 1
+#define ASTEROID_MAX_SPIN 0.8 // radianos por segundo
 
 struct Sphere
 {
@@ -100,6 +101,8 @@ struct Asteroid
 {
     AABB geometry;
     glm::vec4 direction;
+    glm::vec3 spin;    // velocidade de rotação em cada eixo, em radianos por segundo
+    float initialSpin; // ângulo de partida, em radianos
     int obj_id;
     float speed;
 };

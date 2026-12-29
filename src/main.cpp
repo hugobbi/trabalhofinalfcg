@@ -450,9 +450,9 @@ void DrawScene(const Game& game, float now)
 
     for (const Asteroid& asteroid : scene.asteroids)
         DrawObject("asteroid", asteroid.obj_id, TranslateTo(asteroid.geometry.position)
-                                              * Matrix_Rotate_X(now * 0.5f)
-                                              * Matrix_Rotate_Y(now * 0.2f)
-                                              * Matrix_Rotate_Z(now * 0.3f));
+                                              * Matrix_Rotate_X(asteroid.initialSpin + now * asteroid.spin.x)
+                                              * Matrix_Rotate_Y(asteroid.initialSpin + now * asteroid.spin.y)
+                                              * Matrix_Rotate_Z(asteroid.initialSpin + now * asteroid.spin.z));
 
     for (const Cow& cow : scene.cows)
         DrawObject("cow", cow.obj_id, TranslateTo(cow.geometry.position) * Matrix_Rotate_Y(M_PI));
