@@ -11,6 +11,7 @@
 - vaca virada para onde anda [] -> usar a tangente da curva de Bezier
 
 # PROJETO
-- testar no Debian, no Fedora e no Windows []
+- testar no Debian e no Fedora []
+- voltar a compilar no Windows, pelo Makefile []
 - creditos no README: de onde vieram aguaviva.jpg e cow.obj, e se o
   asteroid.obj foi mesmo feito pela dupla no Blender []

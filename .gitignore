@@ -5,9 +5,5 @@ obj/
 # Pacotes de `make tarball` e `make release`
 /dist/
 
-# Arquivos que o Code::Blocks gera sozinho
-*.depend
-*.layout
-
 # macOS
 .DS_Store

@@ -53,9 +53,7 @@ sudo dnf install gcc-c++ make mesa-libGL-devel libX11-devel \
 make run
 ```
 
-**Windows:** abra o `Laboratorio_5.cbp` no Code::Blocks com MinGW.
-
-O jogo foi testado em um Mac com chip M2. Falta testar no Debian e no Fedora. No Windows só a compilação foi verificada, com o MinGW-w64.
+O jogo foi testado em um Mac com chip M2. Falta testar no Debian e no Fedora.
 
 | Comando | O que faz |
 |---|---|
