@@ -50,15 +50,21 @@ static void KeyCallback(GLFWwindow* window, int key, int, int action, int)
         case GLFW_KEY_ENTER:
         case GLFW_KEY_KP_ENTER:     controls->start            |= pressed; break;
         case GLFW_KEY_P:            controls->pause            |= pressed; break;
+        case GLFW_KEY_ESCAPE:       controls->escape           |= pressed; break;
         case GLFW_KEY_H:            controls->toggleInfo       |= pressed; break;
         case GLFW_KEY_M:            controls->toggleSound      |= pressed; break;
         case GLFW_KEY_F:            controls->toggleFullScreen |= pressed; break;
         case GLFW_KEY_R:            controls->reloadShaders    |= pressed; break;
         case GLFW_KEY_LEFT:         controls->sensitivity      -= held;    break;
         case GLFW_KEY_RIGHT:        controls->sensitivity      += held;    break;
-
-        case GLFW_KEY_ESCAPE:       glfwSetWindowShouldClose(window, GL_TRUE); break;
     }
+}
+
+// Se o foco vai e volta entre dois quadros, como pode acontecer ao entrar na
+// tela cheia, é como se não tivesse saído
+static void WindowFocusCallback(GLFWwindow* window, int focused)
+{
+    ControlsOf(window)->lostFocus = !focused;
 }
 
 static void MouseButtonCallback(GLFWwindow* window, int button, int action, int)
@@ -154,11 +160,19 @@ GLFWwindow* OpenWindow(Controls* controls)
     glfwSetKeyCallback(window, KeyCallback);
     glfwSetMouseButtonCallback(window, MouseButtonCallback);
     glfwSetCursorPosCallback(window, CursorPosCallback);
-
-    // Esconde o cursor e deixa o mouse andar sem limite, para girar a câmera
-    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+    glfwSetWindowFocusCallback(window, WindowFocusCallback);
 
     return window;
+}
+
+void CaptureMouse(GLFWwindow* window, bool capture)
+{
+    const int mode = capture ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL;
+    if (glfwGetInputMode(window, GLFW_CURSOR) != mode)
+    {
+        glfwSetInputMode(window, GLFW_CURSOR, mode);
+        g_forget_cursor = true;
+    }
 }
 
 static GLFWmonitor* MonitorAt(int x, int y)
@@ -201,6 +215,8 @@ void ClearEvents(Controls* controls)
     controls->clicked = false;
     controls->start = false;
     controls->pause = false;
+    controls->escape = false;
+    controls->lostFocus = false;
     controls->toggleInfo = false;
     controls->toggleSound = false;
     controls->toggleFullScreen = false;

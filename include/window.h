@@ -21,6 +21,8 @@ struct Controls
     bool clicked;       // o clique pode ter terminado antes da leitura
     bool start;
     bool pause;
+    bool escape;
+    bool lostFocus;     // o jogador passou para outra janela
     bool toggleInfo;
     bool toggleSound;
     bool toggleFullScreen;
@@ -35,6 +37,9 @@ struct Controls
 // Abre a janela, com OpenGL 3.3 pronta para uso, e passa a anotar em
 // "controls" o que o jogador fizer. Encerra o programa se não conseguir.
 GLFWwindow* OpenWindow(Controls* controls);
+
+// Prende o mouse, que gira a câmera sem sair da janela, ou devolve o cursor
+void CaptureMouse(GLFWwindow* window, bool capture);
 
 // Alterna entre a janela e a tela cheia, no monitor onde a janela está
 void ToggleFullScreen(GLFWwindow* window);

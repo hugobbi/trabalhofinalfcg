@@ -100,6 +100,24 @@ static void ChangeSettings(const Controls& controls, Settings* settings)
     }
 }
 
+// Durante a partida, Esc abre a pausa. Nas outras telas, fecha o jogo.
+static void HandlePause(GLFWwindow* window, const Controls& controls, const Game& game, Screen* screen)
+{
+    const bool playing = screen->started && game.player.state;
+    if (controls.escape && (!playing || screen->paused))
+    {
+        glfwSetWindowShouldClose(window, GL_TRUE);
+    }
+    else if (playing && screen->paused)
+    {
+        screen->paused = !(controls.pause || controls.start);
+    }
+    else if (playing)
+    {
+        screen->paused = controls.pause || controls.escape || controls.lostFocus;
+    }
+}
+
 // Trata o que muda a tela, e não a partida
 static void HandleEvents(GLFWwindow* window, const Controls& controls, Game* game, Screen* screen)
 {
@@ -120,12 +138,9 @@ static void HandleEvents(GLFWwindow* window, const Controls& controls, Game* gam
         LoadShaders();
     }
 
-    if (controls.pause)
-    {
-        screen->paused = !screen->paused;
-    }
+    HandlePause(window, controls, *game, screen);
 
-    if (!screen->paused)
+    if (screen->started && !screen->paused)
     {
         RotateCamera(controls, screen);
     }
@@ -135,6 +150,9 @@ static void HandleEvents(GLFWwindow* window, const Controls& controls, Game* gam
     {
         StartMatch(game, screen);
     }
+
+    // O mouse gira a câmera na partida e na tela final. Fora disso, fica livre.
+    CaptureMouse(window, screen->started && !screen->paused);
 }
 
 // Traduz teclas, mouse e câmera em um pedido para as regras do jogo

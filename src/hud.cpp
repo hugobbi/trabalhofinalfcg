@@ -1,6 +1,7 @@
 #include <cmath>
 #include <cstdio>
 #include <string>
+#include <vector>
 
 #include "alerts.h"
 #include "crosshair.h"
@@ -100,54 +101,74 @@ static void DrawPhase(GLFWwindow* window, const Game& game)
 // Mensagens
 // =========================
 
-static std::string DescribeSettings(const Settings& settings)
+// Escreve uma lista de linhas para baixo e devolve a altura da próxima
+static float PrintLines(GLFWwindow* window, const std::vector<std::string>& lines, float x, float y)
 {
-    return "Sensibilidade do mouse: " + std::to_string(settings.sensitivity)
-         + "      Som: " + (settings.muted ? "desligado" : "ligado");
+    for (const std::string& line : lines)
+    {
+        TextRendering_PrintString(window, line, x, y);
+        y -= 1.4f*TextRendering_LineHeight(window);
+    }
+    return y;
+}
+
+// Controles e ajustes, que aparecem na tela inicial e na pausa
+static float DrawControls(GLFWwindow* window, const Settings& settings, float x, float y)
+{
+    const std::string sensitivity = std::to_string(settings.sensitivity);
+    return PrintLines(window, {
+        "Mouse            olhar",
+        "Botao esquerdo   atirar",
+        "W A S D          mover",
+        "Shift / Ctrl     subir / descer",
+        "P ou Esc         pausar",
+        "F                tela cheia",
+        std::string("M                som: ") + (settings.muted ? "desligado" : "ligado"),
+        "Setas < e >      sensibilidade do mouse: " + sensitivity,
+    }, x, y);
 }
 
 // Tela inicial: objetivo e controles, com a Terra ao lado
 static void DrawStartScreen(GLFWwindow* window, const Screen& screen)
 {
-    static const char* lines[] = {
+    const float lineheight = TextRendering_LineHeight(window);
+    const float x = -0.9f;
+    float y = 0.5f;
+    TextRendering_PrintString(window, GAME_TITLE, x, y, 1.6f);
+
+    y = PrintLines(window, {
         "Defenda a Terra por 5 fases. E nao acerte a propria Terra!",
         "",
         "Asteroide: 10 pontos e 2 tiros",
         "Vaca:      50 pontos e 5 tiros",
         "Os pontos sao multiplicados pelo numero da fase.",
         "",
-        "Mouse            olhar",
-        "Botao esquerdo   atirar",
-        "W A S D          mover",
-        "Shift / Ctrl     subir / descer",
-        "P                pausar",
-        "M                ligar / desligar o som",
-        "Setas < e >      sensibilidade do mouse",
-        "F                tela cheia",
-        "Esc              sair",
-        "",
-        "Pressione ENTER para comecar",
-    };
+    }, x, y - 2.5f*lineheight);
+    y = DrawControls(window, screen.settings, x, y);
+    y = PrintLines(window, { "", "Pressione ENTER para comecar, ou Esc para sair", "" }, x, y);
 
-    const float lineheight = TextRendering_LineHeight(window);
-    const float x = -0.9f;
-    float y = 0.5f;
-
-    TextRendering_PrintString(window, GAME_TITLE, x, y, 1.6f);
-    y -= 2.5f*lineheight;
-
-    for (const char* line : lines)
-    {
-        TextRendering_PrintString(window, line, x, y);
-        y -= 1.4f*lineheight;
-    }
-
-    y -= lineheight;
-    TextRendering_PrintString(window, DescribeSettings(screen.settings), x, y);
     if (screen.record > 0)
     {
-        TextRendering_PrintString(window, "Recorde: " + std::to_string(screen.record), x, y - 2.0f*lineheight, 1.3f);
+        TextRendering_PrintString(window, "Recorde: " + std::to_string(screen.record), x, y, 1.3f);
     }
+}
+
+// Pausa: a partida fica ao fundo, escurecida
+static void DrawPauseScreen(GLFWwindow* window, const Screen& screen)
+{
+    int width, height;
+    glfwGetWindowSize(window, &width, &height);
+    BeginShapes(width, height);
+    DrawRectangle(0.0f, 0.0f, width, height, Color(0.0f, 0.0f, 0.0f, 0.65f));
+    EndShapes();
+
+    const float lineheight = TextRendering_LineHeight(window);
+    PrintCentered(window, "Pausado", 0.4f, 2.5f);
+
+    // Bloco alinhado à esquerda, com umas 42 letras de largura
+    const float x = -21*TextRendering_CharWidth(window);
+    const float y = DrawControls(window, screen.settings, x, 0.4f - 4.0f*lineheight);
+    PrintCentered(window, "P ou ENTER para continuar, Esc para sair", y - 1.5f*lineheight, 1.2f);
 }
 
 static const char* GameOverMessage(GameOver reason)
@@ -197,7 +218,12 @@ void DrawHUD(GLFWwindow* window, const Game& game, const Screen& screen, const g
         return;
     }
 
-    if (player.state)
+    if (screen.paused)
+    {
+        DrawPauseScreen(window, screen);
+        DrawCounters(window, player);
+    }
+    else if (player.state)
     {
         DrawAlerts(window, game, scene_to_screen);
 
@@ -213,10 +239,5 @@ void DrawHUD(GLFWwindow* window, const Game& game, const Screen& screen, const g
     else
     {
         DrawGameOver(window, player, screen);
-    }
-
-    if (screen.paused)
-    {
-        TextRendering_PrintString(window, "Pausado", -1.0f, 1.0f - lineheight);
     }
 }

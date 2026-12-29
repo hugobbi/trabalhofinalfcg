@@ -27,18 +27,20 @@ Você começa com 8 tiros e guarda até 20. Quem fica sem nenhum ganha um a cada
 
 | Entrada | Ação |
 |---|---|
-| Enter | Começar ou jogar de novo |
+| Enter | Começar, continuar ou jogar de novo |
 | Mouse | Olhar |
 | Botão esquerdo | Atirar |
 | W, A, S, D | Mover |
 | Shift e Ctrl esquerdos | Subir e descer |
-| P | Pausar |
+| P ou Esc | Pausar |
 | M | Ligar ou desligar o som |
 | Setas para os lados | Ajustar a sensibilidade do mouse |
 | F | Tela cheia ou janela |
 | H | Mostrar ou esconder os quadros por segundo |
 | R | Recarregar os shaders |
-| Esc | Sair |
+| Esc, fora da partida ou na pausa | Sair |
+
+A partida pausa sozinha quando você passa para outra janela.
 
 ## Compilar e rodar
 
