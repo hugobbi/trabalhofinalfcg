@@ -49,6 +49,18 @@ out vec4 color;
 #define M_PI   3.14159265358979323846
 #define M_PI_2 1.57079632679489661923
 
+// Amostra uma textura com projeção esférica. Na emenda, U salta de 1 para 0.
+// Sem corrigir as derivadas, a GPU escolhe um mipmap borrado demais naquela
+// coluna, e aparece uma linha na superfície.
+vec4 textura_esferica(sampler2D imagem, vec2 uv)
+{
+    vec2 dx = dFdx(uv);
+    vec2 dy = dFdy(uv);
+    dx.x -= round(dx.x);
+    dy.x -= round(dy.x);
+    return textureGrad(imagem, uv, dx, dy);
+}
+
 void main()
 {
     // Obtemos a posição da câmera utilizando a inversa da matriz que define o
@@ -118,7 +130,7 @@ void main()
         U = (theta + M_PI) / (2*M_PI);
         V = (phi + M_PI_2) / M_PI;
 
-        color = texture(skybox, vec2(U, V));
+        color = textura_esferica(skybox, vec2(U, V));
     }
     else if (object_id == LASER)
     {
@@ -128,14 +140,14 @@ void main()
     {
         if (object_id == EARTH)
         {
-            vec3 Kd0 = texture(earth_day, vec2(U,V)).rgb; // Refletância difusa
+            vec3 Kd0 = textura_esferica(earth_day, vec2(U,V)).rgb; // Refletância difusa
 
             float lambert = max(0,dot(n,l));
             float intensity_night_lights = 700.0;
             if (lambert == 0)
-                Kd0 += intensity_night_lights*texture(earth_night, vec2(U,V)).rgb; // adiciona luz das cidades
+                Kd0 += intensity_night_lights*textura_esferica(earth_night, vec2(U,V)).rgb; // adiciona luz das cidades
             float instensity_clouds = 5.0;
-            Kd0 += instensity_clouds*texture(earth_clouds, vec2(U,V)).rgb; // adiciona nuvens
+            Kd0 += instensity_clouds*textura_esferica(earth_clouds, vec2(U,V)).rgb; // adiciona nuvens
             vec3 lambert_diffuse_term = Kd0*I*(lambert+0.001);
             
             color.rgb = lambert_diffuse_term;
@@ -143,7 +155,7 @@ void main()
         }
         else if (object_id == ASTEROID)
         {
-            vec3 Kd0 = texture(asteroid, vec2(U,V)).rgb;
+            vec3 Kd0 = textura_esferica(asteroid, vec2(U,V)).rgb;
             vec3 Ks = vec3(0.2, 0.2, 0.2);
             vec3 Ka = vec3(0.0, 0.0, 0.0);
             float q = 32.0;
