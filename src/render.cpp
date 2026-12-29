@@ -1,5 +1,7 @@
 #define _USE_MATH_DEFINES // M_PI não existe em todo compilador sem isto
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
 
 #include <glad/glad.h>
 #include <glm/mat4x4.hpp>
@@ -55,9 +57,20 @@ static const GLuint g_num_textures = sizeof(g_textures) / sizeof(g_textures[0]);
 
 void LoadShaders()
 {
+    const GLuint program_id = LoadGpuProgram("src/shader_vertex.glsl", "src/shader_fragment.glsl");
+    if (program_id == 0)
+    {
+        // Com o jogo aberto, continua com os shaders que já funcionavam
+        if (g_program_id == 0)
+        {
+            std::exit(EXIT_FAILURE);
+        }
+        return;
+    }
+
     // glDeleteProgram() ignora o zero da primeira vez
     glDeleteProgram(g_program_id);
-    g_program_id = LoadGpuProgram("src/shader_vertex.glsl", "src/shader_fragment.glsl");
+    g_program_id = program_id;
 
     g_model_uniform      = glGetUniformLocation(g_program_id, "model");
     g_view_uniform       = glGetUniformLocation(g_program_id, "view");
@@ -73,6 +86,7 @@ void LoadShaders()
         glUniform1i(glGetUniformLocation(g_program_id, g_textures[i].uniform), i);
     }
     glUseProgram(0);
+    printf("Shaders carregados.\n");
 }
 
 // =========================

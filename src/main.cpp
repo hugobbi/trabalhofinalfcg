@@ -92,7 +92,6 @@ static void HandleEvents(const Controls& controls, Game* game, Screen* screen)
     if (controls.reloadShaders)
     {
         LoadShaders();
-        printf("Shaders recarregados!\n");
     }
 
     if (controls.pause)

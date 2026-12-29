@@ -56,6 +56,8 @@ GLuint CreateGpuProgram(GLuint vertex_shader_id, GLuint fragment_shader_id)
         std::vector<GLchar> log(log_length);
         glGetProgramInfoLog(program_id, log_length, NULL, log.data());
         PrintLog("ERROR: OpenGL linking of program failed.", log);
+        glDeleteProgram(program_id);
+        program_id = 0;
     }
 
     // Depois da linkagem, o programa já tem a sua cópia dos shaders

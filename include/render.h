@@ -21,7 +21,8 @@ struct Screen
 // Carrega shaders, texturas e modelos. Chame uma vez, depois de abrir a janela.
 void LoadGraphics();
 
-// Lê os shaders de novo, para testar mudanças neles com o jogo aberto
+// Lê os shaders de novo, para testar mudanças neles com o jogo aberto. Se os
+// novos tiverem erro, mostra no terminal e continua com os anteriores.
 void LoadShaders();
 
 // Tamanho dos modelos, que as regras usam nas colisões
