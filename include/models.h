@@ -18,7 +18,8 @@ struct ObjModel
     std::vector<tinyobj::material_t> materials;
 };
 
-// Lê um arquivo ".obj". Encerra o programa se não conseguir.
+// Lê um arquivo ".obj", com o caminho a partir da pasta do projeto. Encerra o
+// programa se não conseguir.
 ObjModel LoadObjModel(const char* filename);
 
 // Gera uma esfera de raio 1 centrada na origem, dividida em meridianos (fatias

@@ -4,6 +4,7 @@
 #include <sstream>
 #include <vector>
 
+#include "files.h"
 #include "shaders.h"
 
 // =========================
@@ -70,7 +71,7 @@ GLuint CreateGpuProgram(GLuint vertex_shader_id, GLuint fragment_shader_id)
 
 static std::string ReadTextFile(const char* filename)
 {
-    std::ifstream file(filename);
+    std::ifstream file(ProjectFile(filename).c_str());
     if (!file)
     {
         fprintf(stderr, "ERROR: Cannot open file \"%s\".\n", filename);

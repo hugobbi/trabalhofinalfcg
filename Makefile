@@ -63,9 +63,8 @@ obj/$(SO)/%.c.o: src/%.c Makefile
 # Dependências geradas pelo compilador (-MMD): mudar um .h recompila quem o usa
 -include $(OBJETOS:.o=.d)
 
-# O jogo procura data/ e src/*.glsl a partir de bin/<sistema>/
 run: $(PROGRAMA)
-	cd $(dir $(PROGRAMA)) && ./main
+	./$(PROGRAMA)
 
 teste: obj/$(SO)/testes
 	./$<

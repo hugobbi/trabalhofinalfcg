@@ -12,5 +12,6 @@ GLuint CompileShader(GLenum type, const std::string& source, const std::string& 
 // Junta um Vertex Shader e um Fragment Shader em um programa de GPU
 GLuint CreateGpuProgram(GLuint vertex_shader_id, GLuint fragment_shader_id);
 
-// Faz tudo a partir de dois arquivos GLSL
+// Faz tudo a partir de dois arquivos GLSL, com os caminhos a partir da pasta do
+// projeto
 GLuint LoadGpuProgram(const char* vertex_filename, const char* fragment_filename);

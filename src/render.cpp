@@ -39,12 +39,12 @@ struct TextureFile
 };
 
 static const TextureFile g_textures[] = {
-    { "earth_day",    "../../data/earth/tc-earth_daymap_surface.jpg" },
-    { "earth_night",  "../../data/earth/tc-earth_nightmap_citylights.gif" },
-    { "earth_clouds", "../../data/earth/2k_earth_clouds.jpg" },
-    { "skybox",       "../../data/skybox/8k_stars_milky_way.jpg" },
-    { "asteroid",     "../../data/asteroids/2k_haumea_fictional.jpg" },
-    { "cow",          "../../data/cow/aguaviva.jpg" },
+    { "earth_day",    "data/earth/tc-earth_daymap_surface.jpg" },
+    { "earth_night",  "data/earth/tc-earth_nightmap_citylights.gif" },
+    { "earth_clouds", "data/earth/2k_earth_clouds.jpg" },
+    { "skybox",       "data/skybox/8k_stars_milky_way.jpg" },
+    { "asteroid",     "data/asteroids/2k_haumea_fictional.jpg" },
+    { "cow",          "data/cow/aguaviva.jpg" },
 };
 
 static const GLuint g_num_textures = sizeof(g_textures) / sizeof(g_textures[0]);
@@ -53,7 +53,7 @@ void LoadShaders()
 {
     // glDeleteProgram() ignora o zero da primeira vez
     glDeleteProgram(g_program_id);
-    g_program_id = LoadGpuProgram("../../src/shader_vertex.glsl", "../../src/shader_fragment.glsl");
+    g_program_id = LoadGpuProgram("src/shader_vertex.glsl", "src/shader_fragment.glsl");
 
     g_model_uniform      = glGetUniformLocation(g_program_id, "model");
     g_view_uniform       = glGetUniformLocation(g_program_id, "view");
@@ -107,9 +107,9 @@ void LoadGraphics()
 
     g_sphere   = UploadMesh(CreateSphere(96, 48));
     g_square   = UploadMesh(CreateSquare());
-    g_cube     = LoadMesh("../../data/3d_models/cubemap.obj");
-    g_asteroid = LoadMesh("../../data/3d_models/asteroid.obj");
-    g_cow      = LoadMesh("../../data/3d_models/cow.obj");
+    g_cube     = LoadMesh("data/3d_models/cubemap.obj");
+    g_asteroid = LoadMesh("data/3d_models/asteroid.obj");
+    g_cow      = LoadMesh("data/3d_models/cow.obj");
 
     // Z-buffer, o antialiasing pedido na criação da janela e Backface Culling
     glEnable(GL_DEPTH_TEST);

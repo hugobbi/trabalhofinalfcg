@@ -9,6 +9,7 @@
 
 #include <glm/vec4.hpp>
 
+#include "files.h"
 #include "matrices.h"
 #include "models.h"
 
@@ -23,7 +24,8 @@ ObjModel LoadObjModel(const char* filename)
     // Veja https://github.com/tinyobjloader/tinyobjloader
     ObjModel model;
     std::string error;
-    bool ok = tinyobj::LoadObj(&model.attrib, &model.shapes, &model.materials, &error, filename);
+    bool ok = tinyobj::LoadObj(&model.attrib, &model.shapes, &model.materials, &error,
+                               ProjectFile(filename).c_str());
     if (!error.empty())
     {
         fprintf(stderr, "\n%s\n", error.c_str());

@@ -3,6 +3,7 @@
 
 #include <stb_image.h>
 
+#include "files.h"
 #include "textures.h"
 
 void LoadTextureImage(const char* filename, GLuint textureunit)
@@ -14,7 +15,7 @@ void LoadTextureImage(const char* filename, GLuint textureunit)
     int width;
     int height;
     int channels;
-    unsigned char* data = stbi_load(filename, &width, &height, &channels, 3);
+    unsigned char* data = stbi_load(ProjectFile(filename).c_str(), &width, &height, &channels, 3);
     if (data == NULL)
     {
         fprintf(stderr, "ERROR: Cannot open image file \"%s\".\n", filename);

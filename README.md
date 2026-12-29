@@ -101,6 +101,7 @@ src/models.cpp          leitura dos .obj, esfera e normais
 src/meshes.cpp          envio dos modelos para a placa de vídeo
 src/textures.cpp        carregamento das imagens
 src/shaders.cpp         compilação dos shaders
+src/files.cpp           caminho dos arquivos do projeto
 src/*.glsl              shaders, lidos quando o jogo abre
 testes/                 testes das regras (make teste)
 data/                   modelos e texturas
