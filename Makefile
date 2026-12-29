@@ -2,7 +2,7 @@
 #
 #   make          compila para o sistema em uso
 #   make run      compila e abre o jogo
-#   make teste    testa colisões, curva de Bézier e fim de jogo, sem janela
+#   make teste    testa as regras do jogo, sem abrir janela
 #   make clean    apaga o que foi compilado
 #
 #   make tag V=0.0.0.2   marca a versão (precisa estar no CHANGELOG)
@@ -65,7 +65,7 @@ run: $(PROGRAMA)
 teste: obj/$(SO)/testes
 	./$<
 
-obj/$(SO)/testes: testes/testes.cpp $(filter %/collisions.cpp.o %/scene.cpp.o,$(OBJETOS))
+obj/$(SO)/testes: testes/testes.cpp $(filter %/collisions.cpp.o %/scene.cpp.o %/game.cpp.o,$(OBJETOS))
 	$(CXX) -Iinclude $(CXXFLAGS) -o $@ $^
 
 clean:

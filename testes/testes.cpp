@@ -5,6 +5,7 @@
 #include <cstdio>
 
 #include "collisions.h"
+#include "game.h"
 #include "scene.h"
 
 static int g_falhas = 0;
@@ -116,6 +117,91 @@ static void testaFimDeJogo()
     confere(jogador.gameOver == GameOver::PlayerHit, "fim de jogo: vale o primeiro motivo");
 }
 
+// Partida nova, com limites de modelo parecidos com os reais
+static Game partidaNova()
+{
+    Game jogo;
+    jogo.asteroidBounds = { glm::vec3(0.12f, 0.10f, 0.15f), glm::vec3(-0.12f, -0.10f, -0.15f) };
+    jogo.cowBounds = { glm::vec3(1.0f, 0.61f, 0.32f), glm::vec3(-1.0f, -0.61f, -0.32f) };
+    resetGame(&jogo);
+    return jogo;
+}
+
+static PlayerInput semComandos()
+{
+    PlayerInput entrada = {};
+    entrada.view = glm::vec4(0.0f, 0.0f, 1.0f, 0.0f);
+    return entrada;
+}
+
+static void testaMovimento()
+{
+    const float dt = 0.1f;
+    const glm::vec4 inicio = partidaNova().player.geometry.position;
+
+    Game reto = partidaNova();
+    PlayerInput entrada = semComandos();
+    entrada.forward = true;
+    updateGame(&reto, entrada, dt, 0.0f);
+    const float passo = glm::length(reto.player.geometry.position - inicio);
+    confere(std::fabs(passo - PLAYER_SPEED*dt) < 1e-5f, "movimento: anda na velocidade do jogador");
+
+    Game diagonal = partidaNova();
+    entrada.right = true;
+    updateGame(&diagonal, entrada, dt, 0.0f);
+    confere(std::fabs(glm::length(diagonal.player.geometry.position - inicio) - passo) < 1e-5f, "movimento: a diagonal tem a mesma velocidade");
+
+    Game oposto = partidaNova();
+    entrada = semComandos();
+    entrada.left = entrada.right = true;
+    updateGame(&oposto, entrada, dt, 0.0f);
+    confere(glm::length(oposto.player.geometry.position - inicio) < 1e-6f, "movimento: teclas opostas se anulam");
+
+    // Da posição inicial, andar na direção da Terra acaba parando antes dela
+    Game contraTerra = partidaNova();
+    entrada = semComandos();
+    entrada.forward = true;
+    entrada.view = glm::normalize(ORIGIN - inicio);
+    for (int i = 0; i < 100; i++)
+        updateGame(&contraTerra, entrada, dt, 0.0f);
+    confere(!rectangleSphereCollision(contraTerra.player.geometry, contraTerra.scene.earth.geometry), "movimento: não entra na Terra");
+}
+
+static void testaTiro()
+{
+    const float dt = 1.0f/60;
+    Game jogo = partidaNova();
+    const glm::vec4 posicao = jogo.player.geometry.position + glm::vec4(0.0f, 0.0f, 5.0f, 0.0f);
+    createAsteroid(&jogo.scene, posicao, jogo.asteroidBounds.max, jogo.asteroidBounds.min);
+
+    PlayerInput entrada = semComandos();
+    entrada.shoot = true;
+    updateGame(&jogo, entrada, dt, 0.0f);
+    confere(jogo.scene.asteroids.empty() && jogo.player.asteroids_destroyed == 1, "tiro: destrói o asteroide na mira");
+    confere(jogo.player.ammo == INITIAL_AMMO - 1 + AMMO_PER_ASTEROID, "tiro: gasta uma munição e ganha a do asteroide");
+
+    updateGame(&jogo, entrada, dt, 0.0f);
+    confere(jogo.player.ammo == INITIAL_AMMO - 1 + AMMO_PER_ASTEROID, "tiro: segurar o botão não atira de novo");
+
+    Game terra = partidaNova();
+    entrada.view = glm::normalize(ORIGIN - terra.player.geometry.position);
+    updateGame(&terra, entrada, dt, 0.0f);
+    confere(terra.player.gameOver == GameOver::EarthShot, "tiro: acertar a Terra encerra o jogo");
+}
+
+static void testaPartidaSemJogar()
+{
+    Game jogo = partidaNova();
+    const float dt = 1.0f/60;
+    for (int quadro = 0; quadro < 60*60; quadro++)
+        updateGame(&jogo, semComandos(), dt, quadro*dt);
+    confere(jogo.player.gameOver == GameOver::EarthDestroyed, "partida: sem defesa, a Terra é destruída");
+    confere(jogo.scene.asteroids.size() <= ASTEROID_MAX_NUM, "partida: respeita o limite de asteroides");
+
+    resetGame(&jogo);
+    confere(jogo.player.state && jogo.player.ammo == INITIAL_AMMO && jogo.scene.asteroids.empty() && jogo.scene.cows.empty(), "partida: recomeça do zero");
+}
+
 int main()
 {
     testaCaixaEsfera();
@@ -123,6 +209,9 @@ int main()
     testaRaios();
     testaBezier();
     testaFimDeJogo();
+    testaMovimento();
+    testaTiro();
+    testaPartidaSemJogar();
 
     printf("%d de %d testes passaram\n", g_total - g_falhas, g_total);
     return g_falhas == 0 ? 0 : 1;
