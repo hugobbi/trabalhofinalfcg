@@ -138,6 +138,7 @@ struct Asteroid
 struct Cow
 {
     AABB geometry;
+    glm::vec3 halfSize; // metade do tamanho do modelo, sem rotação
     int obj_id;
     float speed;
     float t;
@@ -172,4 +173,11 @@ void createAsteroid(Scene* scene, glm::vec4 position, glm::vec3 bboxmax, glm::ve
 void createCow(Scene* scene, glm::vec3 bboxmax, glm::vec3 bboxmin, float z_rand);
 void createExplosion(Scene* scene, glm::vec4 position, float size, float duration, int piece_id);
 glm::vec4 calculateCowPositionBezier(Cow cow);
+
+// Rotação que vira a vaca para onde ela anda, com as patas para baixo
+glm::mat4 calculateCowOrientation(const Cow& cow);
+
+// Atualiza a posição da vaca e a caixa que a envolve já virada
+void placeCow(Cow* cow);
+
 void endGame(Player* player, GameOver reason);

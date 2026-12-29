@@ -310,7 +310,7 @@ static void updateCows(Game* game, float deltaT)
     for (auto cow = scene.cows.begin(); cow != scene.cows.end(); )
     {
         cow->t += cow->speed * deltaT;
-        cow->geometry.position = calculateCowPositionBezier(*cow);
+        placeCow(&*cow);
 
         if (rectangleRectangleCollision(cow->geometry, game->player.geometry)) // vaca atinge jogador
         {

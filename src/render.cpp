@@ -259,7 +259,7 @@ static void DrawAsteroid(const Asteroid& asteroid, float now)
 
 static void DrawCow(const Cow& cow)
 {
-    DrawObject(g_cow, cow.obj_id, TranslateTo(cow.geometry.position) * Matrix_Rotate_Y(M_PI));
+    DrawObject(g_cow, cow.obj_id, TranslateTo(cow.geometry.position) * calculateCowOrientation(cow));
 }
 
 // Pedaços que se espalham em todas as direções, freando, até sumir. A posição de

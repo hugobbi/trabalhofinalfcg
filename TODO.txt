@@ -1,11 +1,5 @@
 == TODO ==
 
-# JOGO
-
-# VISUAL
-- skybox sem a distorcao da projecao esferica perto dos polos []
-- vaca virada para onde anda [] -> usar a tangente da curva de Bezier
-
 # PROJETO
 - testar no Debian e no Fedora []
 - voltar a compilar no Windows, pelo Makefile []

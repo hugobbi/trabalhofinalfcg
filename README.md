@@ -89,11 +89,12 @@ O jogo foi testado em um Mac com chip M2. Falta testar no Debian e no Fedora.
 | Texturas com projeção esférica | Terra (dia, noite e nuvens), céu e asteroides | `shader_fragment.glsl` |
 | Textura com projeção planar | Vaca | `shader_vertex.glsl` |
 | Curva de Bézier cúbica | Trajetória da vaca | `calculateCowPositionBezier`, em `scene.cpp` |
+| Derivada da curva e mudança de base | Vaca virada para onde anda | `calculateCowOrientation`, em `scene.cpp` |
 | Intersecção caixa-esfera | Jogador, asteroide e vaca com a Terra | `collisions.cpp` |
 | Intersecção caixa-caixa | Asteroide e vaca com o jogador | `collisions.cpp` |
 | Intersecção raio-caixa | Laser com asteroide e vaca | `collisions.cpp` |
 | Intersecção raio-esfera | Laser com a Terra | `collisions.cpp` |
-| Transparência aditiva (blending) | Clarão das explosões | `DrawExplosions`, em `render.cpp` |
+| Transparência aditiva (blending) | Clarão das explosões e brilho em volta da Terra | `DrawFlash` e `DrawAtmosphere`, em `render.cpp` |
 | Animação por tempo decorrido | Tudo que se move | `updateGame`, em `game.cpp` |
 
 ## Organização

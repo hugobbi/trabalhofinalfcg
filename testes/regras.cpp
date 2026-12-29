@@ -4,6 +4,8 @@
 
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
+#include <glm/common.hpp>
+#include <glm/vector_relational.hpp>
 
 #include "collisions.h"
 #include "confere.h"
@@ -53,6 +55,31 @@ static void testaBezier()
     const glm::vec4 bernstein = a*a*a*vaca.bezierPoints[0] + 3*a*a*b*vaca.bezierPoints[1]
                               + 3*a*b*b*vaca.bezierPoints[2] + b*b*b*vaca.bezierPoints[3];
     confere(glm::length(calculateCowPositionBezier(vaca) - bernstein) < 1e-4f, "bezier: igual à forma de Bernstein");
+
+    // O focinho, no eixo X do modelo, aponta para onde a vaca vai logo depois
+    bool aponta = true, emPe = true, cabe = true;
+    for (float t = 0.0f; t < 0.99f; t += 0.05f)
+    {
+        vaca.t = t;
+        placeCow(&vaca);
+        const glm::mat4 rotacao = calculateCowOrientation(vaca);
+        Cow depois = vaca;
+        depois.t += 0.001f;
+        const glm::vec4 rumo = glm::normalize(calculateCowPositionBezier(depois) - vaca.geometry.position);
+        aponta = aponta && glm::dot(rotacao * glm::vec4(1.0f, 0.0f, 0.0f, 0.0f), rumo) > 0.999f;
+        emPe = emPe && (rotacao * glm::vec4(0.0f, 1.0f, 0.0f, 0.0f)).y > 0.0f;
+
+        // As oito quinas do modelo virado ficam dentro da caixa de colisão
+        for (int quina = 0; quina < 8; ++quina)
+        {
+            const glm::vec3 sinal(quina & 1 ? 1 : -1, quina & 2 ? 1 : -1, quina & 4 ? 1 : -1);
+            const glm::vec3 ponto = glm::vec3(rotacao * glm::vec4(sinal * vaca.halfSize, 0.0f));
+            cabe = cabe && glm::all(glm::lessThanEqual(glm::abs(ponto), vaca.geometry.bboxmax + 1e-4f));
+        }
+    }
+    confere(aponta, "vaca: virada para onde anda");
+    confere(emPe, "vaca: nunca de cabeça para baixo");
+    confere(cabe, "vaca: a caixa de colisão acompanha a rotação");
 }
 
 static void testaFimDeJogo()
