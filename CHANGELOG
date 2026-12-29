@@ -1,5 +1,16 @@
 CHANGELOG
 
+versao 0.0.0.7 - 29/dez/26 - Lucas C. Machado
+- some a linha tracejada na emenda das texturas da Terra e dos
+  asteroides
+- contornos lisos: antialiasing de 4 amostras e Terra com 9024
+  triangulos em vez de 960, gerada por codigo
+- cada asteroide gira do seu jeito
+- texto da tela desenhado em uma chamada por frase, compilacao com -O2
+  e sincronia vertical
+
+===============================================
+
 versao 0.0.0.6 - 29/dez/26 - Lucas C. Machado
 - entrada, regras e desenho separados: as regras ficam em game.cpp e
   nao dependem de janela; main() cai de 562 para 158 linhas
