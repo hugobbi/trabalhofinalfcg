@@ -52,11 +52,11 @@ $(PROGRAMA): $(OBJETOS)
 	@mkdir -p $(@D)
 	$(CXX) -o $@ $^ $(LIBS)
 
-obj/$(SO)/%.cpp.o: src/%.cpp
+obj/$(SO)/%.cpp.o: src/%.cpp Makefile
 	@mkdir -p $(@D)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c -o $@ $<
 
-obj/$(SO)/%.c.o: src/%.c
+obj/$(SO)/%.c.o: src/%.c Makefile
 	@mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c -o $@ $<
 
