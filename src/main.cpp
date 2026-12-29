@@ -15,6 +15,7 @@
 
 #include "game.h"
 #include "hud.h"
+#include "matrices.h"
 #include "record.h"
 #include "render.h"
 #include "textrendering.h"
@@ -41,14 +42,27 @@ static void StartMatch(Game* game, Screen* screen)
     screen->paused = false;
 }
 
-// Ao fim da partida, guarda a pontuação se ela bater o recorde
-static void FinishMatch(const Player& player, Screen* screen)
+// Leva a câmera look-at para o lado da Terra onde aconteceu a última explosão
+static void LookAtImpact(const Game& game, Screen* screen)
 {
-    screen->newRecord = player.score > screen->record;
+    const glm::vec4 impact = game.scene.explosions.back().position - game.scene.earth.geometry.position;
+    screen->cameraTheta = std::atan2(impact.x, impact.z) + 0.35f;
+    screen->cameraPhi = std::asin(impact.y / norm(impact)) - 0.45f;
+}
+
+// Fim da partida: guarda a pontuação, se ela bater o recorde, e mostra o estrago
+static void FinishMatch(const Game& game, Screen* screen)
+{
+    screen->newRecord = game.player.score > screen->record;
     if (screen->newRecord)
     {
-        screen->record = player.score;
+        screen->record = game.player.score;
         SaveRecord(RECORD_FILE, screen->record);
+    }
+
+    if (game.player.gameOver == GameOver::EarthDestroyed || game.player.gameOver == GameOver::EarthShot)
+    {
+        LookAtImpact(game, screen);
     }
 }
 
@@ -133,7 +147,7 @@ static void RunFrame(GLFWwindow* window, Controls* controls, Game* game, Screen*
         updateGame(game, ReadInput(*controls, *screen), delta_t);
         if (was_playing && !game->player.state)
         {
-            FinishMatch(game->player, screen);
+            FinishMatch(*game, screen);
         }
     }
     ClearEvents(controls);

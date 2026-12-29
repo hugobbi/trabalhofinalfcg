@@ -51,6 +51,17 @@ void createCow(Scene* scene, glm::vec3 bboxmax, glm::vec3 bboxmin, float z_rand)
     scene->cows.push_back(cow);
 }
 
+void createExplosion(Scene* scene, glm::vec4 position, float size, float duration, int piece_id)
+{
+    Explosion explosion;
+    explosion.position = position;
+    explosion.size = size;
+    explosion.age = 0.0f;
+    explosion.duration = duration;
+    explosion.piece_id = piece_id;
+    scene->explosions.push_back(explosion);
+}
+
 // =========================
 // Curva de Bézier
 // =========================

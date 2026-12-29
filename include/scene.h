@@ -15,6 +15,7 @@
 #define ASTEROID 3
 #define LASER 4
 #define COW 5
+#define EXPLOSION 6
 
 // =========================
 // Medidas e regras
@@ -50,6 +51,10 @@
 #define COW_SPEED 0.05
 #define COW_INTERVAL 15 // segundos entre uma vaca e a próxima
 #define LASER_SPEED 200
+
+#define EXPLOSION_DURATION 0.8f       // segundos
+#define EARTH_EXPLOSION_DURATION 2.5f // a do fim de jogo é mais lenta
+
 #define ASTEROID_MAX_SPIN 0.8 // radianos por segundo
 
 // =========================
@@ -138,11 +143,22 @@ struct Cow
     glm::vec4 bezierPoints[4];
 };
 
+// Um clarão e pedaços que se espalham. Só existe para ser vista: não atinge nada.
+struct Explosion
+{
+    glm::vec4 position;
+    float size;     // até onde os pedaços chegam
+    float age;      // segundos desde o começo
+    float duration;
+    int piece_id;   // aparência dos pedaços: ASTEROID ou COW
+};
+
 struct Scene
 {
     std::vector<Asteroid> asteroids;
     std::vector<Laser> lasers;
     std::vector<Cow> cows;
+    std::vector<Explosion> explosions;
     Earth earth;
 };
 
@@ -153,5 +169,6 @@ struct Scene
 void createLaser(Scene* scene, Player player);
 void createAsteroid(Scene* scene, glm::vec4 position, glm::vec3 bboxmax, glm::vec3 bboxmin, float speed);
 void createCow(Scene* scene, glm::vec3 bboxmax, glm::vec3 bboxmin, float z_rand);
+void createExplosion(Scene* scene, glm::vec4 position, float size, float duration, int piece_id);
 glm::vec4 calculateCowPositionBezier(Cow cow);
 void endGame(Player* player, GameOver reason);

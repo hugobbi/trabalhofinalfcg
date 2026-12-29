@@ -15,7 +15,10 @@
 #include "textures.h"
 
 #define CAMERA_DISTANCE 2.5f // da câmera look-at ao centro da Terra
+#define CAMERA_CLEARANCE 0.7f // mais perto que isto, um asteroide taparia a tela
+#define WORLD_UP glm::vec4(0.0f, 1.0f, 0.0f, 0.0f) // para onde fica o "céu"
 #define CROSSHAIR_SIZE 5     // em pixels
+#define EXPLOSION_PIECES 14
 
 // =========================
 // Shaders
@@ -30,6 +33,7 @@ static GLint g_projection_uniform;
 static GLint g_object_id_uniform;
 static GLint g_bbox_min_uniform;
 static GLint g_bbox_max_uniform;
+static GLint g_progress_uniform;
 
 // Cada textura ocupa a unidade da GPU com o número da sua linha nesta tabela
 struct TextureFile
@@ -61,6 +65,7 @@ void LoadShaders()
     g_object_id_uniform  = glGetUniformLocation(g_program_id, "object_id");
     g_bbox_min_uniform   = glGetUniformLocation(g_program_id, "bbox_min");
     g_bbox_max_uniform   = glGetUniformLocation(g_program_id, "bbox_max");
+    g_progress_uniform   = glGetUniformLocation(g_program_id, "progress");
 
     glUseProgram(g_program_id);
     for (GLuint i = 0; i < g_num_textures; ++i)
@@ -142,14 +147,21 @@ static bool FreeCamera(const Game& game, const Screen& screen)
     return screen.started && game.player.state;
 }
 
-// Câmera livre, nos olhos do jogador, ou look-at, em volta da Terra
-static glm::mat4 CameraView(const Game& game, const Screen& screen, float now)
+struct Camera
 {
-    const glm::vec4 world_up = glm::vec4(0.0f, 1.0f, 0.0f, 0.0f); // para onde fica o "céu"
+    glm::vec4 position;
+    glm::vec4 view; // direção para onde aponta
+};
 
+// Câmera livre, nos olhos do jogador, ou look-at, em volta da Terra
+static Camera CurrentCamera(const Game& game, const Screen& screen, float now)
+{
+    Camera camera;
     if (FreeCamera(game, screen))
     {
-        return Matrix_Camera_View(game.player.geometry.position, game.player.direction, world_up);
+        camera.position = game.player.geometry.position;
+        camera.view = game.player.direction;
+        return camera;
     }
 
     // Na tela inicial, a câmera gira sozinha e fica mais afastada. No fim de
@@ -161,17 +173,18 @@ static glm::mat4 CameraView(const Game& game, const Screen& screen, float now)
     float z = r*cos(phi)*cos(theta);
     float x = r*cos(phi)*sin(theta);
 
-    glm::vec4 camera_position = glm::vec4(x, y, z, 1.0f);
+    camera.position = glm::vec4(x, y, z, 1.0f);
     glm::vec4 look_at = game.scene.earth.geometry.position;
 
     // Na tela inicial, mira à esquerda da Terra para abrir espaço ao texto
     if (!screen.started)
     {
-        glm::vec4 right = crossproduct(look_at - camera_position, world_up);
+        glm::vec4 right = crossproduct(look_at - camera.position, WORLD_UP);
         look_at += -1.3f * right / norm(right);
     }
 
-    return Matrix_Camera_View(camera_position, look_at - camera_position, world_up);
+    camera.view = look_at - camera.position;
+    return camera;
 }
 
 // =========================
@@ -234,6 +247,60 @@ static void DrawCow(const Cow& cow)
     DrawObject(g_cow, cow.obj_id, TranslateTo(cow.geometry.position) * Matrix_Rotate_Y(M_PI));
 }
 
+// Pedaços que se espalham em todas as direções, freando, até sumir. A posição de
+// cada um depende só da idade da explosão, então não é preciso guardá-los.
+static void DrawPieces(const Explosion& explosion)
+{
+    const float progress = explosion.age / explosion.duration;
+    const float distance = explosion.size * (1.0f - (1.0f - progress)*(1.0f - progress));
+    const float scale = 0.6f * explosion.size * (1.0f - progress);
+
+    for (int i = 0; i < EXPLOSION_PIECES; ++i)
+    {
+        // Espiral que distribui os pedaços por igual em uma esfera
+        const float y = 1.0f - 2.0f*(i + 0.5f)/EXPLOSION_PIECES;
+        const float radius = std::sqrt(1.0f - y*y);
+        const float angle = 2.4f*i;
+        const glm::vec4 direction = glm::vec4(radius*std::cos(angle), y, radius*std::sin(angle), 0.0f);
+
+        // Uns vão mais longe que outros
+        const float reach = 0.5f + 0.5f*(i % 3)/2.0f;
+        const float spin = 6.0f*explosion.age + i;
+        DrawObject(g_asteroid, explosion.piece_id, TranslateTo(explosion.position + distance*reach*direction)
+                                                 * Matrix_Rotate_X(spin)
+                                                 * Matrix_Rotate_Y(spin)
+                                                 * Matrix_Scale(scale, scale, scale));
+    }
+}
+
+// Clarão que cresce e se apaga. A cor se soma à do que está atrás.
+static void DrawFlash(const Explosion& explosion)
+{
+    const float progress = explosion.age / explosion.duration;
+    const float radius = 0.6f * explosion.size * std::sqrt(progress);
+    glUniform1f(g_progress_uniform, progress);
+    DrawObject(g_sphere, EXPLOSION, TranslateTo(explosion.position) * Matrix_Scale(radius, radius, radius));
+}
+
+static void DrawExplosions(const std::vector<Explosion>& explosions)
+{
+    for (const Explosion& explosion : explosions)
+    {
+        DrawPieces(explosion);
+    }
+
+    // Os clarões são transparentes: vêm depois de tudo e não escondem nada
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+    glDepthMask(GL_FALSE);
+    for (const Explosion& explosion : explosions)
+    {
+        DrawFlash(explosion);
+    }
+    glDepthMask(GL_TRUE);
+    glDisable(GL_BLEND);
+}
+
 // Vale para o jogo rodando, pausado ou encerrado. Com o jogo pausado, os
 // asteroides não andam, mas ainda giram.
 void DrawScene(const Game& game, const Screen& screen, float ratio, float now)
@@ -245,7 +312,8 @@ void DrawScene(const Game& game, const Screen& screen, float ratio, float now)
     const float nearplane = -0.01f;
     const float farplane = -25.0f;
     const float field_of_view = M_PI / 3.0f;
-    glm::mat4 view = CameraView(game, screen, now);
+    const Camera camera = CurrentCamera(game, screen, now);
+    glm::mat4 view = Matrix_Camera_View(camera.position, camera.view, WORLD_UP);
     glm::mat4 projection = Matrix_Perspective(field_of_view, ratio, nearplane, farplane);
     glUniformMatrix4fv(g_view_uniform, 1, GL_FALSE, glm::value_ptr(view));
     glUniformMatrix4fv(g_projection_uniform, 1, GL_FALSE, glm::value_ptr(projection));
@@ -258,12 +326,16 @@ void DrawScene(const Game& game, const Screen& screen, float ratio, float now)
     }
     for (const Asteroid& asteroid : game.scene.asteroids)
     {
-        DrawAsteroid(asteroid, now);
+        if (FreeCamera(game, screen) || calculateDistanceBetweenPoints(asteroid.geometry.position, camera.position) > CAMERA_CLEARANCE)
+        {
+            DrawAsteroid(asteroid, now);
+        }
     }
     for (const Cow& cow : game.scene.cows)
     {
         DrawCow(cow);
     }
+    DrawExplosions(game.scene.explosions);
 }
 
 void DrawCrosshair(int width, int height)

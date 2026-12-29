@@ -48,6 +48,38 @@ static void checkVictory(Game* game)
 }
 
 // =========================
+// Explosões
+// =========================
+
+// Algo atingiu a Terra perto do ponto dado: explode na superfície dela e
+// encerra a partida
+static void destroyEarth(Game* game, const glm::vec4& position, int piece_id, GameOver reason)
+{
+    const Sphere& earth = game->scene.earth.geometry;
+    const glm::vec4 outward = position - earth.position;
+    const glm::vec4 surface = earth.position + outward * (earth.radius / norm(outward));
+    createExplosion(&game->scene, surface, 0.9f, EARTH_EXPLOSION_DURATION, piece_id);
+    endGame(&game->player, reason);
+}
+
+static void updateExplosions(Game* game, float deltaT)
+{
+    std::vector<Explosion>& explosions = game->scene.explosions;
+    for (auto explosion = explosions.begin(); explosion != explosions.end(); )
+    {
+        explosion->age += deltaT;
+        if (explosion->age >= explosion->duration)
+        {
+            explosion = explosions.erase(explosion);
+        }
+        else
+        {
+            explosion++;
+        }
+    }
+}
+
+// =========================
 // Jogador
 // =========================
 
@@ -141,6 +173,7 @@ static void updateLasers(Game* game, float deltaT)
         {
             if (rayRectangleCollision(laser->geometry_collision, asteroid->geometry))
             {
+                createExplosion(&scene, asteroid->geometry.position, 0.7f, EXPLOSION_DURATION, ASTEROID);
                 asteroid = scene.asteroids.erase(asteroid);
                 player.asteroids_destroyed++;
                 reward(game, ASTEROID_POINTS, AMMO_PER_ASTEROID);
@@ -155,6 +188,7 @@ static void updateLasers(Game* game, float deltaT)
         {
             if (rayRectangleCollision(laser->geometry_collision, cow->geometry))
             {
+                createExplosion(&scene, cow->geometry.position, 2.0f, EXPLOSION_DURATION, COW);
                 cow = scene.cows.erase(cow);
                 player.cows_destroyed++;
                 reward(game, COW_POINTS, AMMO_PER_COW);
@@ -165,9 +199,10 @@ static void updateLasers(Game* game, float deltaT)
             }
         }
 
-        if (raySphereCollision(laser->geometry_collision, scene.earth.geometry)) // laser acerta Terra
+        glm::vec4 hit;
+        if (player.state && raySphereCollision(laser->geometry_collision, scene.earth.geometry, &hit)) // laser acerta Terra
         {
-            endGame(&player, GameOver::EarthShot);
+            destroyEarth(game, hit, ASTEROID, GameOver::EarthShot);
         }
 
         // remove lasers que saíram do mapa
@@ -226,8 +261,8 @@ static void updateAsteroids(Game* game, float deltaT)
 
         if (rectangleSphereCollision(asteroid->geometry, scene.earth.geometry)) // asteroide atinge Terra
         {
+            destroyEarth(game, asteroid->geometry.position, ASTEROID, GameOver::EarthDestroyed);
             asteroid = scene.asteroids.erase(asteroid);
-            endGame(&game->player, GameOver::EarthDestroyed);
         }
         else
         {
@@ -273,8 +308,8 @@ static void updateCows(Game* game, float deltaT)
 
         if (rectangleSphereCollision(cow->geometry, scene.earth.geometry)) // vaca atinge Terra
         {
+            destroyEarth(game, cow->geometry.position, COW, GameOver::EarthDestroyed);
             cow = scene.cows.erase(cow);
-            endGame(&game->player, GameOver::EarthDestroyed);
         }
         else
         {
@@ -293,6 +328,7 @@ void resetGame(Game* game)
     scene.asteroids.clear();
     scene.lasers.clear();
     scene.cows.clear();
+    scene.explosions.clear();
     scene.earth.geometry.position = ORIGIN;
     scene.earth.geometry.radius = 1.0f;
     scene.earth.obj_id = EARTH;
@@ -327,6 +363,7 @@ void updateGame(Game* game, const PlayerInput& input, float deltaT)
         movePlayer(game, input, deltaT);
     }
 
+    updateExplosions(game, deltaT);
     rechargeAmmo(game);
     shoot(game, input);
     updateLasers(game, deltaT);

@@ -243,6 +243,30 @@ static void testaPontuacao()
     confere(acabou.scene.asteroids.empty() && acabou.player.score == 0, "pontos: nada muda depois do fim de jogo");
 }
 
+static void testaExplosoes()
+{
+    const float dt = 1.0f/60;
+    Game jogo = partidaNova();
+    const glm::vec4 posicao = jogo.player.geometry.position + glm::vec4(0.0f, 0.0f, 5.0f, 0.0f);
+    createAsteroid(&jogo.scene, posicao, jogo.asteroidBounds.max, jogo.asteroidBounds.min, 1.0f);
+    PlayerInput atira = semComandos();
+    atira.shoot = true;
+    updateGame(&jogo, atira, dt);
+    confere(jogo.scene.explosions.size() == 1 && jogo.scene.explosions[0].position == posicao, "explosão: aparece onde estava o asteroide");
+
+    updateGame(&jogo, semComandos(), EXPLOSION_DURATION - 0.01f);
+    confere(jogo.scene.explosions.size() == 1, "explosão: dura o tempo previsto");
+    updateGame(&jogo, semComandos(), 0.02f);
+    confere(jogo.scene.explosions.empty(), "explosão: some depois");
+
+    // A do fim de jogo fica na superfície da Terra, e é uma só
+    Game terra = partidaNova();
+    atira.view = glm::normalize(ORIGIN - terra.player.geometry.position);
+    updateGame(&terra, atira, dt);
+    updateGame(&terra, atira, dt);
+    confere(terra.scene.explosions.size() == 1 && quaseIgual(glm::length(terra.scene.explosions[0].position - ORIGIN), 1.0f), "explosão: na superfície da Terra");
+}
+
 static void testaRecarga()
 {
     Game jogo = partidaNova();
@@ -273,6 +297,7 @@ void testaRegras()
     testaPartidaSemJogar();
     testaFases();
     testaPontuacao();
+    testaExplosoes();
     testaRecarga();
     testaRecorde();
 }

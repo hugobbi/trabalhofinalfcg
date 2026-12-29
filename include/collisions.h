@@ -12,4 +12,6 @@ bool rectangleSphereCollision(AABB rectangle, Sphere sphere);
 bool rectangleRectangleCollision(AABB rectangle1, AABB rectangle2);
 bool playerCollision(Player* player, const Scene& scene);
 bool rayRectangleCollision(Ray ray, AABB rectangle);
-bool raySphereCollision(const Ray& ray, const Sphere& sphere);
+
+// Se quiser saber onde o raio entra na esfera, passe um ponteiro em "hit"
+bool raySphereCollision(const Ray& ray, const Sphere& sphere, glm::vec4* hit = nullptr);

@@ -114,7 +114,7 @@ bool rayRectangleCollision(Ray ray, AABB rectangle)
 }
 
 // intersecção raio esfera usando discriminante
-bool raySphereCollision(const Ray& ray, const Sphere& sphere)
+bool raySphereCollision(const Ray& ray, const Sphere& sphere, glm::vec4* hit)
 {
     // esfera atrás do raio
     glm::vec4 dirRaySphere = normalize(ray.initialPosition - sphere.position);
@@ -146,6 +146,12 @@ bool raySphereCollision(const Ray& ray, const Sphere& sphere)
         return false;
     }
 
+    if (hit != nullptr)
+    {
+        // A menor das duas raízes é o ponto de entrada
+        const float t = (-b - std::sqrt(discriminant)) / (2*a);
+        *hit = ray.initialPosition + t*ray.direction;
+    }
     return true;
 }
 

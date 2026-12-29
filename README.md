@@ -78,10 +78,10 @@ O jogo foi testado em um Mac com chip M2. Falta testar no Debian e no Fedora.
 
 | Conceito | Onde aparece | Código |
 |---|---|---|
-| Câmera livre | Durante a partida | `RotateCamera`, em `main.cpp`, e `CameraView`, em `render.cpp` |
-| Câmera look-at | Tela inicial e fim de jogo | `CameraView`, em `render.cpp` |
+| Câmera livre | Durante a partida | `RotateCamera`, em `main.cpp`, e `CurrentCamera`, em `render.cpp` |
+| Câmera look-at | Tela inicial e fim de jogo | `CurrentCamera`, em `render.cpp` |
 | Matrizes de modelagem, câmera e projeção | Tudo | `matrices.h` |
-| Instâncias de um mesmo modelo | Até 20 asteroides | `DrawAsteroid`, em `render.cpp` |
+| Instâncias de um mesmo modelo | Asteroides e pedaços das explosões | `DrawAsteroid` e `DrawPieces`, em `render.cpp` |
 | Iluminação difusa (Lambert) | Terra | `shader_fragment.glsl` |
 | Blinn-Phong com interpolação de Phong | Asteroides | `shader_fragment.glsl` |
 | Blinn-Phong com interpolação de Gouraud | Vaca | `shader_vertex.glsl` |
@@ -92,6 +92,7 @@ O jogo foi testado em um Mac com chip M2. Falta testar no Debian e no Fedora.
 | Intersecção caixa-caixa | Asteroide e vaca com o jogador | `collisions.cpp` |
 | Intersecção raio-caixa | Laser com asteroide e vaca | `collisions.cpp` |
 | Intersecção raio-esfera | Laser com a Terra | `collisions.cpp` |
+| Transparência aditiva (blending) | Clarão das explosões | `DrawExplosions`, em `render.cpp` |
 | Animação por tempo decorrido | Tudo que se move | `updateGame`, em `game.cpp` |
 
 ## Organização

@@ -1,5 +1,7 @@
 // Testes das intersecções entre caixas, esferas e raios
 
+#include <cmath>
+
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 
@@ -77,6 +79,10 @@ static void testaRaios()
     const glm::vec3 jogador(-1.3f, 0.8f, 0.7f);
     confere(raySphereCollision(raio(jogador, -jogador), terra), "raio-esfera: acerta");
     confere(!raySphereCollision(raio(jogador, jogador), terra), "raio-esfera: esfera atrás do raio");
+
+    glm::vec4 entrada;
+    raySphereCollision(raio(glm::vec3(0.5f, 0.0f, 9.0f), glm::vec3(0.0f, 0.0f, -1.0f)), terra, &entrada);
+    confere(glm::length(entrada - glm::vec4(0.5f, 0.0f, std::sqrt(0.75f), 1.0f)) < 1e-5f, "raio-esfera: ponto de entrada");
     confere(!raySphereCollision(raio(jogador, glm::vec3(0.0f, 0.0f, 1.0f)), terra), "raio-esfera: passa ao lado");
 }
 

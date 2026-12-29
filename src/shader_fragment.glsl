@@ -30,12 +30,16 @@ uniform mat4 projection;
 #define ASTEROID 3
 #define LASER 4
 #define COW 5
+#define EXPLOSION 6
 
 uniform int object_id;
 
 // Parâmetros da axis-aligned bounding box (AABB) do modelo
 uniform vec4 bbox_min;
 uniform vec4 bbox_max;
+
+// Quanto da explosão já passou, de 0 a 1
+uniform float progress;
 
 // Variáveis para acesso das imagens de textura
 uniform sampler2D earth_day;
@@ -144,6 +148,13 @@ void main()
     else if (object_id == LASER)
     {
         color = vec4(1.0, 0.0, 0.0, 1.0);
+    }
+    else if (object_id == EXPLOSION)
+    {
+        // Vai do amarelo ao vermelho, mais forte no centro que na borda
+        float center = max(0.0, dot(n, v));
+        color.rgb = mix(vec3(1.0, 0.8, 0.4), vec3(1.0, 0.1, 0.02), progress);
+        color.a = center * center * (1.0 - progress);
     }
     else
     {
