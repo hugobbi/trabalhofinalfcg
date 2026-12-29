@@ -332,8 +332,11 @@ int main(int argc, char* argv[])
         float delta_t = current_frame - last_frame;
         last_frame = current_frame;
 
+        // Se a janela travar (ao ser arrastada, por exemplo), o jogo não dá um salto
+        delta_t = std::min(delta_t, 0.1f);
+
         if (!g_pause)
-            updateGame(&game, ReadInput(), delta_t, current_frame);
+            updateGame(&game, ReadInput(), delta_t);
 
         DrawScene(game, current_frame);
         DrawHUD(window, game, vertex_array_object_mira);

@@ -33,12 +33,13 @@ struct Game
     Player player;
     ModelBounds asteroidBounds;
     ModelBounds cowBounds;
-    float lastAsteroidTime; // instante em que surgiu o último asteroide
+    float time;             // segundos de partida, sem contar as pausas
+    float lastAsteroidTime; // instante da partida em que surgiu o último asteroide
     bool triggerReleased;   // só atira de novo depois de soltar o botão
 };
 
 // Deixa o jogo pronto para uma partida nova
 void resetGame(Game* game);
 
-// Avança o jogo em deltaT segundos. now é o instante atual, em segundos.
-void updateGame(Game* game, const PlayerInput& input, float deltaT, float now);
+// Avança a partida em deltaT segundos
+void updateGame(Game* game, const PlayerInput& input, float deltaT);

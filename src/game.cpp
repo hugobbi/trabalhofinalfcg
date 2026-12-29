@@ -111,9 +111,9 @@ static void updateLasers(Game* game, float deltaT)
 }
 
 // Cria um asteroide a cada ASTEROID_INTERVAL segundos, até o limite da cena
-static void spawnAsteroid(Game* game, float now)
+static void spawnAsteroid(Game* game)
 {
-    if (now - game->lastAsteroidTime < ASTEROID_INTERVAL || game->scene.asteroids.size() >= ASTEROID_MAX_NUM)
+    if (game->time - game->lastAsteroidTime < ASTEROID_INTERVAL || game->scene.asteroids.size() >= ASTEROID_MAX_NUM)
         return;
 
     float x = randomBetween(ASTEROID_X_MIN, ASTEROID_X_MAX);
@@ -128,7 +128,7 @@ static void spawnAsteroid(Game* game, float now)
     asteroid.spin.z = randomBetween(-ASTEROID_MAX_SPIN, ASTEROID_MAX_SPIN);
     asteroid.initialSpin = randomBetween(0.0f, 6.28f);
 
-    game->lastAsteroidTime = now;
+    game->lastAsteroidTime = game->time;
 }
 
 static void updateAsteroids(Game* game, float deltaT)
@@ -209,19 +209,22 @@ void resetGame(Game* game)
     player.state = true;
     player.gameOver = GameOver::None;
 
+    game->time = 0.0f;
     game->lastAsteroidTime = 0.0f;
     game->triggerReleased = true;
 }
 
 // A simulação continua depois do fim de jogo, ao fundo da tela final
-void updateGame(Game* game, const PlayerInput& input, float deltaT, float now)
+void updateGame(Game* game, const PlayerInput& input, float deltaT)
 {
+    game->time += deltaT;
+
     if (game->player.state)
         movePlayer(game, input, deltaT);
 
     shoot(game, input);
     updateLasers(game, deltaT);
-    spawnAsteroid(game, now);
+    spawnAsteroid(game);
     updateAsteroids(game, deltaT);
     spawnCow(game);
     updateCows(game, deltaT);

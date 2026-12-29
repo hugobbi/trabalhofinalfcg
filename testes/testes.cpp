@@ -142,19 +142,19 @@ static void testaMovimento()
     Game reto = partidaNova();
     PlayerInput entrada = semComandos();
     entrada.forward = true;
-    updateGame(&reto, entrada, dt, 0.0f);
+    updateGame(&reto, entrada, dt);
     const float passo = glm::length(reto.player.geometry.position - inicio);
     confere(std::fabs(passo - PLAYER_SPEED*dt) < 1e-5f, "movimento: anda na velocidade do jogador");
 
     Game diagonal = partidaNova();
     entrada.right = true;
-    updateGame(&diagonal, entrada, dt, 0.0f);
+    updateGame(&diagonal, entrada, dt);
     confere(std::fabs(glm::length(diagonal.player.geometry.position - inicio) - passo) < 1e-5f, "movimento: a diagonal tem a mesma velocidade");
 
     Game oposto = partidaNova();
     entrada = semComandos();
     entrada.left = entrada.right = true;
-    updateGame(&oposto, entrada, dt, 0.0f);
+    updateGame(&oposto, entrada, dt);
     confere(glm::length(oposto.player.geometry.position - inicio) < 1e-6f, "movimento: teclas opostas se anulam");
 
     // Da posição inicial, andar na direção da Terra acaba parando antes dela
@@ -163,7 +163,7 @@ static void testaMovimento()
     entrada.forward = true;
     entrada.view = glm::normalize(ORIGIN - inicio);
     for (int i = 0; i < 100; i++)
-        updateGame(&contraTerra, entrada, dt, 0.0f);
+        updateGame(&contraTerra, entrada, dt);
     confere(!rectangleSphereCollision(contraTerra.player.geometry, contraTerra.scene.earth.geometry), "movimento: não entra na Terra");
 }
 
@@ -176,16 +176,16 @@ static void testaTiro()
 
     PlayerInput entrada = semComandos();
     entrada.shoot = true;
-    updateGame(&jogo, entrada, dt, 0.0f);
+    updateGame(&jogo, entrada, dt);
     confere(jogo.scene.asteroids.empty() && jogo.player.asteroids_destroyed == 1, "tiro: destrói o asteroide na mira");
     confere(jogo.player.ammo == INITIAL_AMMO - 1 + AMMO_PER_ASTEROID, "tiro: gasta uma munição e ganha a do asteroide");
 
-    updateGame(&jogo, entrada, dt, 0.0f);
+    updateGame(&jogo, entrada, dt);
     confere(jogo.player.ammo == INITIAL_AMMO - 1 + AMMO_PER_ASTEROID, "tiro: segurar o botão não atira de novo");
 
     Game terra = partidaNova();
     entrada.view = glm::normalize(ORIGIN - terra.player.geometry.position);
-    updateGame(&terra, entrada, dt, 0.0f);
+    updateGame(&terra, entrada, dt);
     confere(terra.player.gameOver == GameOver::EarthShot, "tiro: acertar a Terra encerra o jogo");
 }
 
@@ -194,7 +194,7 @@ static void testaPartidaSemJogar()
     Game jogo = partidaNova();
     const float dt = 1.0f/60;
     for (int quadro = 0; quadro < 60*60; quadro++)
-        updateGame(&jogo, semComandos(), dt, quadro*dt);
+        updateGame(&jogo, semComandos(), dt);
     confere(jogo.player.gameOver == GameOver::EarthDestroyed, "partida: sem defesa, a Terra é destruída");
     confere(jogo.scene.asteroids.size() <= ASTEROID_MAX_NUM, "partida: respeita o limite de asteroides");
 
