@@ -3,6 +3,7 @@
 #   make          compila para o sistema em uso
 #   make run      compila e abre o jogo
 #   make teste    testa o que não depende de janela
+#   make checa    confere estilo, avisos do compilador e erros de memória
 #   make clean    apaga o que foi compilado
 #
 #   make tarball         empacota o último commit em dist/
@@ -81,6 +82,38 @@ teste: obj/$(SO)/testes
 obj/$(SO)/testes: $(FONTES_TESTES) $(SEM_JANELA:src/%=obj/$(SO)/%.o) testes/confere.h
 	$(CXX) -Iinclude $(CXXFLAGS) -o $@ $(filter-out %.h,$^)
 
+## =========================
+## Verificação
+## =========================
+
+NOSSOS := $(filter-out src/stb_image.cpp src/tiny_obj_loader.cpp,$(wildcard src/*.cpp)) $(FONTES_TESTES)
+
+# Cabeçalhos das bibliotecas: não respondemos pelos avisos deles
+DE_FORA := ^include/(GLFW|KHR|glad|glm)/|^include/(dejavufont|stb_image|tiny_obj_loader)\.h
+
+checa: checa-estilo checa-avisos checa-memoria
+	@echo "OK: estilo, avisos e memória"
+
+checa-estilo:
+	@python3 testes/estilo.py
+
+# Mais avisos que na compilação normal, e nenhum é aceito nos nossos arquivos
+checa-avisos:
+	@mkdir -p obj/$(SO)
+	@for fonte in $(NOSSOS); do \
+		$(CXX) -Iinclude $(CXXFLAGS) -Wextra -Wshadow -fsyntax-only $$fonte; \
+	done > obj/$(SO)/avisos.txt 2>&1; true
+	@! grep -E 'warning:|error:' obj/$(SO)/avisos.txt | grep -vE '$(DE_FORA)'
+	@echo "Avisos: $(words $(NOSSOS)) arquivos, nenhum aviso"
+
+# Os mesmos testes, parando no primeiro acesso inválido à memória. _GLIBCXX_DEBUG
+# faz a biblioteca padrão do Linux conferir também os iteradores.
+checa-memoria:
+	@mkdir -p obj/$(SO)
+	@$(CXX) -Iinclude $(CXXFLAGS) -D_GLIBCXX_DEBUG -fsanitize=address,undefined -fno-sanitize-recover=all \
+		-o obj/$(SO)/testes-memoria $(FONTES_TESTES) $(SEM_JANELA)
+	@./obj/$(SO)/testes-memoria
+
 clean:
 	rm -rf bin/$(SO) obj/$(SO)
 
@@ -121,5 +154,5 @@ release:
 	@git describe --tags --exact-match HEAD >/dev/null 2>&1 || { echo "Erro: HEAD não tem tag. Rode antes: make tag V=x.y.z.w"; exit 1; }
 	@$(MAKE) --no-print-directory tarball
 
-.PHONY: all run teste clean tarball tarball-teste tag release
+.PHONY: all run teste checa checa-estilo checa-avisos checa-memoria clean tarball tarball-teste tag release
 .DELETE_ON_ERROR:

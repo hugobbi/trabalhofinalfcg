@@ -60,6 +60,7 @@ O jogo foi testado em um Mac com chip M2. Falta testar no Debian e no Fedora.
 | `make` | Compila |
 | `make run` | Compila e abre o jogo |
 | `make teste` | Testa regras, colisões, matrizes e modelos, sem abrir janela |
+| `make checa` | Confere estilo, avisos do compilador e erros de memória |
 | `make clean` | Apaga o que foi compilado |
 | `make tarball` | Empacota o último commit em `dist/` |
 | `make tarball-teste` | Empacota, extrai em outra pasta e compila lá |
