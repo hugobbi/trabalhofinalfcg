@@ -4,6 +4,9 @@
 #   make run      compila e abre o jogo
 #   make clean    apaga o que foi compilado
 #
+#   make tag V=0.0.0.2   marca a versão (precisa estar no CHANGELOG)
+#   make release         gera o .tar.gz da versão marcada
+#
 # Antes da primeira compilação:
 #   macOS    xcode-select --install && brew install glfw
 #   Ubuntu   sudo apt-get install build-essential libgl-dev libx11-dev \
@@ -61,5 +64,28 @@ run: $(PROGRAMA)
 clean:
 	rm -rf bin/$(SO) obj/$(SO)
 
-.PHONY: all run clean
+## =========================
+## Versões
+## =========================
+
+NOME    := trabalhofinalfcg
+VERSAO   = $(shell git describe --tags --always | sed 's/^v//')
+PACOTE   = $(NOME)-$(VERSAO)
+
+# Cria a tag da versão. Exige tudo commitado e a linha "versao X - ..." no CHANGELOG
+tag:
+	@test -n "$(V)" || { echo "Uso: make tag V=0.0.0.2"; exit 1; }
+	@test -z "$$(git status --porcelain)" || { echo "Erro: há alterações não commitadas."; exit 1; }
+	@grep -qF 'versao $(V) -' CHANGELOG || { echo "Erro: CHANGELOG não tem a entrada \"versao $(V) - ...\"."; exit 1; }
+	git tag -a v$(V) -m "Release $(V)"
+	@echo "Tag v$(V) criada. Agora rode: make release"
+
+# Gera o pacote só com o que está no Git, a partir de um commit com tag
+release:
+	@test -z "$$(git status --porcelain)" || { echo "Erro: há alterações não commitadas."; exit 1; }
+	@git describe --tags --exact-match HEAD >/dev/null 2>&1 || { echo "Erro: HEAD não tem tag. Rode antes: make tag V=x.y.z.w"; exit 1; }
+	git archive --format=tar.gz --prefix=$(PACOTE)/ -o $(PACOTE).tar.gz HEAD
+	@echo "Release gerada: $(PACOTE).tar.gz"
+
+.PHONY: all run clean tag release
 .DELETE_ON_ERROR:
