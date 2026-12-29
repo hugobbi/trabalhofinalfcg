@@ -46,38 +46,61 @@ bool rayRectangleCollision(Ray ray, AABB rectangle)
     float tmin = (min.x - ray.initialPosition.x) / ray.direction.x;
     float tmax = (max.x - ray.initialPosition.x) / ray.direction.x;
 
-    if (tmin > tmax) std::swap(tmin, tmax);
+    if (tmin > tmax)
+    {
+        std::swap(tmin, tmax);
+    }
 
     float tymin = (min.y - ray.initialPosition.y) / ray.direction.y;
     float tymax = (max.y - ray.initialPosition.y) / ray.direction.y;
 
-    if (tymin > tymax) std::swap(tymin, tymax);
+    if (tymin > tymax)
+    {
+        std::swap(tymin, tymax);
+    }
 
     if ((tmin > tymax) || (tymin > tmax))
+    {
         return false;
+    }
 
     if (tymin > tmin)
+    {
         tmin = tymin;
+    }
     
     if (tymax < tmax)
+    {
         tmax = tymax;
+    }
     
     float tzmin = (min.z - ray.initialPosition.z) / ray.direction.z;
     float tzmax = (max.z - ray.initialPosition.z) / ray.direction.z;
 
-    if (tzmin > tzmax) std::swap(tzmin, tzmax);
+    if (tzmin > tzmax)
+    {
+        std::swap(tzmin, tzmax);
+    }
 
     if ((tmin > tzmax) || (tzmin > tmax))
+    {
         return false;
+    }
     
     if (tzmin > tmin)
+    {
         tmin = tzmin;
+    }
     
     if (tzmax < tmax)
+    {
         tmax = tzmax;
+    }
 
     if (tmin < 0 && tmax < 0)
+    {
         return false;
+    }
 
     return true;
 }
@@ -88,7 +111,9 @@ bool raySphereCollision(const Ray& ray, const Sphere& sphere)
     // esfera atrás do raio
     glm::vec4 dirRaySphere = normalize(ray.initialPosition - sphere.position);
     if (glm::dot(dirRaySphere, ray.direction) >= 0)
+    {
         return false;
+    }
 
     float px = ray.initialPosition.x;
     float py = ray.initialPosition.y;
@@ -109,7 +134,9 @@ bool raySphereCollision(const Ray& ray, const Sphere& sphere)
 
     float discriminant = b*b - 4*a*c;
     if (discriminant < 0)
+    {
         return false;
+    }
 
     return true; 
 }

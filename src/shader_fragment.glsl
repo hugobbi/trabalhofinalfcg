@@ -145,7 +145,9 @@ void main()
             float lambert = max(0,dot(n,l));
             float intensity_night_lights = 700.0;
             if (lambert == 0)
+            {
                 Kd0 += intensity_night_lights*textura_esferica(earth_night, vec2(U,V)).rgb; // adiciona luz das cidades
+            }
             float instensity_clouds = 5.0;
             Kd0 += instensity_clouds*textura_esferica(earth_clouds, vec2(U,V)).rgb; // adiciona nuvens
             vec3 lambert_diffuse_term = Kd0*I*(lambert+0.001);

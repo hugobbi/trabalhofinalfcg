@@ -69,10 +69,14 @@ struct ObjModel
         bool ret = tinyobj::LoadObj(&attrib, &shapes, &materials, &err, filename, basepath, triangulate);
 
         if (!err.empty())
+        {
             fprintf(stderr, "\n%s\n", err.c_str());
+        }
 
         if (!ret)
+        {
             throw std::runtime_error("Erro ao carregar modelo.");
+        }
 
         printf("OK.\n");
     }
@@ -348,14 +352,18 @@ int main(int argc, char* argv[])
 
         // ENTER começa na tela inicial e recomeça depois do fim de jogo
         if (g_EnterPressed && (!g_started || !game.player.state))
+        {
             StartMatch(&game);
+        }
         g_EnterPressed = false;
 
         // Lê a entrada mesmo na tela inicial e na pausa, para um clique dado ali
         // não virar um tiro depois
         const PlayerInput input = ReadInput();
         if (g_started && !g_pause)
+        {
             updateGame(&game, input, delta_t);
+        }
 
         DrawScene(game, current_frame);
         DrawHUD(window, game, vertex_array_object_mira);
@@ -473,9 +481,13 @@ void DrawScene(const Game& game, float now)
     glDisable(GL_CULL_FACE);
     glDisable(GL_DEPTH_TEST);
     if (free_camera)
+    {
         DrawObject("cubemap", CUBEMAP, TranslateTo(player.geometry.position) * Matrix_Scale(10.0f, 10.0f, 10.0f));
+    }
     else
+    {
         DrawObject("cubemap", CUBEMAP, Matrix_Scale(5.0f, 5.0f, 5.0f));
+    }
     glEnable(GL_CULL_FACE);
     glEnable(GL_DEPTH_TEST);
 
@@ -488,20 +500,26 @@ void DrawScene(const Game& game, float now)
     {
         // Só a uma certa distância, para o tiro não aparecer dentro da câmera
         if (calculateDistanceBetweenPoints(laser.geometry.position, player.geometry.position) < LASER_RENDER_THRESHOLD)
+        {
             continue;
+        }
 
         float radius = laser.geometry.radius;
         DrawObject("sphere", laser.obj_id, TranslateTo(laser.geometry.position) * Matrix_Scale(radius, radius, radius));
     }
 
     for (const Asteroid& asteroid : scene.asteroids)
+    {
         DrawObject("asteroid", asteroid.obj_id, TranslateTo(asteroid.geometry.position)
                                               * Matrix_Rotate_X(asteroid.initialSpin + now * asteroid.spin.x)
                                               * Matrix_Rotate_Y(asteroid.initialSpin + now * asteroid.spin.y)
                                               * Matrix_Rotate_Z(asteroid.initialSpin + now * asteroid.spin.z));
+    }
 
     for (const Cow& cow : scene.cows)
+    {
         DrawObject("cow", cow.obj_id, TranslateTo(cow.geometry.position) * Matrix_Rotate_Y(M_PI));
+    }
 }
 
 // Escreve um texto centralizado na horizontal, na altura y (de -1 a +1)
@@ -600,7 +618,9 @@ void DrawHUD(GLFWwindow* window, const Game& game, GLuint vertex_array_object_mi
     }
 
     if (g_pause)
+    {
         TextRendering_PrintString(window, "Pausado", -1.0f, 1.0f-lineheight, 1.0f);
+    }
 
     mostraContagem(window, player.asteroids_destroyed, player.cows_destroyed, player.ammo);
 }
@@ -714,7 +734,9 @@ void LoadShadersFromFiles()
 
     // Deletamos o programa de GPU anterior, caso ele exista.
     if ( program_id != 0 )
+    {
         glDeleteProgram(program_id);
+    }
 
     // Criamos um programa de GPU utilizando os shaders carregados acima.
     program_id = CreateGpuProgram(vertex_shader_id, fragment_shader_id);
@@ -775,8 +797,14 @@ ObjModel CreateSphere(const char* name, int meridians, int parallels)
 
             // Nos polos, um dos dois triângulos não tem área
             std::vector<int> triangles;
-            if (j > 0)             triangles.insert(triangles.end(), { a, b, d });
-            if (j < parallels - 1) triangles.insert(triangles.end(), { a, d, c });
+            if (j > 0)
+            {
+                triangles.insert(triangles.end(), { a, b, d });
+            }
+            if (j < parallels - 1)
+            {
+                triangles.insert(triangles.end(), { a, d, c });
+            }
 
             for (size_t k = 0; k < triangles.size(); ++k)
             {
@@ -798,7 +826,9 @@ ObjModel CreateSphere(const char* name, int meridians, int parallels)
 void ComputeNormals(ObjModel* model)
 {
     if ( !model->attrib.normals.empty() )
+    {
         return;
+    }
 
     // Primeiro computamos as normais para todos os TRIÂNGULOS.
     // Segundo, computamos as normais dos VÉRTICES através do método proposto
@@ -1287,10 +1317,14 @@ void CursorPosCallback(GLFWwindow* window, double xpos, double ypos)
     float phimin = -phimax;
 
     if (g_CameraPhi > phimax)
+    {
         g_CameraPhi = phimax;
+    }
 
     if (g_CameraPhi < phimin)
+    {
         g_CameraPhi = phimin;
+    }
 }
 
 // Definição da função que será chamada sempre que o usuário pressionar alguma
@@ -1299,58 +1333,86 @@ void KeyCallback(GLFWwindow* window, int key, int scancode, int action, int mod)
 {
     // Se o usuário pressionar a tecla ESC, fechamos a janela.
     if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
+    {
         glfwSetWindowShouldClose(window, GL_TRUE);
+    }
 
     // ENTER começa ou recomeça a partida. Quem decide é o laço principal, em main().
     if ((key == GLFW_KEY_ENTER || key == GLFW_KEY_KP_ENTER) && action == GLFW_PRESS)
+    {
         g_EnterPressed = true;
+    }
 
     if (key == GLFW_KEY_W)
     {
         if (action == GLFW_PRESS)
+        {
             w_press = true;
+        }
         else if (action == GLFW_RELEASE)
+        {
             w_press = false;
+        }
     }
 
     if (key == GLFW_KEY_A)
     {
         if (action == GLFW_PRESS)
+        {
             a_press = true;
+        }
         else if (action == GLFW_RELEASE)
+        {
             a_press = false;
+        }
     }
 
     if (key == GLFW_KEY_S)
     {
         if (action == GLFW_PRESS)
+        {
             s_press = true;
+        }
         else if (action == GLFW_RELEASE)
+        {
             s_press = false;
+        }
     }
 
     if (key == GLFW_KEY_D)
     {
         if (action == GLFW_PRESS)
+        {
             d_press = true;
+        }
         else if (action == GLFW_RELEASE)
+        {
             d_press = false;
+        }
     }
 
     if (key == GLFW_KEY_LEFT_SHIFT)
     {
         if (action == GLFW_PRESS)
+        {
             shift_press = true;
+        }
         else if (action == GLFW_RELEASE)
+        {
             shift_press = false;
+        }
     }
 
     if (key == GLFW_KEY_LEFT_CONTROL)
     {
         if (action == GLFW_PRESS)
+        {
             ctrl_press = true;
+        }
         else if (action == GLFW_RELEASE)
+        {
             ctrl_press = false;
+        }
     }
 
     // Se o usuário apertar a tecla H, fazemos um "toggle" do texto informativo mostrado na tela.
@@ -1385,7 +1447,9 @@ void ErrorCallback(int error, const char* description)
 void TextRendering_ShowFramesPerSecond(GLFWwindow* window)
 {
     if ( !g_ShowInfoText )
+    {
         return;
+    }
 
     // Variáveis estáticas (static) mantém seus valores entre chamadas
     // subsequentes da função!

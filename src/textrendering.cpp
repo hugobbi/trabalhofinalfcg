@@ -206,7 +206,9 @@ void TextRendering_PrintString(GLFWwindow* window, const std::string &str, float
     }
 
     if (vertices.empty())
+    {
         return;
+    }
 
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

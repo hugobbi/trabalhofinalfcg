@@ -163,7 +163,9 @@ static void testaMovimento()
     entrada.forward = true;
     entrada.view = glm::normalize(ORIGIN - inicio);
     for (int i = 0; i < 100; i++)
+    {
         updateGame(&contraTerra, entrada, dt);
+    }
     confere(!rectangleSphereCollision(contraTerra.player.geometry, contraTerra.scene.earth.geometry), "movimento: não entra na Terra");
 }
 
@@ -194,7 +196,9 @@ static void testaPartidaSemJogar()
     Game jogo = partidaNova();
     const float dt = 1.0f/60;
     for (int quadro = 0; quadro < 60*60; quadro++)
+    {
         updateGame(&jogo, semComandos(), dt);
+    }
     confere(jogo.player.gameOver == GameOver::EarthDestroyed, "partida: sem defesa, a Terra é destruída");
     confere(jogo.scene.asteroids.size() <= ASTEROID_MAX_NUM, "partida: respeita o limite de asteroides");
 
@@ -206,7 +210,9 @@ static void testaPartidaSemJogar()
         updateGame(&jogo, semComandos(), dt);
         jogo.scene.asteroids.clear();
         if (!jogo.scene.cows.empty())
+        {
             primeiraVaca = jogo.time;
+        }
     }
     confere(std::fabs(primeiraVaca - COW_INTERVAL) < 0.1f, "partida: a vaca surge no tempo certo");
 

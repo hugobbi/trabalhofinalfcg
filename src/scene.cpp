@@ -66,6 +66,8 @@ glm::vec4 calculateCowPositionBezier(Cow cow)
 void endGame(Player* player, GameOver reason)
 {
     if (player->gameOver == GameOver::None)
+    {
         player->gameOver = reason;
+    }
     player->state = false;
 }

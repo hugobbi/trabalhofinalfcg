@@ -28,12 +28,30 @@ static void movePlayer(Game* game, const PlayerInput& input, float deltaT)
 
     // Soma as direções de todas as teclas pressionadas
     glm::vec4 movement = glm::vec4(0.0f, 0.0f, 0.0f, 0.0f);
-    if (input.forward)  movement += -w;
-    if (input.backward) movement += w;
-    if (input.left)     movement += -u;
-    if (input.right)    movement += u;
-    if (input.up)       movement += v;
-    if (input.down)     movement += -v;
+    if (input.forward)
+    {
+        movement += -w;
+    }
+    if (input.backward)
+    {
+        movement += w;
+    }
+    if (input.left)
+    {
+        movement += -u;
+    }
+    if (input.right)
+    {
+        movement += u;
+    }
+    if (input.up)
+    {
+        movement += v;
+    }
+    if (input.down)
+    {
+        movement += -v;
+    }
 
     if (norm(movement) > 0.0f)
     {
@@ -41,7 +59,9 @@ static void movePlayer(Game* game, const PlayerInput& input, float deltaT)
         // Normaliza para a diagonal não ser mais rápida
         player.geometry.position += (movement / norm(movement)) * player.speed * deltaT;
         if (playerCollision(&player, game->scene))
+        {
             player.geometry.position = oldPosition;
+        }
     }
 }
 
@@ -49,7 +69,9 @@ static void movePlayer(Game* game, const PlayerInput& input, float deltaT)
 static void shoot(Game* game, const PlayerInput& input)
 {
     if (game->player.ammo <= 0)
+    {
         return;
+    }
 
     if (input.shoot && game->triggerReleased && game->player.state)
     {
@@ -100,13 +122,19 @@ static void updateLasers(Game* game, float deltaT)
         }
 
         if (raySphereCollision(laser->geometry_collision, scene.earth.geometry)) // laser acerta Terra
+        {
             endGame(&player, GameOver::EarthShot);
+        }
 
         // remove lasers que saíram do mapa
         if (calculateDistanceBetweenPoints(ORIGIN, laser->geometry.position) > LASER_MAX_RANGE)
+        {
             laser = scene.lasers.erase(laser);
+        }
         else
+        {
             laser++;
+        }
     }
 }
 
@@ -114,7 +142,9 @@ static void updateLasers(Game* game, float deltaT)
 static void spawnAsteroid(Game* game)
 {
     if (game->time - game->lastAsteroidTime < ASTEROID_INTERVAL || game->scene.asteroids.size() >= ASTEROID_MAX_NUM)
+    {
         return;
+    }
 
     float x = randomBetween(ASTEROID_X_MIN, ASTEROID_X_MAX);
     float y = randomBetween(ASTEROID_Y_MIN, ASTEROID_Y_MAX);
@@ -140,7 +170,9 @@ static void updateAsteroids(Game* game, float deltaT)
         asteroid->geometry.position += asteroid->direction * asteroid->speed * deltaT;
 
         if (rectangleRectangleCollision(asteroid->geometry, game->player.geometry)) // asteroide atinge jogador
+        {
             endGame(&game->player, GameOver::PlayerHit);
+        }
 
         if (rectangleSphereCollision(asteroid->geometry, scene.earth.geometry)) // asteroide atinge Terra
         {
@@ -163,7 +195,9 @@ static void spawnCow(Game* game)
         return;
     }
     if (game->time - game->lastCowTime < COW_INTERVAL)
+    {
         return;
+    }
 
     createCow(&game->scene, game->cowBounds.max, game->cowBounds.min, randomBetween(COW_Z_MIN, COW_Z_MAX));
     game->lastCowTime = game->time;
@@ -179,7 +213,9 @@ static void updateCows(Game* game, float deltaT)
         cow->geometry.position = calculateCowPositionBezier(*cow);
 
         if (rectangleRectangleCollision(cow->geometry, game->player.geometry)) // vaca atinge jogador
+        {
             endGame(&game->player, GameOver::PlayerHit);
+        }
 
         if (rectangleSphereCollision(cow->geometry, scene.earth.geometry)) // vaca atinge Terra
         {
@@ -227,7 +263,9 @@ void updateGame(Game* game, const PlayerInput& input, float deltaT)
     game->time += deltaT;
 
     if (game->player.state)
+    {
         movePlayer(game, input, deltaT);
+    }
 
     shoot(game, input);
     updateLasers(game, deltaT);
