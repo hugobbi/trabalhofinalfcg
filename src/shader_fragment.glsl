@@ -31,6 +31,7 @@ uniform mat4 projection;
 #define LASER 4
 #define COW 5
 #define EXPLOSION 6
+#define ATMOSPHERE 7
 
 uniform int object_id;
 
@@ -168,6 +169,15 @@ void main()
         color.rgb = mix(vec3(1.0, 0.8, 0.4), vec3(1.0, 0.1, 0.02), progress);
         color.a = center * center * (1.0 - progress);
     }
+    else if (object_id == ATMOSPHERE)
+    {
+        // Só o lado de dentro de uma esfera um pouco maior que a Terra é
+        // desenhado: é o que sobra em volta dela. Some para fora e à noite.
+        float profundidade = -dot(n, v);
+        float dia = smoothstep(-0.3, 0.5, dot(n, l));
+        color.rgb = vec3(0.25, 0.55, 1.0);
+        color.a = 0.9 * dia * pow(smoothstep(0.0, 0.35, profundidade), 2.0);
+    }
     else
     {
         if (object_id == EARTH)
@@ -184,7 +194,11 @@ void main()
             Kd0 += instensity_clouds*textura_esferica(earth_clouds, vec2(U,V)).rgb; // adiciona nuvens
             vec3 lambert_diffuse_term = Kd0*I*(lambert+0.001);
 
-            color.rgb = lambert_diffuse_term;
+            // Atmosfera: perto da borda, a luz atravessa mais ar e fica azulada
+            float borda = pow(1.0 - max(0.0, dot(n, v)), 3.0);
+            vec3 atmosfera = vec3(0.10, 0.30, 0.70) * borda * smoothstep(-0.1, 0.6, dot(n, l));
+
+            color.rgb = lambert_diffuse_term + atmosfera;
             color.a = 1;
         }
         else if (object_id == ASTEROID)

@@ -222,6 +222,21 @@ static void DrawEarth(const Earth& earth, float now)
                                      * Matrix_Rotate_Y(now * 0.01f));
 }
 
+// Brilho em volta da Terra: a face de dentro de uma esfera um pouco maior, que
+// se soma ao céu atrás dela
+static void DrawAtmosphere(const Earth& earth)
+{
+    const float radius = 1.05f * earth.geometry.radius;
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+    glDepthMask(GL_FALSE);
+    glCullFace(GL_FRONT);
+    DrawObject(g_sphere, ATMOSPHERE, TranslateTo(earth.geometry.position) * Matrix_Scale(radius, radius, radius));
+    glCullFace(GL_BACK);
+    glDepthMask(GL_TRUE);
+    glDisable(GL_BLEND);
+}
+
 static void DrawLaser(const Laser& laser, const Player& player)
 {
     // Só a uma certa distância, para o tiro não aparecer dentro da câmera
@@ -320,6 +335,7 @@ void DrawScene(const Game& game, const Screen& screen, float ratio, float now)
 
     DrawSky(game, screen);
     DrawEarth(game.scene.earth, now);
+    DrawAtmosphere(game.scene.earth);
     for (const Laser& laser : game.scene.lasers)
     {
         DrawLaser(laser, game.player);

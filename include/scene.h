@@ -16,6 +16,7 @@
 #define LASER 4
 #define COW 5
 #define EXPLOSION 6
+#define ATMOSPHERE 7
 
 // =========================
 // Medidas e regras
