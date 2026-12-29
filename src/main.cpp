@@ -7,10 +7,13 @@
 //                   Trabalho Final
 //
 
+#define _USE_MATH_DEFINES // M_PI não existe no MinGW com -std=c++11 sem isto
 #include <iostream>
+#include <cassert>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <ctime>
 
 // Headers abaixo são específicos de C++
 #include <map>

@@ -1,6 +1,7 @@
 === Windows
 ===================================
-No Windows, por um motivo desconhecido, não foi possível compilar o projeto.
+Abra o arquivo "Laboratorio_5.cbp" no Code::Blocks com MinGW e use o "Build
+target" "Debug" ou "Release".
 
 === Linux
 ===================================
