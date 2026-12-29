@@ -4,21 +4,17 @@
 #include <vector>
 
 #include <glad/glad.h>
-#include <GLFW/glfw3.h>
 
-#include <glm/mat4x4.hpp>
-#include <glm/vec4.hpp>
-
-#include "utils.h"
 #include "dejavufont.h"
-
-GLuint CreateGpuProgram(GLuint vertex_shader_id, GLuint fragment_shader_id); // Função definida em main.cpp
+#include "shaders.h"
+#include "textrendering.h"
+#include "utils.h"
 
 // =========================
 // Shaders do texto
 // =========================
 
-const GLchar* const textvertexshader_source = ""
+static const char* const textvertexshader_source = ""
 "#version 330\n"
 "layout (location = 0) in vec4 position;\n"
 "uniform vec2 offset;\n"
@@ -30,7 +26,7 @@ const GLchar* const textvertexshader_source = ""
 "}\n"
 "\0";
 
-const GLchar* const textfragmentshader_source = ""
+static const char* const textfragmentshader_source = ""
 "#version 330\n"
 "uniform sampler2D tex;\n"
 "uniform vec3 color;\n"
@@ -42,63 +38,16 @@ const GLchar* const textfragmentshader_source = ""
 "}\n"
 "\0";
 
-void TextRendering_LoadShader(const GLchar* const shader_string, GLuint shader_id)
-{
-    // Define o código do shader, contido na string "shader_string"
-    glShaderSource(shader_id, 1, &shader_string, NULL);
-
-    // Compila o código do shader (em tempo de execução)
-    glCompileShader(shader_id);
-
-    // Verificamos se ocorreu algum erro ou "warning" durante a compilação
-    GLint compiled_ok;
-    glGetShaderiv(shader_id, GL_COMPILE_STATUS, &compiled_ok);
-
-    GLint log_length = 0;
-    glGetShaderiv(shader_id, GL_INFO_LOG_LENGTH, &log_length);
-
-    // Alocamos memória para guardar o log de compilação.
-    // A chamada "new" em C++ é equivalente ao "malloc()" do C.
-    GLchar* log = new GLchar[log_length];
-    glGetShaderInfoLog(shader_id, log_length, &log_length, log);
-
-    // Imprime no terminal qualquer erro ou "warning" de compilação
-    if (log_length != 0)
-    {
-        std::string  output;
-
-        if (!compiled_ok)
-        {
-            output += "ERROR: OpenGL compilation failed.\n";
-            output += "== Start of compilation log\n";
-            output += log;
-            output += "== End of compilation log\n";
-        }
-        else
-        {
-            output += "ERROR: OpenGL compilation failed.\n";
-            output += "== Start of compilation log\n";
-            output += log;
-            output += "== End of compilation log\n";
-        }
-
-        fprintf(stderr, "%s", output.c_str());
-    }
-
-    // A chamada "delete" em C++ é equivalente ao "free()" do C
-    delete [] log;
-}
-
 // =========================
 // Preparação
 // =========================
 
-GLuint textVAO;
-GLuint textVBO;
-GLuint textprogram_id;
-GLuint texttexture_id;
-GLint textoffset_uniform;
-GLint textcolor_uniform;
+static GLuint textVAO;
+static GLuint textVBO;
+static GLuint textprogram_id;
+static GLuint texttexture_id;
+static GLint textoffset_uniform;
+static GLint textcolor_uniform;
 
 void TextRendering_Init()
 {
@@ -114,16 +63,9 @@ void TextRendering_Init()
     glSamplerParameteri(sampler, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glCheckError();
 
-    GLuint textvertexshader_id = glCreateShader(GL_VERTEX_SHADER);
-    TextRendering_LoadShader(textvertexshader_source, textvertexshader_id);
-    glCheckError();
-
-    GLuint textfragmentshader_id = glCreateShader(GL_FRAGMENT_SHADER);
-    TextRendering_LoadShader(textfragmentshader_source, textfragmentshader_id);
-    glCheckError();
-
+    GLuint textvertexshader_id = CompileShader(GL_VERTEX_SHADER, textvertexshader_source, "text vertex shader");
+    GLuint textfragmentshader_id = CompileShader(GL_FRAGMENT_SHADER, textfragmentshader_source, "text fragment shader");
     textprogram_id = CreateGpuProgram(textvertexshader_id, textfragmentshader_id);
-    glLinkProgram(textprogram_id);
     glCheckError();
 
     GLuint texttex_uniform;
@@ -161,9 +103,9 @@ void TextRendering_Init()
 // Escrita
 // =========================
 
-float textscale = 1.5f;
+static const float textscale = 1.5f;
 
-void TextRendering_PrintString(GLFWwindow* window, const std::string &str, float x, float y, float scale = 1.0f)
+void TextRendering_PrintString(GLFWwindow* window, const std::string &str, float x, float y, float scale)
 {
     scale *= textscale;
     int width, height;

@@ -1,7 +1,10 @@
-#ifndef _UTILS_H
-#define _UTILS_H
+#pragma once
 
 #include <cstdio>
+
+#include <glad/glad.h>
+
+// Mostra no terminal os erros de OpenGL pendentes, com o arquivo e a linha
 
 static GLenum glCheckError_(const char *file, int line)
 {
@@ -25,5 +28,3 @@ static GLenum glCheckError_(const char *file, int line)
     return errorCode;
 }
 #define glCheckError() glCheckError_(__FILE__, __LINE__)
-
-#endif // _UTILS_H
