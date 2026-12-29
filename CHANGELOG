@@ -1,5 +1,14 @@
 CHANGELOG
 
+versao 0.0.0.22 - 29/dez/26 - Lucas C. Machado
+- o tiro para no primeiro objeto: um asteroide na frente da Terra a
+  protege, e antes os dois eram atingidos
+- dois feixes que saem da nave, no lugar da bola vermelha
+- pontaria com uma folga: basta o alvo tocar o vao no centro da mira
+- o acerto e decidido no disparo, e a mira usa a mesma conta
+
+===============================================
+
 versao 0.0.0.21 - 29/dez/26 - Lucas C. Machado
 - mira nova, vazada no centro e do mesmo tamanho em qualquer tela
 - a mira fecha e fica verde sobre um asteroide ou uma vaca
