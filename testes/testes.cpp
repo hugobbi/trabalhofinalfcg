@@ -20,9 +20,9 @@ static void confere(bool condicao, const char* descricao)
     }
 }
 
-static Rectangle caixa(glm::vec3 centro, glm::vec3 metade)
+static AABB caixa(glm::vec3 centro, glm::vec3 metade)
 {
-    Rectangle r;
+    AABB r;
     r.position = glm::vec4(centro, 1.0f);
     r.bboxmax = metade;
     r.bboxmin = -metade;
@@ -60,10 +60,10 @@ static void testaCaixaEsfera()
 
 static void testaCaixaCaixa()
 {
-    const Rectangle jogador = caixa(glm::vec3(0.0f), glm::vec3(0.05f));
+    const AABB jogador = caixa(glm::vec3(0.0f), glm::vec3(0.05f));
     const glm::vec3 asteroide(0.12f, 0.10f, 0.15f);
 
-    const Rectangle perto = caixa(glm::vec3(0.08f), asteroide);
+    const AABB perto = caixa(glm::vec3(0.08f), asteroide);
     confere(rectangleRectangleCollision(perto, jogador), "caixa-caixa: sobrepostas");
     confere(rectangleRectangleCollision(jogador, perto), "caixa-caixa: a ordem não importa");
 
@@ -74,7 +74,7 @@ static void testaCaixaCaixa()
 
 static void testaRaios()
 {
-    const Rectangle alvo = caixa(glm::vec3(0.0f, 0.0f, 10.0f), glm::vec3(1.0f));
+    const AABB alvo = caixa(glm::vec3(0.0f, 0.0f, 10.0f), glm::vec3(1.0f));
     confere(rayRectangleCollision(raio(glm::vec3(0.1f, 0.1f, 0.0f), glm::vec3(0.0f, 0.0f, 1.0f)), alvo), "raio-caixa: acerta");
     confere(!rayRectangleCollision(raio(glm::vec3(0.1f, 0.1f, 0.0f), glm::vec3(0.0f, 0.0f, -1.0f)), alvo), "raio-caixa: caixa atrás do raio");
     confere(!rayRectangleCollision(raio(glm::vec3(3.0f, 0.1f, 0.0f), glm::vec3(0.0f, 0.0f, 1.0f)), alvo), "raio-caixa: passa ao lado");

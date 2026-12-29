@@ -54,9 +54,10 @@ struct Ray
     glm::vec4 direction;
 };
 
-// Caixa alinhada aos eixos e centrada em position. Os testes de colisão usam
-// bboxmax como metade do tamanho em cada eixo.
-struct Rectangle
+// Caixa alinhada aos eixos (axis-aligned bounding box) e centrada em position.
+// Os testes de colisão usam bboxmax como metade do tamanho em cada eixo.
+// O nome não pode ser Rectangle: é uma função da API do Windows.
+struct AABB
 {
     glm::vec4 position;
     glm::vec3 bboxmax;
@@ -80,7 +81,7 @@ enum class GameOver
 
 struct Player
 {
-    Rectangle geometry;
+    AABB geometry;
     glm::vec4 direction;
     int obj_id;
     bool state; // true enquanto o jogador está vivo
@@ -102,7 +103,7 @@ struct Laser
 
 struct Asteroid
 {
-    Rectangle geometry;
+    AABB geometry;
     glm::vec4 direction;
     int obj_id;
     bool state;
@@ -111,7 +112,7 @@ struct Asteroid
 
 struct Cow
 {
-    Rectangle geometry;
+    AABB geometry;
     int obj_id;
     bool state;
     float speed;
@@ -121,7 +122,7 @@ struct Cow
 
 struct Fulgor 
 {
-    Rectangle geometry;
+    AABB geometry;
     int obj_id;
 };
 

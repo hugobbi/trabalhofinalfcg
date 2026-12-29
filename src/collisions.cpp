@@ -22,7 +22,7 @@ bool sphereSphereCollision(Sphere sphere1, Sphere sphere2)
 
 // detecta colisão entre caixa e esfera: compara o raio com a distância do centro
 // da esfera ao ponto da caixa mais próximo dela
-bool rectangleSphereCollision(Rectangle rectangle, Sphere sphere)
+bool rectangleSphereCollision(AABB rectangle, Sphere sphere)
 {
     float dx = std::max(std::fabs(rectangle.position.x - sphere.position.x) - rectangle.bboxmax.x, 0.0f);
     float dy = std::max(std::fabs(rectangle.position.y - sphere.position.y) - rectangle.bboxmax.y, 0.0f);
@@ -33,7 +33,7 @@ bool rectangleSphereCollision(Rectangle rectangle, Sphere sphere)
 
 // detecta colisão entre duas caixas alinhadas aos eixos: elas se tocam quando
 // se sobrepõem nos três eixos
-bool rectangleRectangleCollision(Rectangle rectangle1, Rectangle rectangle2)
+bool rectangleRectangleCollision(AABB rectangle1, AABB rectangle2)
 {
     float xDistance = std::fabs(rectangle1.position.x - rectangle2.position.x);
     float yDistance = std::fabs(rectangle1.position.y - rectangle2.position.y);
@@ -45,7 +45,7 @@ bool rectangleRectangleCollision(Rectangle rectangle1, Rectangle rectangle2)
 }
 
 // FONTE: https://www.scratchapixel.com/lessons/3d-basic-rendering/minimal-ray-tracer-rendering-simple-shapes/ray-box-intersection
-bool rayRectangleCollision(Ray ray, Rectangle rectangle)
+bool rayRectangleCollision(Ray ray, AABB rectangle)
 {
     glm::vec4 translationVector = rectangle.position - ORIGIN;
     glm::vec4 min = glm::vec4(rectangle.bboxmin, 1.0f) + translationVector;
