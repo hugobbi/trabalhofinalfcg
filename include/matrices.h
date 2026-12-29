@@ -1,11 +1,11 @@
 #pragma once
 
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 
 #include <glm/mat4x4.hpp>
 #include <glm/vec4.hpp>
-#include <glm/gtc/matrix_transform.hpp>
 
 // =========================
 // Operações com vetores
