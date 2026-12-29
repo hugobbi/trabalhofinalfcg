@@ -40,6 +40,7 @@
 #define COW_POINTS 50 // multiplicados pelo número da fase
 
 #define LASER_RANGE 30.0f    // até onde o tiro alcança
+#define AIM_TOLERANCE 0.008f // folga da pontaria, em radianos: o vão no centro da mira
 #define LASER_DURATION 0.15f // segundos em que o feixe aparece
 
 #define PLAYER_SPEED 0.5

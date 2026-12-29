@@ -10,7 +10,7 @@ Trabalho final de Fundamentos de Computação Gráfica (INF01047), na UFRGS, ent
 
 Asteroides vão em direção à Terra, e de tempos em tempos aparece também uma vaca, que segue uma curva. Destrua todos antes que cheguem. A partida tem 5 fases de 30 segundos, cada uma com mais asteroides e mais rápidos. Vence quem passa pelas 5.
 
-A mira fecha e fica verde sobre um alvo, e vira um X vermelho sobre a Terra, onde não se deve atirar.
+A mira fecha e fica verde sobre um alvo, e vira um X vermelho sobre a Terra, onde não se deve atirar. O tiro acerta na hora e para no primeiro objeto do caminho.
 
 Você perde se algo atingir a Terra ou você, ou se um tiro **seu** acertar a Terra.
 
@@ -94,9 +94,9 @@ O jogo foi testado em um Mac com chip M2. Falta testar no Debian e no Fedora.
 | Derivada da curva e mudança de base | Vaca virada para onde anda | `calculateCowOrientation`, em `scene.cpp` |
 | Intersecção caixa-esfera | Jogador, asteroide e vaca com a Terra | `collisions.cpp` |
 | Intersecção caixa-caixa | Asteroide e vaca com o jogador | `collisions.cpp` |
-| Intersecção raio-caixa | Laser com asteroide e vaca | `collisions.cpp` |
-| Intersecção raio-esfera | Laser com a Terra | `collisions.cpp` |
-| Transparência aditiva (blending) | Clarão das explosões e brilho em volta da Terra | `DrawFlash` e `DrawAtmosphere`, em `render.cpp` |
+| Intersecção raio-caixa | Tiro com asteroide e vaca | `collisions.cpp` |
+| Intersecção raio-esfera | Tiro com a Terra | `collisions.cpp` |
+| Transparência aditiva (blending) | Feixe do tiro, clarão das explosões e brilho em volta da Terra | `DrawLaser`, `DrawFlash` e `DrawAtmosphere`, em `render.cpp` |
 | Animação por tempo decorrido | Tudo que se move | `updateGame`, em `game.cpp` |
 
 ## Organização

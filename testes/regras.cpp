@@ -356,6 +356,13 @@ static void testaMira()
     createAsteroid(&jogo.scene, jogo.player.geometry.position + glm::vec4(0.0f, 0.0f, 5.0f, 0.0f), jogo.asteroidBounds.max, jogo.asteroidBounds.min, 1.0f);
     confere(hitInSight(jogo).target == Target::Asteroid, "mira: asteroide");
 
+    // A folga é um ângulo, então cresce com a distância
+    const float borda = jogo.asteroidBounds.max.x;
+    jogo.player.direction = glm::vec4(borda + 0.6f*5.0f*AIM_TOLERANCE, 0.0f, 5.0f, 0.0f);
+    confere(hitInSight(jogo).target == Target::Asteroid, "mira: tem uma folga em volta do alvo");
+    jogo.player.direction.x = borda + 1.6f*5.0f*AIM_TOLERANCE;
+    confere(hitInSight(jogo).target == Target::Nothing, "mira: fora da folga, não acerta");
+
     jogo.player.direction = ORIGIN - jogo.player.geometry.position;
     confere(hitInSight(jogo).target == Target::Earth, "mira: Terra");
 

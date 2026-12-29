@@ -139,6 +139,16 @@ float rechargeProgress(const Game& game)
 // Tiro
 // =========================
 
+// Distância até um alvo, com uma folga: basta que ele toque o vão da mira. A
+// folga é um ângulo, então a caixa cresce mais quanto mais longe estiver.
+static float targetDistance(const Ray& ray, AABB box)
+{
+    const float margin = AIM_TOLERANCE * calculateDistanceBetweenPoints(ray.initialPosition, box.position);
+    box.bboxmax += margin;
+    box.bboxmin -= margin;
+    return rayRectangleDistance(ray, box);
+}
+
 Hit hitInSight(const Game& game)
 {
     const Scene& scene = game.scene;
@@ -150,7 +160,7 @@ Hit hitInSight(const Game& game)
     float nearest = LASER_RANGE;
     for (size_t i = 0; i < scene.asteroids.size(); ++i)
     {
-        const float distance = rayRectangleDistance(ray, scene.asteroids[i].geometry);
+        const float distance = targetDistance(ray, scene.asteroids[i].geometry);
         if (distance < nearest)
         {
             nearest = distance;
@@ -160,7 +170,7 @@ Hit hitInSight(const Game& game)
     }
     for (size_t i = 0; i < scene.cows.size(); ++i)
     {
-        const float distance = rayRectangleDistance(ray, scene.cows[i].geometry);
+        const float distance = targetDistance(ray, scene.cows[i].geometry);
         if (distance < nearest)
         {
             nearest = distance;
