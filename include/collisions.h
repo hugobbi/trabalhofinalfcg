@@ -12,4 +12,4 @@ bool rectangleSphereCollision(Rectangle rectangle, Sphere sphere);
 bool rectangleRectangleCollision(Rectangle rectangle1, Rectangle rectangle2);
 bool playerCollision(Player* player, Scene scene, bool gamePaused);
 bool rayRectangleCollision(Ray ray, Rectangle rectangle);
-bool raySphereCollision(const Ray& ray, const Sphere& sphere, const glm::vec4& playerDirection);
+bool raySphereCollision(const Ray& ray, const Sphere& sphere);

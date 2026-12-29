@@ -122,10 +122,11 @@ bool rayRectangleCollision(Ray ray, Rectangle rectangle)
 }
 
 // intersecção raio esfera usando discriminante
-bool raySphereCollision(const Ray& ray, const Sphere& sphere, const glm::vec4& playerDirection)
+bool raySphereCollision(const Ray& ray, const Sphere& sphere)
 {
+    // esfera atrás do raio
     glm::vec4 dirRaySphere = normalize(ray.initialPosition - sphere.position);
-    if (glm::dot(dirRaySphere, playerDirection) >= 0)
+    if (glm::dot(dirRaySphere, ray.direction) >= 0)
         return false;
 
     float px = ray.initialPosition.x;

@@ -524,7 +524,7 @@ int main(int argc, char* argv[])
                         cow++;
                     }
                 }
-                if (raySphereCollision(laser->geometry_collision, earth.geometry, player.direction)) // laser acerta Terra
+                if (raySphereCollision(laser->geometry_collision, earth.geometry)) // laser acerta Terra
                 {
                     endGame(&player, GameOver::EarthShot);
                 }
