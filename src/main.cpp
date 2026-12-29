@@ -42,8 +42,8 @@
 #include "collisions.h"
 #include "scene.h"
 
-#define SCREEN_WIDTH 1920 //1280
-#define SCREEN_HEIGHT 1080 //720
+#define SCREEN_WIDTH 1280
+#define SCREEN_HEIGHT 720
 
 // Estrutura que representa um modelo geométrico carregado a partir de um
 // arquivo ".obj". Veja https://en.wikipedia.org/wiki/Wavefront_.obj_file .
@@ -254,7 +254,10 @@ int main(int argc, char* argv[])
     // redimensionada, por consequência alterando o tamanho do "framebuffer"
     // (região de memória onde são armazenados os pixels da imagem).
     glfwSetFramebufferSizeCallback(window, FramebufferSizeCallback);
-    FramebufferSizeCallback(window, SCREEN_WIDTH, SCREEN_HEIGHT); // Forçamos a chamada do callback acima, para definir g_ScreenRatio.
+    // Em telas Retina o framebuffer é maior que a janela, então perguntamos o seu tamanho.
+    int largura_fb, altura_fb;
+    glfwGetFramebufferSize(window, &largura_fb, &altura_fb);
+    FramebufferSizeCallback(window, largura_fb, altura_fb); // Forçamos a chamada do callback acima, para definir g_ScreenRatio.
 
     // Imprimimos no terminal informações sobre a GPU do sistema
     const GLubyte *vendor      = glGetString(GL_VENDOR);
@@ -353,8 +356,7 @@ int main(int argc, char* argv[])
     glCullFace(GL_BACK);
     glFrontFace(GL_CCW);
 
-    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_HIDDEN);
-    glfwSetCursorPos(window, SCREEN_WIDTH/2, SCREEN_HEIGHT/2);
+    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
     srand(time(0)); // sets random seed
     
@@ -1413,16 +1415,21 @@ void MouseButtonCallback(GLFWwindow* window, int button, int action, int mods)
 // cima da janela OpenGL.
 void CursorPosCallback(GLFWwindow* window, double xpos, double ypos)
 {
-    // Deslocamento do mouse em relação ao centro da tela, normalizado
-    float sensitivity = 1.2f;
-	double x_rot_camera = sensitivity * (xpos - (g_width/2)) / g_width;
-	double y_rot_camera = sensitivity * (ypos - (g_height/2)) / g_height;
+    // Deslocamento do mouse desde o evento anterior
+    static bool primeiro_evento = true;
+    static double x_anterior = 0.0, y_anterior = 0.0;
+    if (primeiro_evento) { x_anterior = xpos; y_anterior = ypos; primeiro_evento = false; }
+    float dx = xpos - x_anterior;
+    float dy = ypos - y_anterior;
+    x_anterior = xpos;
+    y_anterior = ypos;
 
     // Atualizamos parâmetros da câmera com os deslocamentos
+    const float sensibilidade = 0.001f; // radianos por unidade de tela
     if (!g_pause)
     {
-        g_CameraTheta -= sensitivity*x_rot_camera;
-        g_CameraPhi   += sensitivity*y_rot_camera;
+        g_CameraTheta -= sensibilidade * dx;
+        g_CameraPhi   += sensibilidade * dy;
     }
 
     // Em coordenadas esféricas, o ângulo phi deve ficar entre -pi/2 e +pi/2.
@@ -1434,9 +1441,6 @@ void CursorPosCallback(GLFWwindow* window, double xpos, double ypos)
 
     if (g_CameraPhi < phimin)
         g_CameraPhi = phimin;
-
-    // Mantém cursor no centro da tela
-    glfwSetCursorPos(window, (g_width/2), (g_height/2));
 }
 
 // Função callback chamada sempre que o usuário movimenta a "rodinha" do mouse.
