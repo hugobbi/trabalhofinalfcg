@@ -1,5 +1,14 @@
 CHANGELOG
 
+versao 0.0.0.25 - 29/dez/26 - Lucas C. Machado
+- letras nitidas em qualquer tamanho, inclusive em telas Retina
+- textos do jogo com acentos
+- painel escuro atras do texto do fim de jogo
+- data/fonte: imagem das letras, o programa que a gera e a licenca
+- saem dejavufont.h e utils.h
+
+===============================================
+
 versao 0.0.0.24 - 29/dez/26 - Lucas C. Machado
 - setas para os lados ajustam a sensibilidade do mouse
 - F alterna entre janela e tela cheia
