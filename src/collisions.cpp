@@ -114,22 +114,21 @@ bool raySphereCollision(const Ray& ray, const Sphere& sphere)
     return true; 
 }
 
-// controla colisões do jogador
-bool playerCollision(Player* player, Scene scene, bool gamePaused)
+// verifica se o jogador, na posição atual, encosta em algo
+bool playerCollision(Player* player, const Scene& scene)
 {
     // verifica colisão com asteroides
-    if (!gamePaused)
-        for (Asteroid asteroid : scene.asteroids)
+    for (const Asteroid& asteroid : scene.asteroids)
+    {
+        if (rectangleRectangleCollision(asteroid.geometry, player->geometry))
         {
-            if (rectangleRectangleCollision(asteroid.geometry, player->geometry))
-            {
-                endGame(player, GameOver::PlayerHit);
-                return true;
-            }
+            endGame(player, GameOver::PlayerHit);
+            return true;
         }
+    }
 
     // verifica colisão com Terra
-    if (rectangleSphereCollision(player->geometry, scene.earth->geometry))
+    if (rectangleSphereCollision(player->geometry, scene.earth.geometry))
     {
         return true;
     }

@@ -10,6 +10,6 @@
 float calculateDistanceBetweenPoints(glm::vec4 point1, glm::vec4 point2);
 bool rectangleSphereCollision(AABB rectangle, Sphere sphere);
 bool rectangleRectangleCollision(AABB rectangle1, AABB rectangle2);
-bool playerCollision(Player* player, Scene scene, bool gamePaused);
+bool playerCollision(Player* player, const Scene& scene);
 bool rayRectangleCollision(Ray ray, AABB rectangle);
 bool raySphereCollision(const Ray& ray, const Sphere& sphere);

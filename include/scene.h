@@ -21,6 +21,7 @@
 #define ASTEROID_Z_MAX 15
 
 #define ASTEROID_MAX_NUM 20
+#define ASTEROID_INTERVAL 1 // segundos
 
 #define X_DIST 20
 #define Y_DIST 10
@@ -32,6 +33,8 @@
 #define LASER_RADIUS 0.08 
 
 #define PLAYER_SPEED 0.5
+#define INITIAL_AMMO 8
+#define AMMO_PER_ASTEROID 2
 #define COW_SPEED 0.05
 #define LASER_SPEED 200
 #define ASTEROID_SPEED 1
@@ -115,7 +118,7 @@ struct Scene
     std::vector<Asteroid> asteroids;
     std::vector<Laser> lasers;
     std::vector<Cow> cows;
-    Earth* earth;
+    Earth earth;
 };
 
 void createLaser(Scene* scene, Player player);

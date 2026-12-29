@@ -43,6 +43,7 @@
 #include "matrices.h"
 #include "collisions.h"
 #include "scene.h"
+#include "game.h"
 
 #define SCREEN_WIDTH 1280
 #define SCREEN_HEIGHT 720
@@ -108,6 +109,12 @@ void CursorPosCallback(GLFWwindow* window, double xpos, double ypos);
 
 void mostraContagem(GLFWwindow* window, int numAsteroids, int numCows, int ammo);
 
+// Entrada e desenho do jogo. As regras estão em game.cpp.
+PlayerInput ReadInput();
+void DrawObject(const char* object_name, int object_id, const glm::mat4& model);
+void DrawScene(const Game& game, float now);
+void DrawHUD(GLFWwindow* window, const Game& game, GLuint vertex_array_object_mira);
+
 // Definimos uma estrutura que armazenará dados necessários para renderizar
 // cada objeto da cena virtual.
 struct SceneObject
@@ -141,8 +148,6 @@ float g_CameraTheta = 0.0f; // Ângulo no plano ZX em relação ao eixo Z
 float g_CameraPhi = 0.0f;   // Ângulo em relação ao eixo Y
 float g_CameraDistance = 2.5f;
 
-float g_deltaT = 0.0f;
-float g_last_frame = 0.0f;
 
 bool w_press = false;
 bool a_press = false;
@@ -153,9 +158,6 @@ bool ctrl_press = false;
 
 float g_width = SCREEN_WIDTH;
 float g_height = SCREEN_HEIGHT;
-
-bool g_createLaser = true;
-float g_lastTime = 0.0f;
 
 bool g_pause = false;
 
@@ -289,30 +291,11 @@ int main(int argc, char* argv[])
     BuildTrianglesAndAddToVirtualScene(&cowmodel);
 
 
-    // Inicializa cena
-    Scene cena; 
-
-    // Terra
-    Earth earth;
-    earth.geometry.position = glm::vec4(0.0f, 0.0f, 0.0f, 1.0f);
-    earth.geometry.radius = 1.0f;
-    earth.obj_id = EARTH;
-    cena.earth = &earth;
-    
-    // Player
-    Player player;
-    player.geometry.position = glm::vec4(-1.3f, 0.8f, 0.7f, 1.0f);
-    player.geometry.bboxmax.x = 0.05f;
-    player.geometry.bboxmax.y = 0.05f;
-    player.geometry.bboxmax.z = 0.05f;
-    player.speed = PLAYER_SPEED;
-    player.asteroids_destroyed = 0;
-    player.cows_destroyed = 0;
-    player.direction = glm::vec4(0.0f, 0.0f, 0.0f, 0.0f);
-    player.ammo = 8;
-    player.state = true; // jogador está vivo
-    player.gameOver = GameOver::None;
-
+    // Prepara a partida
+    Game game;
+    game.asteroidBounds = { g_VirtualScene["asteroid"].bbox_max, g_VirtualScene["asteroid"].bbox_min };
+    game.cowBounds = { g_VirtualScene["cow"].bbox_max, g_VirtualScene["cow"].bbox_min };
+    resetGame(&game);
 
     // Inicializamos o código para renderização de texto.
     TextRendering_Init();
@@ -329,352 +312,19 @@ int main(int argc, char* argv[])
 
     srand(time(0)); // sets random seed
     
+    float last_frame = 0.0f;
     while (!glfwWindowShouldClose(window))
     {
-        glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-        glUseProgram(program_id);
-
-        glm::vec4 world_up = glm::vec4(0.0f,1.0f,0.0f,0.0f); // Vetor "up" fixado para apontar para o "céu" (eito Y global)
-
-        // Regulam tempo de animações para diferentes CPUs
+        // O tempo entre quadros regula as animações em diferentes CPUs
         float current_frame = glfwGetTime();
-        g_deltaT = current_frame - g_last_frame;
-        g_last_frame = current_frame;
-
-        if (player.state)
-        {
-            // Câmera livre
-            float vx =  (float)cos(g_CameraPhi)*sin(g_CameraTheta);
-            float vy = -(float)sin(g_CameraPhi);
-            float vz =  (float)cos(g_CameraPhi)*cos(g_CameraTheta);
-
-            glm::vec4 player_view = glm::vec4(vx, vy, vz, 0.0f);
-            player.direction = player_view;
-        
-            // Controla movimento do jogador
-            glm::vec4 w = -player_view;
-            glm::vec4 u = crossproduct(world_up, w);
-            glm::vec4 v = crossproduct(w, u);
-
-            w = w / norm(w);
-            u = u / norm(u);
-            v = v / norm(v);
-
-            if (!g_pause)
-            {
-                // Soma as direções de todas as teclas pressionadas
-                glm::vec4 movimento = glm::vec4(0.0f, 0.0f, 0.0f, 0.0f);
-                if (w_press)     movimento += -w;
-                if (s_press)     movimento += w;
-                if (a_press)     movimento += -u;
-                if (d_press)     movimento += u;
-                if (shift_press) movimento += v;
-                if (ctrl_press)  movimento += -v;
-
-                if (norm(movimento) > 0.0f)
-                {
-                    glm::vec4 oldPlayerPosition = player.geometry.position;
-                    // Normaliza para a diagonal não ser mais rápida
-                    player.geometry.position += (movimento / norm(movimento)) * player.speed * g_deltaT;
-                    if (playerCollision(&player, cena, g_pause))
-                        player.geometry.position = oldPlayerPosition;
-                }
-            }
-            glm::mat4 view = Matrix_Camera_View(player.geometry.position, player_view, world_up);
-            glUniformMatrix4fv(view_uniform, 1, GL_FALSE, glm::value_ptr(view));
-        }
-        else // se o jogador morreu
-        {
-            // Camera Lookat
-            float r = g_CameraDistance;
-            float y = r*sin(g_CameraPhi);
-            float z = r*cos(g_CameraPhi)*cos(g_CameraTheta);
-            float x = r*cos(g_CameraPhi)*sin(g_CameraTheta);
-
-            glm::vec4 camera_position_c  = glm::vec4(x,y,z,1.0f); 
-            glm::vec4 camera_lookat_l    = glm::vec4(0.0f,0.0f,0.0f,1.0f); 
-            glm::vec4 camera_view_vector = camera_lookat_l - camera_position_c;
-            
-            glm::mat4 view = Matrix_Camera_View(camera_position_c, camera_view_vector, world_up);
-            glUniformMatrix4fv(view_uniform, 1, GL_FALSE, glm::value_ptr(view));
-        }
-
-        glm::mat4 model = Matrix_Identity();
-        glm::mat4 projection;
-        float nearplane = -0.01f;  // Posição do "near plane" -0.1
-        float farplane  = -25.0f; // Posição do "far plane" -10
-        float field_of_view = M_PI / 3.0f;
-        projection = Matrix_Perspective(field_of_view, g_ScreenRatio, nearplane, farplane);
-        glUniformMatrix4fv(projection_uniform, 1, GL_FALSE, glm::value_ptr(projection));
-
-        // Desenhando cena
-
-        // Desenhando cubemap
-        glDisable(GL_CULL_FACE);
-        glDisable(GL_DEPTH_TEST);
-
-        model = (player.state) ?   Matrix_Translate(player.geometry.position.x, player.geometry.position.y, player.geometry.position.z)
-                                 * Matrix_Scale(10.0f, 10.0f, 10.0f)
-                               // se o jogador morrer, o skybox será maior e centrado na origem
-                               :   Matrix_Translate(0.0f, 0.0f, 0.0f) 
-                                 * Matrix_Scale(5.0f, 5.0f, 5.0f); 
-        glUniformMatrix4fv(model_uniform, 1, GL_FALSE, glm::value_ptr(model));
-        glUniform1i(object_id_uniform, CUBEMAP);
-        DrawVirtualObject("cubemap");
-
-        glEnable(GL_CULL_FACE);
-        glEnable(GL_DEPTH_TEST);
-
-        // Desenhamos o modelo da Terra
-        model = Matrix_Translate(earth.geometry.position.x, earth.geometry.position.y, earth.geometry.position.z)
-              * Matrix_Rotate_Z(0.6f)
-              * Matrix_Rotate_X(0.2f)
-              * Matrix_Rotate_Y((float)glfwGetTime() * 0.01f);
-        glUniformMatrix4fv(model_uniform, 1, GL_FALSE, glm::value_ptr(model));
-        glUniform1i(object_id_uniform, earth.obj_id);
-        DrawVirtualObject("sphere");
+        float delta_t = current_frame - last_frame;
+        last_frame = current_frame;
 
         if (!g_pause)
-        {
-            // Cria lasers se o botão do mouse for pressionado
-           if (player.ammo > 0)
-           {
-                if (g_LeftMouseButtonPressed && g_createLaser && player.state)
-                {
-                    createLaser(&cena, player);
-                    player.ammo--;
-                    g_createLaser = false;
-                }
-                else if (!g_LeftMouseButtonPressed)
-                    g_createLaser = true;
-           }
+            updateGame(&game, ReadInput(), delta_t, current_frame);
 
-            // Atualiza lasers
-            for (auto laser = cena.lasers.begin(); laser != cena.lasers.end(); ) // renderiza cada laser da cena
-            {
-                laser->geometry.position += laser->geometry_collision.direction * laser->speed * g_deltaT;
-                if (calculateDistanceBetweenPoints(laser->geometry.position, player.geometry.position) >= LASER_RENDER_THRESHOLD) // renderiza apenas a uma distância para melhorar efeito visual
-                {
-                    model = Matrix_Translate(laser->geometry.position.x, laser->geometry.position.y, laser->geometry.position.z)
-                        * Matrix_Scale(laser->geometry.radius, laser->geometry.radius, laser->geometry.radius);
-                    glUniformMatrix4fv(model_uniform, 1, GL_FALSE, glm::value_ptr(model));
-                    glUniform1i(object_id_uniform, laser->obj_id);
-                    DrawVirtualObject("sphere");
-                }
-
-                for (auto asteroid = cena.asteroids.begin(); asteroid != cena.asteroids.end(); ) // laser atinge asteroide
-                {
-                    if (rayRectangleCollision(laser->geometry_collision, asteroid->geometry)) 
-                    {
-                        asteroid = cena.asteroids.erase(asteroid);
-                        player.asteroids_destroyed++;
-                        player.ammo += 2;
-                    }
-                    else
-                    {
-                        asteroid++;
-                    }
-                }
-                for (auto cow = cena.cows.begin(); cow != cena.cows.end(); ) // laser atinge vaca
-                {
-                    if (rayRectangleCollision(laser->geometry_collision, cow->geometry))
-                    {
-                        cow = cena.cows.erase(cow);
-                        player.cows_destroyed++;
-                    }
-                    else
-                    {
-                        cow++;
-                    }
-                }
-                if (raySphereCollision(laser->geometry_collision, earth.geometry)) // laser acerta Terra
-                {
-                    endGame(&player, GameOver::EarthShot);
-                }
-
-                float distanceOrigin = calculateDistanceBetweenPoints(ORIGIN, laser->geometry.position);  // remove lasers que saíram do mapa
-                if (distanceOrigin > LASER_MAX_RANGE)
-                {
-                    laser = cena.lasers.erase(laser);
-                }
-                else
-                {
-                    laser++;
-                }
-            }
-
-            // Cria asteroides a cada período de tempo e limita quantidade máxima de asteroides
-            float currentTime = (float)glfwGetTime();
-            float deltaTime = currentTime - g_lastTime;
-
-            if (deltaTime >= 1 && cena.asteroids.size() < ASTEROID_MAX_NUM)
-            {
-                float x = ASTEROID_X_MIN + static_cast<float>(rand()) /(static_cast<float>(RAND_MAX/(ASTEROID_X_MAX-ASTEROID_X_MIN)));
-                float y = ASTEROID_Y_MIN + static_cast<float>(rand()) /(static_cast<float>(RAND_MAX/(ASTEROID_Y_MAX-ASTEROID_Y_MIN)));
-                glm::vec4 position = glm::vec4(x, y, ASTEROID_Z_MAX, 1.0f);
-                createAsteroid(&cena, position, g_VirtualScene["asteroid"].bbox_max, g_VirtualScene["asteroid"].bbox_min);   
-                g_lastTime = currentTime;
-            }
-
-            // Atualiza asteroides
-            for (auto asteroid = cena.asteroids.begin(); asteroid != cena.asteroids.end(); )
-            {
-                asteroid->geometry.position += asteroid->direction * asteroid->speed * g_deltaT;
-                model = Matrix_Translate(asteroid->geometry.position.x, asteroid->geometry.position.y, asteroid->geometry.position.z)
-                    * Matrix_Rotate_X((float)glfwGetTime() * 0.5f) 
-                    * Matrix_Rotate_Y((float)glfwGetTime() * 0.2f)
-                    * Matrix_Rotate_Z((float)glfwGetTime() * 0.3f);
-                glUniformMatrix4fv(model_uniform, 1, GL_FALSE, glm::value_ptr(model));
-                glUniform1i(object_id_uniform, asteroid->obj_id);
-                DrawVirtualObject("asteroid");
-
-                if (rectangleRectangleCollision(asteroid->geometry, player.geometry)) // asteroide atinge jogador
-                {
-                    endGame(&player, GameOver::PlayerHit);
-                }
-                if (rectangleSphereCollision(asteroid->geometry, earth.geometry)) // asteroide atinge Terra
-                {
-                    asteroid = cena.asteroids.erase(asteroid);
-                    endGame(&player, GameOver::EarthDestroyed);
-                }
-                else
-                {
-                    asteroid++;
-                }
-            }
-
-            // Cria vaca a cada certo número de asteroides na cena, e limita quantidade de vacas na cena
-            if (cena.asteroids.size() >= 10 && cena.cows.size() == 0)
-            {
-                float z_rand = COW_Z_MIN + static_cast<float>(rand()) /(static_cast<float>(RAND_MAX/(COW_Z_MAX-COW_Z_MIN))); // aparece em posições aleatórias de z
-                createCow(&cena, g_VirtualScene["cow"].bbox_max, g_VirtualScene["cow"].bbox_min, z_rand);
-            }
-
-            // Atualiza vacas
-            for (auto cow = cena.cows.begin(); cow != cena.cows.end(); )
-            {
-                cow->t += COW_SPEED * g_deltaT;
-                cow->geometry.position = calculateCowPositionBezier(*cow);
-                model = Matrix_Translate(cow->geometry.position.x, cow->geometry.position.y, cow->geometry.position.z)
-                    * Matrix_Rotate_Y(M_PI);
-                glUniformMatrix4fv(model_uniform, 1, GL_FALSE, glm::value_ptr(model));
-                glUniform1i(object_id_uniform, cow->obj_id);
-                DrawVirtualObject("cow");
-
-                if (rectangleRectangleCollision(cow->geometry, player.geometry)) // vaca atinge jogador
-                {
-                    endGame(&player, GameOver::PlayerHit);
-                }
-                if (rectangleSphereCollision(cow->geometry, earth.geometry)) // vaca atinge Terra
-                {
-                    cow = cena.cows.erase(cow);
-                    endGame(&player, GameOver::EarthDestroyed);
-                }
-                else
-                {
-                    cow++;
-                }
-            }
-        }
-        else
-        {
-            // Desenha modelos, mas eles não se movem (apenas giram)
-            for (Laser laser : cena.lasers)
-            {
-                model = Matrix_Translate(laser.geometry.position.x, laser.geometry.position.y, laser.geometry.position.z)
-                        * Matrix_Scale(laser.geometry.radius, laser.geometry.radius, laser.geometry.radius);
-                glUniformMatrix4fv(model_uniform, 1, GL_FALSE, glm::value_ptr(model));
-                glUniform1i(object_id_uniform, laser.obj_id);
-                DrawVirtualObject("sphere");
-            }
-
-            for (Asteroid asteroid : cena.asteroids)
-            {
-                model = Matrix_Translate(asteroid.geometry.position.x, asteroid.geometry.position.y, asteroid.geometry.position.z)
-                      * Matrix_Rotate_X((float)glfwGetTime() * 0.5f) 
-                      * Matrix_Rotate_Y((float)glfwGetTime() * 0.2f)
-                      * Matrix_Rotate_Z((float)glfwGetTime() * 0.3f);
-                glUniformMatrix4fv(model_uniform, 1, GL_FALSE, glm::value_ptr(model));
-                glUniform1i(object_id_uniform, asteroid.obj_id);
-                DrawVirtualObject("asteroid");
-            }
-
-            for (Cow cow : cena.cows)
-            {
-                model = Matrix_Translate(cow.geometry.position.x, cow.geometry.position.y, cow.geometry.position.z)
-                      * Matrix_Rotate_Y(M_PI);
-                glUniformMatrix4fv(model_uniform, 1, GL_FALSE, glm::value_ptr(model));
-                glUniform1i(object_id_uniform, cow.obj_id);
-                DrawVirtualObject("cow");
-            }
-        }
-
-        // HUD (SEMPRE POR ÚLTIMO)
-        if (player.state) // só é mostrado se o jogador estiver vivo
-        {
-            glDisable(GL_CULL_FACE);
-            glDisable(GL_DEPTH_TEST);
-
-            glUniformMatrix4fv(model_uniform, 1, GL_FALSE, glm::value_ptr(Matrix_Identity()));
-            glUniformMatrix4fv(projection_uniform, 1, GL_FALSE, glm::value_ptr(Matrix_Identity()));
-            glUniformMatrix4fv(view_uniform, 1, GL_FALSE, glm::value_ptr(Matrix_Identity()));
-            glUniform1i(object_id_uniform, AIM);
-            glBindVertexArray(vertex_array_object_mira);
-            glDrawElements(GL_TRIANGLE_STRIP, 4, GL_UNSIGNED_BYTE, 0);
-            glBindVertexArray(0);
-
-            glEnable(GL_CULL_FACE);
-            glEnable(GL_DEPTH_TEST);
-        }
-
-        // Mostra fps
-        TextRendering_ShowFramesPerSecond(window);
-
-        // Mostra versão do jogo
-        std::string version = "Versao Alpha";
-        TextRendering_ShowGameVersion(window, version);
-
-        // Mensagem Game Over
-        if (!player.state)
-        {
-            float lineheight = TextRendering_LineHeight(window);
-            float charwidth = TextRendering_CharWidth(window);
-
-            std::string mensagemMorte;
-
-            switch (player.gameOver)
-            {
-                case GameOver::EarthShot:
-                    mensagemMorte = "Voce destruiu a Terra :/";
-                    break;
-                case GameOver::EarthDestroyed:
-                    mensagemMorte = "A Terra foi destruida :(";
-                    break;
-                case GameOver::PlayerHit:
-                    mensagemMorte = "E morreu :(";
-                    break;
-                case GameOver::None:
-                    break;
-            }
-
-            int numchars = mensagemMorte.size();
-            TextRendering_PrintString(window, mensagemMorte, -(numchars+1)*charwidth, 0.0f, 2.0f);
-            
-            std::string mensagemESC = "Obrigado por jogar! (Pressione ESC para sair)";
-            numchars = mensagemESC.size();
-            TextRendering_PrintString(window, mensagemESC, -(numchars-20)*charwidth, -1.2f*lineheight, 1.0f);
-        }
-
-        // Mostra se pausado
-        if (g_pause)
-        {
-            float lineheight = TextRendering_LineHeight(window);
-            std::string mensagemPause = "Pausado";
-            TextRendering_PrintString(window, mensagemPause, -1.0f, 1.0f-lineheight, 1.0f);
-        }
-
-        mostraContagem(window, player.asteroids_destroyed, player.cows_destroyed, player.ammo);
+        DrawScene(game, current_frame);
+        DrawHUD(window, game, vertex_array_object_mira);
 
         glfwSwapBuffers(window);
         glfwPollEvents();
@@ -685,6 +335,176 @@ int main(int argc, char* argv[])
 
     // Fim do programa
     return 0;
+}
+
+// Junta o estado das teclas e do mouse em um pedido para as regras do jogo
+PlayerInput ReadInput()
+{
+    PlayerInput input;
+    input.forward  = w_press;
+    input.backward = s_press;
+    input.left     = a_press;
+    input.right    = d_press;
+    input.up       = shift_press;
+    input.down     = ctrl_press;
+    input.shoot    = g_LeftMouseButtonPressed;
+
+    // Câmera livre: os ângulos do mouse viram uma direção
+    input.view.x =  (float)cos(g_CameraPhi)*sin(g_CameraTheta);
+    input.view.y = -(float)sin(g_CameraPhi);
+    input.view.z =  (float)cos(g_CameraPhi)*cos(g_CameraTheta);
+    input.view.w =  0.0f;
+
+    return input;
+}
+
+// Desenha um modelo de g_VirtualScene com a matriz de modelagem dada. O
+// object_id diz ao shader qual textura e qual iluminação usar.
+void DrawObject(const char* object_name, int object_id, const glm::mat4& model)
+{
+    glUniformMatrix4fv(model_uniform, 1, GL_FALSE, glm::value_ptr(model));
+    glUniform1i(object_id_uniform, object_id);
+    DrawVirtualObject(object_name);
+}
+
+// Matriz que leva um modelo da origem até a posição dada
+static glm::mat4 TranslateTo(const glm::vec4& position)
+{
+    return Matrix_Translate(position.x, position.y, position.z);
+}
+
+// Desenha o céu, a Terra e tudo que se move. Vale para o jogo rodando, pausado
+// ou encerrado. Com o jogo pausado, os asteroides não andam, mas ainda giram.
+void DrawScene(const Game& game, float now)
+{
+    const Scene& scene = game.scene;
+    const Player& player = game.player;
+
+    glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    glUseProgram(program_id);
+
+    glm::vec4 world_up = glm::vec4(0.0f,1.0f,0.0f,0.0f); // Vetor "up" fixado para apontar para o "céu" (eixo Y global)
+    glm::mat4 view;
+    if (player.state)
+    {
+        // Câmera livre
+        view = Matrix_Camera_View(player.geometry.position, player.direction, world_up);
+    }
+    else // se o jogador morreu
+    {
+        // Câmera look-at, sempre voltada para a Terra
+        float r = g_CameraDistance;
+        float y = r*sin(g_CameraPhi);
+        float z = r*cos(g_CameraPhi)*cos(g_CameraTheta);
+        float x = r*cos(g_CameraPhi)*sin(g_CameraTheta);
+
+        glm::vec4 camera_position_c = glm::vec4(x,y,z,1.0f);
+        glm::vec4 camera_lookat_l   = scene.earth.geometry.position;
+        view = Matrix_Camera_View(camera_position_c, camera_lookat_l - camera_position_c, world_up);
+    }
+    glUniformMatrix4fv(view_uniform, 1, GL_FALSE, glm::value_ptr(view));
+
+    float nearplane = -0.01f;
+    float farplane  = -25.0f;
+    float field_of_view = M_PI / 3.0f;
+    glm::mat4 projection = Matrix_Perspective(field_of_view, g_ScreenRatio, nearplane, farplane);
+    glUniformMatrix4fv(projection_uniform, 1, GL_FALSE, glm::value_ptr(projection));
+
+    // Céu: um cubo em volta da câmera, desenhado antes de tudo e sem profundidade
+    glDisable(GL_CULL_FACE);
+    glDisable(GL_DEPTH_TEST);
+    if (player.state)
+        DrawObject("cubemap", CUBEMAP, TranslateTo(player.geometry.position) * Matrix_Scale(10.0f, 10.0f, 10.0f));
+    else
+        DrawObject("cubemap", CUBEMAP, Matrix_Scale(5.0f, 5.0f, 5.0f));
+    glEnable(GL_CULL_FACE);
+    glEnable(GL_DEPTH_TEST);
+
+    DrawObject("sphere", scene.earth.obj_id, TranslateTo(scene.earth.geometry.position)
+                                           * Matrix_Rotate_Z(0.6f)
+                                           * Matrix_Rotate_X(0.2f)
+                                           * Matrix_Rotate_Y(now * 0.01f));
+
+    for (const Laser& laser : scene.lasers)
+    {
+        // Só a uma certa distância, para o tiro não aparecer dentro da câmera
+        if (calculateDistanceBetweenPoints(laser.geometry.position, player.geometry.position) < LASER_RENDER_THRESHOLD)
+            continue;
+
+        float radius = laser.geometry.radius;
+        DrawObject("sphere", laser.obj_id, TranslateTo(laser.geometry.position) * Matrix_Scale(radius, radius, radius));
+    }
+
+    for (const Asteroid& asteroid : scene.asteroids)
+        DrawObject("asteroid", asteroid.obj_id, TranslateTo(asteroid.geometry.position)
+                                              * Matrix_Rotate_X(now * 0.5f)
+                                              * Matrix_Rotate_Y(now * 0.2f)
+                                              * Matrix_Rotate_Z(now * 0.3f));
+
+    for (const Cow& cow : scene.cows)
+        DrawObject("cow", cow.obj_id, TranslateTo(cow.geometry.position) * Matrix_Rotate_Y(M_PI));
+}
+
+// Desenha por cima da cena a mira, os contadores e as mensagens
+void DrawHUD(GLFWwindow* window, const Game& game, GLuint vertex_array_object_mira)
+{
+    const Player& player = game.player;
+    float lineheight = TextRendering_LineHeight(window);
+    float charwidth = TextRendering_CharWidth(window);
+
+    // Mira
+    if (player.state)
+    {
+        glDisable(GL_CULL_FACE);
+        glDisable(GL_DEPTH_TEST);
+
+        glUniformMatrix4fv(model_uniform, 1, GL_FALSE, glm::value_ptr(Matrix_Identity()));
+        glUniformMatrix4fv(projection_uniform, 1, GL_FALSE, glm::value_ptr(Matrix_Identity()));
+        glUniformMatrix4fv(view_uniform, 1, GL_FALSE, glm::value_ptr(Matrix_Identity()));
+        glUniform1i(object_id_uniform, AIM);
+        glBindVertexArray(vertex_array_object_mira);
+        glDrawElements(GL_TRIANGLE_STRIP, 4, GL_UNSIGNED_BYTE, 0);
+        glBindVertexArray(0);
+
+        glEnable(GL_CULL_FACE);
+        glEnable(GL_DEPTH_TEST);
+    }
+
+    TextRendering_ShowFramesPerSecond(window);
+    TextRendering_ShowGameVersion(window, "Versao Alpha");
+
+    // Fim de jogo
+    if (!player.state)
+    {
+        std::string mensagemMorte;
+        switch (player.gameOver)
+        {
+            case GameOver::EarthShot:
+                mensagemMorte = "Voce destruiu a Terra :/";
+                break;
+            case GameOver::EarthDestroyed:
+                mensagemMorte = "A Terra foi destruida :(";
+                break;
+            case GameOver::PlayerHit:
+                mensagemMorte = "E morreu :(";
+                break;
+            case GameOver::None:
+                break;
+        }
+
+        int numchars = mensagemMorte.size();
+        TextRendering_PrintString(window, mensagemMorte, -(numchars+1)*charwidth, 0.0f, 2.0f);
+
+        std::string mensagemESC = "Obrigado por jogar! (Pressione ESC para sair)";
+        numchars = mensagemESC.size();
+        TextRendering_PrintString(window, mensagemESC, -(numchars-20)*charwidth, -1.2f*lineheight, 1.0f);
+    }
+
+    if (g_pause)
+        TextRendering_PrintString(window, "Pausado", -1.0f, 1.0f-lineheight, 1.0f);
+
+    mostraContagem(window, player.asteroids_destroyed, player.cows_destroyed, player.ammo);
 }
 
 void mostraContagem(GLFWwindow* window, int numAsteroids, int numCows, int ammo)
